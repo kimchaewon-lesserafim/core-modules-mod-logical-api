@@ -1,0 +1,6 @@
+variables:
+  PC_PACKAGE_DEPS: libamxc libamxj libamxm libamxo libamxp libamxb sah-lib-sahtrace-dev
+  BUILD_TARGET: mod-logical-api
+
+include:
+  - remote: 'https://gitlab.com/soft.at.home/ci/gitlab-ci/raw/main/ambiorix-default-pipeline.yml'

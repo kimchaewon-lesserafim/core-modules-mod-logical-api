@@ -1,0 +1,34 @@
+/*expr: wan */
+%define {
+    mib wan_mib {
+
+        /**
+         * Contains WAN specific data and functions for this interface.
+         * @version 1.0
+         */
+        object '${prefix_}WAN' {
+        
+            /**
+             * Retrieves the current status of this WAN interface hierarchy.
+             *
+             * @param LinkType 'Ethernet', 'Gpon' or 'Unknown'
+             * @param LinkState 'Up' or 'Down'
+             * @param MACAddress MAC address of the data interface if LinkType is 'Ethernet' or 'Gpon'
+             * @param Protocol 'PPP', 'DHCP' or 'Unknown'
+             * @param ConnectionState reflects Connectionstatus in NetModel if Protocol is 'PPP', or DHCPStatus if protocol is 'DHCP'
+             * @param LastConnectionError reflects LastconnectionError in NetModel if Protocol is 'PPP' or 'DHCP'
+             * @param IPAddress IPv4 address of the data interface
+             * @param RemoteGateway IPv4 address of the default gateway
+             * @param DNSServers comma-separated list of DNS servers (for both IPv4 and IPv6)
+             * @param IPv6Address IPv6 address (GUA) of the data interface
+             * @param IPv6DelegatedPrefix IPv6 prefix delegated from the data interface
+             *
+             * @version 1.0
+             */
+            void GetWANStatus(%out string LinkType, %out string LinkState, %out string MACAddress,
+                              %out string Protocol, %out string ConnectionState, %out string LastConnectionError,
+                              %out string IPAddress, %out string RemoteGateway, %out string DNSServers,
+                              %out string IPv6Address, %out string IPv6DelegatedPrefix); 
+        }
+    }
+}

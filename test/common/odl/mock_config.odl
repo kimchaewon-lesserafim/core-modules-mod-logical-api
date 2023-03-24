@@ -1,0 +1,5 @@
+%config {   
+    default_mib_dir = "../../odl/"; 
+}
+
+include "mock_logical.odl";

@@ -1,0 +1,9 @@
+Source: mod-logical-api
+Section: devel
+Priority: optional
+Maintainer: Softathome <support.opensource@softathome.com>
+
+Package: mod-logical-api
+Architecture: amd64
+Depends: ${shlibs:Depends}
+Description: SoC module for creating and configuring subnets

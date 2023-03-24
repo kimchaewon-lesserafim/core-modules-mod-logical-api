@@ -1,0 +1,165 @@
+/*expr: lan */
+%define {
+    mib lan_mib {
+        
+        /**
+         * Contains LAN specific data and functions for this interface.
+         * @version 1.0
+         */
+        object '${prefix_}LAN' {
+        
+            /**
+             * Reference to the DHCPv4 pool of this interface.
+             * @version 1.0
+             */
+            %persistent string DHCPv4PoolReference = "Device.DHCPv4.Server.Pool.1.";
+
+            /**
+             * Reference to the DHCPv6 pool of this interface.
+             * @version 1.0
+             */
+            %persistent string DHCPv6PoolReference = "Device.DHCPv6.Server.Pool.1.";
+
+            /**
+             * List of hostnames for this interface.
+             * @version 1.0
+             */
+            %persistent object HostName[] {
+
+                /**
+                 * The number of entries in the HostName table.
+                 * @version 1.0
+                 * type: unsignedInt
+                 **/
+                counted with HostNameNumberOfEntries;
+            
+                /**
+                 * Enables or disables the hostname.
+                 * @version 1.0
+                 */
+                %persistent bool Enable = true;
+
+                /**
+                 * A non-volatile unique key used to reference this instance.
+                 * @version 1.0
+                 */
+                %persistent %unique %key string Alias;
+
+                /**
+                 * Fully qualified domain name (FQDN) of the host.
+                 * @version 1.0
+                 */
+                %persistent string Name = "prplOS";
+
+                /**
+                 * The IP version for which this hostname is applicable.
+                 * Enumeration of:
+                 * - 0 (both IPv4 and IPv6)
+                 * - 4 (IPv4)
+                 * - 6 (IPv6)
+                 * @version 1.0
+                 */
+                %persistent uint32 IPVersion = 0 {
+                    on action validate call check_enum [0, 4, 6];
+                }
+            }
+
+            /**
+             * Domain name to provide to clients on this interface
+             * @version 1.0
+             */
+            %persistent string DomainName = "home";
+
+            /**
+             * This function provides an API to set a static IP address configuration, as well as a basic DHCP pool service.
+             * @param Enable [MANDATORY] Enable or disable the provided configuration on this interface.
+             * @param IPAddress [MANDATORY] The static IP address for this configuration.
+             * @param SubnetMask [MANDATORY] The subnet mask for this configuration.
+             * @param DHCPEnable [MANDATORY] Enable or disable the provided DHCP configuration on this interface.
+             * @param Pool [MANDATORY] Reference to the DHCPv4 pool to which the provided configuration should apply.
+             * @param MinAddress [MANDATORY] First IP Address of the pool.
+             * @param MaxAddress [MANDATORY] Last IP Address of the pool.
+             * @param LeaseTime [MANDATORY] Lease time in seconds for the clients. A value of -1 means infinite.
+             *
+             * @version 1.0
+             */
+            void SetIPv4Config(%mandatory bool Enable, %mandatory string IPAddress, %mandatory uint32 SubnetMask,
+                               %mandatory bool DHCPEnable, %mandatory string Pool, %mandatory string MinAddress,
+                               %mandatory string MaxAddress, %mandatory uint32 LeaseTime);
+
+            /**
+             * This function returns the IP and DHCP configuration of this interface.
+             * @param Enable [OUT] Whether this IP configuration is enabled or not.
+             * @param IPAddress [OUT] The static IP address for this configuration.
+             * @param SubnetMask [OUT] The subnet mask for this configuration.
+             * @param DHCPParameters [OUT] A hash table containing the DHCP configuration of this interface:
+             * - DHCPEnable : Whether DHCP is enabled on this interface or not.
+             * - Pool : Reference to the DHCPv4 pool of this interface.
+             * - MinAddress : First IP Address of the pool.
+             * - MaxAddress : Last IP Address of the pool.
+             * - LeaseTime : Lease time in seconds for the clients. A value of -1 means infinite.
+             *
+             * @version 1.0
+             */
+            void GetIPv4Config(%out bool Enable, %out string IPAddress, %out string SubnetMask,
+                               %out htable DHCPParameters);
+
+            /**
+             * This function provides an API to set an alternative IP address configuration. This alternative configuration could be, for example,
+             * an IP address on a public IPv4 subnet, without NAT.
+             * @param Enable [MANDATORY] Enable or disable the provided alternative configuration on this interface.
+             * @param IPAddress [MANDATORY] The static IP address for this alternative configuration.
+             * @param SubnetMask [MANDATORY] The subnet mask for this alternative configuration.
+             *
+             * @version 1.0
+             */
+            void SetAlternativeIPv4Config(%mandatory bool Enable, %mandatory string IPAddress, %mandatory string SubnetMask);
+
+            /**
+             * This function returns the alternative IP configuration of this interface.
+             * @param Enable [OUT] Whether the alternative IP configuration is enabled or not.
+             * @param IPAddress [OUT] The IP address for the alternative configuration.
+             * @param SubnetMask [OUT] The subnet mask for the alternative configuration.
+             *
+             * @version 1.0
+             */
+            void GetAlternativeIPv4Config(%out bool Enable, %out string IPAddress, %out string SubnetMask);
+
+            /**
+             * This function provides an API to set an IPv6 configuration on this interface.
+             * @param Enable [MANDATORY] Enable or disable the provided configuration on this interface.
+             * @param DHCPv6Enable [MANDATORY] Enable or disable DHCPv6 on this interface.
+             * @param DHCPv6Pool [MANDATORY] Reference to the DHCPv6 pool which should be enabled or disabled.
+             * @param RAEnable [MANDATORY] Enable or disable RA on this interface.
+             * @param RAPool [MANDATORY] Reference to the RA pool which should be enabled or disabled.
+             *
+             * @version 1.0
+             */
+            void SetIPv6Config(%mandatory bool Enable, %mandatory bool DHCPv6Enable, %mandatory string DHCPv6Pool,
+                               %mandatory bool RAEnable, %mandatory string RAPool);
+
+            /**
+             * This function returns the IPv6 configuration of this interface.
+             * @param Enable [OUT] Whether this IPv6 configuration is enabled or not.
+             * @param DHCPParameters [OUT] A hash table containing the DHCP configuration of this interface:
+             * - DHCPv6Enable : Whether DHCPv6 is enabled on this interface or not.
+             * - DHCPv6Pool : Reference to the DHCPv6 pool of this interface.
+             * @param RAEnable [OUT] Whether RA is enabled on this interface or not.
+             * @param RAPool [OUT] Reference to the RA pool of this interface.
+             *
+             * @version 1.0
+             */
+             void GetIPv6Config(%out bool Enable, %out htable DHCPParameters, %out bool RAEnable, 
+                                %out string RAPool);
+        
+            /**
+             * This function sets a LowerLayer interface in the bridge interface.
+             * @param LowerLayerInterface [MANDATORY] The LowerLayer interface to be added to the bridge interface.
+             * @return The function does not return any data other then the status value. If the function is successful, amxd_status_ok will be returned
+             *
+             * @version 1.0
+             */
+            void SetLowerLayerInterface(%mandatory string LowerLayerInterface);
+        }
+    }
+}
