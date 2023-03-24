@@ -1,0 +1,7 @@
+**/openwrt/*
+**/output/*
+*.tar.gz
+*.deb
+*.out
+.clangd/
+run_test
