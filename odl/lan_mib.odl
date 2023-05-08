@@ -1,4 +1,5 @@
 /*expr: lan */
+import "mod-logical-api.so";
 %define {
     mib lan_mib {
         
@@ -6,19 +7,19 @@
          * Contains LAN specific data and functions for this interface.
          * @version 1.0
          */
-        object '${prefix_}LAN' {
+        %persistent object '${prefix_}LAN' {
         
             /**
              * Reference to the DHCPv4 pool of this interface.
              * @version 1.0
              */
-            %persistent string DHCPv4PoolReference = "Device.DHCPv4.Server.Pool.1.";
+            %persistent string DHCPv4PoolReference = "";
 
             /**
              * Reference to the DHCPv6 pool of this interface.
              * @version 1.0
              */
-            %persistent string DHCPv6PoolReference = "Device.DHCPv6.Server.Pool.1.";
+            %persistent string DHCPv6PoolReference = "";
 
             /**
              * List of hostnames for this interface.
@@ -26,7 +27,9 @@
              */
             %persistent object HostName[] {
 
-                /**
+                on action destroy call hostname_removed;
+                
+		/**
                  * The number of entries in the HostName table.
                  * @version 1.0
                  * type: unsignedInt
@@ -72,20 +75,23 @@
 
             /**
              * This function provides an API to set a static IP address configuration, as well as a basic DHCP pool service.
-             * @param Enable [MANDATORY] Enable or disable the provided configuration on this interface.
-             * @param IPAddress [MANDATORY] The static IP address for this configuration.
-             * @param SubnetMask [MANDATORY] The subnet mask for this configuration.
-             * @param DHCPEnable [MANDATORY] Enable or disable the provided DHCP configuration on this interface.
-             * @param Pool [MANDATORY] Reference to the DHCPv4 pool to which the provided configuration should apply.
-             * @param MinAddress [MANDATORY] First IP Address of the pool.
-             * @param MaxAddress [MANDATORY] Last IP Address of the pool.
-             * @param LeaseTime [MANDATORY] Lease time in seconds for the clients. A value of -1 means infinite.
+             * @param Enable Enable or disable the provided configuration on this interface.
+             * @param IPAddress The static IP address for this configuration.
+             * @param SubnetMask The subnet mask for this configuration.
+             * @param DHCPEnable Enable or disable the provided DHCP configuration on this interface.
+             * @param Pool Reference to the DHCPv4 pool to which the provided configuration should apply.
+             * @param MinAddress First IP Address of the pool.
+             * @param MaxAddress Last IP Address of the pool.
+             * @param DNSServers List of DNSServers for this interface.
+             * @param LeaseTime Lease time in seconds for the clients. A value of -1 means infinite.
+             * @error amxd_status_invalid_function_argument : the provided function arguments are invalid.
+             * @error amxd_status_unknown_error : something unexpected went wrong.
              *
              * @version 1.0
              */
-            void SetIPv4Config(%mandatory bool Enable, %mandatory string IPAddress, %mandatory uint32 SubnetMask,
-                               %mandatory bool DHCPEnable, %mandatory string Pool, %mandatory string MinAddress,
-                               %mandatory string MaxAddress, %mandatory uint32 LeaseTime);
+            void SetIPv4Config(bool Enable, string IPAddress, string SubnetMask,
+                               bool DHCPEnable, string Pool, string MinAddress,
+                               string MaxAddress, string DNSServers, uint32 LeaseTime);
 
             /**
              * This function returns the IP and DHCP configuration of this interface.
@@ -98,6 +104,7 @@
              * - MinAddress : First IP Address of the pool.
              * - MaxAddress : Last IP Address of the pool.
              * - LeaseTime : Lease time in seconds for the clients. A value of -1 means infinite.
+             * - DNSServers : List of DNSServers for this interface.
              *
              * @version 1.0
              */
@@ -107,13 +114,14 @@
             /**
              * This function provides an API to set an alternative IP address configuration. This alternative configuration could be, for example,
              * an IP address on a public IPv4 subnet, without NAT.
-             * @param Enable [MANDATORY] Enable or disable the provided alternative configuration on this interface.
-             * @param IPAddress [MANDATORY] The static IP address for this alternative configuration.
-             * @param SubnetMask [MANDATORY] The subnet mask for this alternative configuration.
+             * @param Enable Enable or disable the provided alternative configuration on this interface.
+             * @param IPAddress The static IP address for this alternative configuration.
+             * @param SubnetMask The subnet mask for this alternative configuration.
+             * @error amxd_status_unknown_error : something unexpected went wrong.
              *
              * @version 1.0
              */
-            void SetAlternativeIPv4Config(%mandatory bool Enable, %mandatory string IPAddress, %mandatory string SubnetMask);
+            void SetAlternativeIPv4Config(bool Enable, string IPAddress, string SubnetMask);
 
             /**
              * This function returns the alternative IP configuration of this interface.
@@ -127,16 +135,20 @@
 
             /**
              * This function provides an API to set an IPv6 configuration on this interface.
-             * @param Enable [MANDATORY] Enable or disable the provided configuration on this interface.
-             * @param DHCPv6Enable [MANDATORY] Enable or disable DHCPv6 on this interface.
-             * @param DHCPv6Pool [MANDATORY] Reference to the DHCPv6 pool which should be enabled or disabled.
-             * @param RAEnable [MANDATORY] Enable or disable RA on this interface.
-             * @param RAPool [MANDATORY] Reference to the RA pool which should be enabled or disabled.
+             * @param Enable Enable or disable the provided configuration on this interface.
+             * @param DHCPv6Enable Enable or disable DHCPv6 on this interface.
+             * @param DHCPv6Pool Reference to the DHCPv6 pool which should be enabled or disabled.
+             * @param IANAEnable Enable or disable IANA on this interface.
+             * @param IAPDEnable Enable or disable IAPD on this interface.
+             * @param RAEnable Enable or disable RA on this interface.
+             * @param RAPool Reference to the RA pool which should be enabled or disabled.
+             * @error amxd_status_unknown_error : something unexpected went wrong.
              *
              * @version 1.0
              */
-            void SetIPv6Config(%mandatory bool Enable, %mandatory bool DHCPv6Enable, %mandatory string DHCPv6Pool,
-                               %mandatory bool RAEnable, %mandatory string RAPool);
+            void SetIPv6Config(bool Enable, bool DHCPv6Enable, bool IANAEnable, 
+                               bool IAPDEnable, string DHCPv6Pool, bool RAEnable, 
+                               string RAPool);
 
             /**
              * This function returns the IPv6 configuration of this interface.
@@ -144,22 +156,49 @@
              * @param DHCPParameters [OUT] A hash table containing the DHCP configuration of this interface:
              * - DHCPv6Enable : Whether DHCPv6 is enabled on this interface or not.
              * - DHCPv6Pool : Reference to the DHCPv6 pool of this interface.
-             * @param RAEnable [OUT] Whether RA is enabled on this interface or not.
-             * @param RAPool [OUT] Reference to the RA pool of this interface.
+             * @param RAParameters [OUT] A hash table containing the RA configuration of this interface:
+             * - RAEnable [OUT] Whether RA is enabled on this interface or not.
+             * - RAPool [OUT] Reference to the RA pool of this interface.
              *
              * @version 1.0
              */
-             void GetIPv6Config(%out bool Enable, %out htable DHCPParameters, %out bool RAEnable, 
+             void GetIPv6Config(%out bool Enable, %out htable DHCPParameters, %out htable RAParameters, 
                                 %out string RAPool);
         
             /**
-             * This function sets a LowerLayer interface in the bridge interface.
+             * This function adds a LowerLayer interface in the bridge interface.
              * @param LowerLayerInterface [MANDATORY] The LowerLayer interface to be added to the bridge interface.
              * @return The function does not return any data other then the status value. If the function is successful, amxd_status_ok will be returned
+             * @error amxd_status_invalid_function_argument: LowerLayerInterface is part of another interface hierarchy or it's not part of any bridge port.
+             * @error amxd_status_object_not_found: LowerLayerInterface doesn't exist. 
+             * @error amxd_status_unknown_error : something unexpected went wrong.
              *
              * @version 1.0
              */
-            void SetLowerLayerInterface(%mandatory string LowerLayerInterface);
+            void AddLowerLayerInterface(%mandatory string LowerLayerInterface);
+
+            /**
+             * This function removes a LowerLayer interface in the bridge interface.
+             * @param LowerLayerInterface [MANDATORY] The LowerLayer interface to be removed from the bridge interface.
+             * @return The function does not return any data other then the status value. If the function is successful, amxd_status_ok will be returned
+             * @error amxd_status_invalid_function_argument: LowerLayerInterface is part of another interface hierarchy or it's not part of any bridge port.
+             * @error amxd_status_object_not_found: LowerLayerInterface doesn't exist. 
+             * @error amxd_status_unknown_error : something unexpected went wrong.
+             *
+             * @version 1.0
+             */
+            void RemoveLowerLayerInterface(%mandatory string LowerLayerInterface);
         }
     }
+}
+
+%populate {
+    on event "dm:instance-added" call hostname_added
+        filter 'path matches "Logical\.Interface\.[a-zA-Z0-9]+\.${prefix_}LAN\.HostName\.$"';
+    on event "dm:object-changed" call toggle_hostname
+        filter 'path matches "Logical\.Interface\.[a-zA-Z0-9]+\.${prefix_}LAN\.HostName\.[a-zA-Z0-9]+\.$" && contains("parameters.Enable")';
+    on event "dm:object-changed" call ip_version_changed
+        filter 'path matches "Logical\.Interface\.[a-zA-Z0-9]+\.${prefix_}LAN\.HostName\.[a-zA-Z0-9]+\.$" && contains("parameters.IPVersion")';
+    on event "dm:object-changed" call name_changed
+        filter 'path matches "Logical\.Interface\.[a-zA-Z0-9]+\.${prefix_}LAN\.HostName\.[a-zA-Z0-9]+\.$" && contains("parameters.Name")';
 }

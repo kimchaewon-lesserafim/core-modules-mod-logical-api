@@ -1,5 +1,6 @@
 variables:
-  PC_PACKAGE_DEPS: libamxc libamxj libamxm libamxo libamxp libamxb sah-lib-sahtrace-dev
+  PC_PACKAGE_DEPS: libamxc libamxj libamxm libamxo libamxp libamxb sah-lib-sahtrace-dev libnetmodel sah-lib-ipat-dev
+  PC_APT_FORCE_OVERWRITE: "on"
   BUILD_TARGET: mod-logical-api
 
 include:

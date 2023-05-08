@@ -1,4 +1,5 @@
 /*expr: wan */
+import "mod-logical-api.so";
 %define {
     mib wan_mib {
 

@@ -1,0 +1,43 @@
+%populate {
+    object Device.Bridging.Bridge {
+        instance add ("lan") {
+            parameter Enable = true;
+            object Port {
+                instance add("lan_bridge") {
+                    parameter Enable = true;
+                    parameter Name = "br-lan";
+                    parameter LowerLayers = "Device.Bridging.Bridge.1.Port.2.,Device.Bridging.Bridge.1.Port.3.,Device.Bridging.Bridge.1.Port.4.";
+                }
+                instance add("eth_port0") {
+                    parameter Enable = true;
+                    parameter Name = "eth1";
+                    parameter LowerLayers = "Device.Ethernet.Interface.2.";
+                }
+                instance add("eth_port1") {
+                    parameter Enable = true;
+                    parameter Name = "eth2";
+                    parameter LowerLayers = "Device.Ethernet.Interface.3.";
+                }
+                instance add("eth_port2") {
+                    parameter Enable = true;
+                    parameter Name = "eth3";
+                    parameter LowerLayers = "Device.Ethernet.Interface.4.";
+                }
+            }
+        }
+    }
+}
+
+%populate {
+    object Device.Bridging.Bridge {
+        instance add ("guest") {
+            parameter Enable = true;
+            object Port {
+                instance add("guest_bridge") {
+                    parameter Enable = true;
+                    parameter Name = "br-guest";
+                }
+            }
+        }
+    }
+}

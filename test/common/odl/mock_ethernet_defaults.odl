@@ -1,0 +1,28 @@
+%populate {
+    object Device.Ethernet.Link {
+        instance add (3, "bridge_lan", Name = "br-lan") {
+            parameter Enable = "true";
+            parameter LowerLayers = "Device.Bridging.Bridge.1.Port.1.";
+        }
+        instance add (4, "bridge_guest", Name = "br-guest") {
+            parameter Enable = "true";
+            parameter LowerLayers = "Device.Bridging.Bridge.2.Port.1.";
+        }
+    }
+}
+%populate {
+    object Device.Ethernet.Interface {
+        instance add ("ETH0", Name = "eth0") {
+            parameter Enable = "true";
+            parameter LowerLayers = "";
+        }
+        instance add ("ETH1", Name = "eth1") {
+            parameter Enable = "true";
+            parameter LowerLayers = "";
+        }
+        instance add ("ETH2", Name = "eth2") {
+            parameter Enable = "true";
+            parameter LowerLayers = "";
+        }
+    }
+}

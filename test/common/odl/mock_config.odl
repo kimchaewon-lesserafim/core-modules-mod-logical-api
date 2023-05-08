@@ -1,5 +1,40 @@
 %config {   
     default_mib_dir = "../../odl/"; 
+    prefix_ = "X_PRPL-ORG_";
+    import-dirs = [
+         ".",
+         "../test/modules_under_test/"
+    ];
+}
+
+%define{
+    object Device;
+
+    object IP{
+        object Interface {}
+    }
+
+    object RouterAdvertisement {
+        object InterfaceSetting {}
+    }
+
+    object Ethernet {
+        object Link {}
+    }
+
+    object Bridging {
+        object Bridge {
+            object Port {}
+        }
+    }
+    
+    object DNS {}
 }
 
 include "mock_logical.odl";
+include "mock_ip.odl";
+include "mock_routeradvertisement.odl";
+include "mock_dhcpv4.odl";
+include "mock_dhcpv6.odl";
+include "mock_ethernet.odl";
+include "mock_bridging.odl";

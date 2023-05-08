@@ -78,7 +78,6 @@ static void intf_added_cb(UNUSED const char* const sig_name, const amxc_var_t* c
 
     update_mibs(intf_obj);
     return;
-
 }
 
 static void intf_changed_cb(UNUSED const char* const sig_name, const amxc_var_t* const data, UNUSED void* const priv) {

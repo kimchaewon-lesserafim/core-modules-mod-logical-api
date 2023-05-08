@@ -1,0 +1,67 @@
+%define {
+    select Device {
+
+        %persistent object IP {
+        
+            %persistent bool IPv4Enable;
+
+            %persistent bool IPv6Enable;
+        }
+    }
+}
+
+%define {
+    select Device.IP {
+        %persistent object Interface[] {
+            
+            %persistent bool Enable;
+
+            %persistent bool IPv4Enable;
+
+            %persistent bool IPv6Enable;
+
+            %persistent %unique %key string Alias {
+                on action validate call check_maximum_length 64;
+            }
+
+            %read-only string Name {
+                on action validate call check_maximum_length 64;
+                default "";
+            }
+
+            %persistent string LowerLayers {
+                on action validate call check_maximum_length 1024;
+            }
+        }
+    }
+}
+
+%define {
+    select Device.IP.Interface {
+
+        %persistent object IPv4Address[] {
+
+            %persistent bool Enable = false;
+
+            %persistent %unique %key string Alias {
+                on action validate call check_maximum_length 64;
+            }
+
+            %persistent string IPAddress {
+            }
+
+            %persistent string SubnetMask {
+            }
+
+            %persistent string AddressingType {
+                default "Static";
+                on action validate call check_enum ["DHCP", "IKEv2", "AutoIP", "IPCP", "Static"];
+            }
+
+            %read-only %protected string TypeFlags;
+
+        }
+    }
+}
+
+include "mock_ip_defaults.odl";

@@ -7,7 +7,7 @@ MOT_DIR = modules_under_test
 
 run: $(OBJDIR)/ $(MOT_DIR)/
 	@for dir in $(SUBDIRS); do make -C $$dir $@  || exit -1; done
-	@rm -rf $(OBJDIR)/test* $(OBJDIR)/dummy* $(OBJDIR)/common*
+	@rm -rf $(OBJDIR)/test* $(OBJDIR)/dummy* $(OBJDIR)/common* $(OBJDIR)/mock*
 	@rm -rf $(MOT_DIR)
 
 clean:

@@ -64,9 +64,13 @@
 
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
+#include <netmodel/client.h>
 
 #include "logical_api.h"
 #include "logical_api_mib.h"
+#include "logical_api_lan.h"
+#include "logical_api_subnet.h"
+#include "logical_api_hostname.h"
 
 #define ME "logical-api-main"
 
@@ -92,27 +96,22 @@ static const char* get_default_mib_dir(void) {
 
 static int logical_api_start(amxd_dm_t* dm, amxo_parser_t* parser) {
     int rv = -1;
-    amxd_object_t* root_obj = NULL;
 
     when_null_trace(parser, exit, ERROR, "The parser pointer is NULL.");
     when_null_trace(dm, exit, ERROR, "The datamodel pointer is NULL.");
     logical_parser = parser;
     logical_dm = dm;
 
-    root_obj = amxd_dm_get_root(dm);
-    when_null_trace(root_obj, exit, ERROR, "DM root object is NULL");
+    netmodel_initialize();
 
     rv = amxo_parser_scan_mib_dir(parser, get_default_mib_dir());
     when_failed_trace(rv, exit, ERROR, "Failed to scan MIB dir %s", get_default_mib_dir());
 
     amxd_object_for_each(instance, it, amxd_dm_findf(logical_dm, "Logical.Interface.")) {
         amxd_object_t* if_obj = amxc_container_of(it, amxd_object_t, it);
-
         update_mibs(if_obj);
     }
-
     subscribe_to_logical_intfs();
-
     rv = 0;
 
 exit:

@@ -5,7 +5,7 @@
          * API for creating and deleting subnets.
          * @version 1.0
          */
-        object '${prefix_}Subnet' {
+        %persistent object '${prefix_}Subnet' {
             /**
              * This function should create the correct interface hierarchy for the new LAN interface.
              * It will search for the corresponding interface instances using the Alias and link them correctly or, if those instances don't exist,
@@ -49,15 +49,15 @@
              * Info related to the overall subnet configuration.
              * @version 1.0
              */
-            %protected object Config {
+            %persistent %protected object Config {
                 /**
-                 * The allowed LAN subnets. A whitelist of comma-separated IP ranges.
+                 * The allowed LAN subnets. A whitelist of comma-separated IP ranges in CIDR notation.
                  * @version 1.0
                  */
                 %persistent csv_string ValidSubnets = "";
 
                 /**
-                 * The forbidden LAN subnets. A blacklist of comma-separated IP ranges.
+                 * The forbidden LAN subnets. A blacklist of comma-separated IP ranges in CIDR notation.
                  * @version 1.0
                  */
                 %persistent csv_string InvalidSubnets = "";

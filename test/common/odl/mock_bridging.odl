@@ -1,0 +1,42 @@
+
+
+%define {
+    select Device {
+        %persistent object Bridging {
+        
+            %persistent object Bridge[] {
+
+                %persistent bool Enable;
+
+                %persistent %unique %key string Alias {
+                    on action validate call check_maximum_length 64;
+                }
+            }
+        }
+    }
+}
+
+%define {
+    select Device.Bridging {
+        select Bridge {
+            %persistent object Port[] {
+
+                %persistent bool Enable;
+            
+                %persistent %unique %key string Alias {
+                    on action validate call check_maximum_length 64;
+                }
+
+                %persistent %read-only string Name {
+                    on action validate call check_maximum_length 64;
+                }
+
+                %persistent %read-only csv_string LowerLayers {
+                    on action validate call check_maximum_length 1024;
+                }
+            }
+        }
+    }
+}
+
+include "mock_bridging_defaults.odl";

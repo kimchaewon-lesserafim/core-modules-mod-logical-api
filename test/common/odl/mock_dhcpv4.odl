@@ -1,0 +1,51 @@
+%define {
+    %persistent object DHCPv4Server {
+
+        %persistent bool Enable = True;
+
+        %persistent object Pool[] {
+            
+            %persistent bool Enable {
+                default false;
+                userflags %upc;
+            }
+
+            %persistent %unique %key string Alias {
+                on action validate call check_maximum_length 64;
+            }
+
+            %persistent string Interface = "" {
+                on action validate call check_maximum_length 256;
+            }
+
+            %persistent string MinAddress = "" {
+                userflags %upc;
+            }
+
+            %persistent string MaxAddress = "" {
+                userflags %upc;
+            }
+
+
+            %persistent string SubnetMask = "" {
+            }
+
+            %persistent csv_string DNSServers{
+                userflags %upc;
+            }
+
+            %persistent string DomainName {
+                on action validate call check_maximum_length 64;
+            }
+
+            %persistent csv_string IPRouters = "";
+
+            %persistent int32 LeaseTime {
+                default 86400;
+                userflags %upc;
+            }
+        }
+    }
+}
+
+include "mock_dhcpv4_defaults.odl";

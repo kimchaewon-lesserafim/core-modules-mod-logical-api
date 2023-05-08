@@ -1,0 +1,31 @@
+%define {
+    select Device {
+
+        %persistent object RouterAdvertisement {
+            %persistent bool Enable = True;
+     
+            %protected string WANInterface = "Device.Logical.Interface.1.";
+        }
+    }
+}
+
+%define {
+    select Device.RouterAdvertisement {
+
+        %persistent object InterfaceSetting[] {
+            %persistent bool Enable = false;
+
+            %persistent %unique %key string Alias {
+                on action validate call check_maximum_length 64;
+            }
+
+             %persistent string Interface {
+                on action validate call check_maximum_length 64;
+             }
+
+            %protected %persistent string Name = "";
+        }
+    }
+}
+
+include "mock_routeradvertisement_defaults.odl";
