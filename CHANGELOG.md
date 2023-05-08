@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.0 - 2023-05-08(07:06:48 +0000)
+
+### New
+
+- [mod-logical-api][TR181-Logical] Implement an API for creating and configuring subnets
+
 ## Release v0.1.0 - 2023-03-24(08:49:46 +0000)
 
 ### New
