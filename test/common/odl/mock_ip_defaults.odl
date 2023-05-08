@@ -1,0 +1,51 @@
+%populate {
+    object Device.IP.Interface {
+        instance add(3, "lan") {
+            parameter Enable = true;
+            parameter IPv4Enable = true;
+            parameter IPv6Enable = true;
+            parameter LowerLayers = "Device.Ethernet.Link.3.";
+        }
+    }
+
+    object Device.IP.Interface.lan.IPv4Address {
+        instance add("lan") {
+            parameter Enable = true;
+            parameter IPAddress = "192.168.1.1";
+            parameter SubnetMask = "255.255.255.0";
+            parameter AddressingType = "Static";
+            parameter TypeFlags = "@private";
+        }
+
+        instance add("public-lan") {
+            parameter Enable = false;
+            parameter AddressingType = "Static";
+        }
+    }
+}
+
+%populate {
+    object Device.IP.Interface {
+        instance add(4, "guest") {
+            parameter Enable = true;
+            parameter IPv4Enable = true;
+            parameter IPv6Enable = true;
+            parameter LowerLayers = "Device.Ethernet.Link.4.";
+        }
+    }
+
+    object Device.IP.Interface.guest.IPv4Address {
+        instance add("guest") {
+            parameter Enable = true;
+            parameter IPAddress = "192.168.2.1";
+            parameter SubnetMask = "255.255.255.0";
+            parameter AddressingType = "Static";
+            parameter TypeFlags = "@private";
+        }
+
+        instance add("public-guest") {
+            parameter Enable = false;
+            parameter AddressingType = "Static";
+        }
+    }
+}

@@ -59,9 +59,9 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
-#include "common_utils.h"
-
 #include <amxc/amxc_macros.h>
+
+#include "common_utils.h"
 
 amxd_status_t trans_apply(amxd_trans_t* trans, amxd_dm_t* dm) {
     amxd_status_t status = amxd_status_unknown_error;

@@ -1,0 +1,41 @@
+%define {
+    select Device {
+        %persistent object Ethernet {
+        }
+    }
+}
+
+%define {
+    select Device.Ethernet {
+        %persistent object Link[] {
+
+            %persistent bool Enable;
+
+            %persistent %unique %key string Alias;
+
+            %persistent %unique %key string Name;
+
+            %persistent string LowerLayers {
+                on action validate call check_maximum_length 1024;
+            }
+        }
+    }
+}
+
+%define {
+    select Device.Ethernet {
+        %read-only object Interface[] {
+            bool Enable;
+
+            %unique %key string Alias;
+
+            %unique %key string Name;
+
+            %persistent string LowerLayers {
+                on action validate call check_maximum_length 1024;
+            }
+        }
+    }
+}
+
+include "mock_ethernet_defaults.odl";

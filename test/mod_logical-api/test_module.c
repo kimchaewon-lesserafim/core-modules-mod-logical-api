@@ -59,7 +59,6 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
-
 #include <stdlib.h>
 #include <stdio.h>
 #include <setjmp.h>
@@ -81,13 +80,12 @@
 #include "logical_api.h"
 #include "logical_api_mib.h"
 
-#define MOD_NAME "target_module"
+#define MOD_NAME "mod-logical-api"
 #define MOD_PATH "../modules_under_test/" MOD_NAME ".so"
 #define ODL_CONFIG "../common/odl/mock_config.odl"
 
 #define LAN_MIB "lan_mib"
 #define WAN_MIB "wan_mib"
-
 
 static amxd_dm_t dm;
 static amxo_parser_t parser;

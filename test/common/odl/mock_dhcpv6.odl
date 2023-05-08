@@ -1,0 +1,40 @@
+%define {
+        %persistent object DHCPv6Server {
+
+            %persistent bool Enable = True;
+        }
+}
+
+%define {
+    select DHCPv6Server {
+
+        %persistent object Pool[] {
+
+            counted with PoolNumberOfEntries;
+
+            %persistent bool Enable {
+                default false;
+                userflags %upc;
+            }
+
+            %persistent %unique %key string Alias {
+                on action validate call check_maximum_length 64;
+            }
+
+            %persistent string Interface = "" {
+                on action validate call check_maximum_length 256;
+            }
+
+            %persistent bool IANAEnable {
+                userflags %upc;
+            }
+
+            %persistent bool IAPDEnable {
+                default false;
+                userflags %upc;
+            }
+        }
+    }
+}
+
+include "mock_dhcpv6_defaults.odl";

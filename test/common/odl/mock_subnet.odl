@@ -1,0 +1,67 @@
+%define {
+    select Logical {
+
+        /**
+         * API for creating and deleting subnets.
+         * @version 1.0
+         */
+        %persistent object '${prefix_}Subnet' {
+            /**
+             * This function should create the correct interface hierarchy for the new LAN interface.
+             * It will search for the corresponding interface instances using the Alias and link them correctly or, if those instances don't exist,
+             * create new interface instances and link them together.
+             * @param LogicalInterface [MANDATORY] The logical interface of the interface hierarchy.
+             * @param IPInterface [MANDATORY] The IP interface of the interface hierarchy.
+             * @param EthernetLinkInterface [MANDATORY] The Ethernet link interface of the interface hierarchy.
+             * @param BridgeInterface [MANDATORY] The bridge interface of the interface hierarchy.
+             *
+             * @version 1.0
+             */
+            void CreateSubnet(%mandatory string LogicalInterface, %mandatory string IPInterface, %mandatory string EthernetLinkInterface,
+                              %mandatory string BridgeInterface);
+        
+            /**
+             * This function should disable the LAN interface and destroy the corresponding hierarchy.
+             * @param LogicalInterface [MANDATORY] The logical interface of the interface hierarchy.
+             * @param IPInterface [MANDATORY] The IP interface of the interface hierarchy.
+             * @param EthernetLinkInterface [MANDATORY] The Ethernet link interface of the interface hierarchy.
+             * @param BridgeInterface [MANDATORY] The bridge interface of the interface hierarchy.
+             *
+             * @version 1.0
+             */
+            void DeleteSubnet(%mandatory string LogicalInterface, %mandatory string IPInterface, %mandatory string EthernetLinkInterface,
+                              %mandatory string BridgeInterface);
+
+            /**
+             * This function returns the TR181 Interface hierarchy for the interface referred to by Alias.
+             * @param Alias [MANDATORY] The alias of the LAN interface.
+             * @param LogicalInterface [OUT] The logical interface of the interface hierarchy.
+             * @param IPInterface [OUT] The IP interface of the interface hierarchy.
+             * @param EthernetLinkInterface [OUT] The Ethernet link interface of the interface hierarchy.
+             * @param BridgeInterface [OUT] The bridge interface of the interface hierarchy.
+             *
+             * @version 1.0
+             */
+            void GetSubnet(%mandatory string Alias, %out string LogicalInterface, %out string IPInterface,
+                           %out string EthernetLinkInterface, %out string BridgeInterface);
+
+            /**
+             * Info related to the overall subnet configuration.
+             * @version 1.0
+             */
+            %persistent %protected object Config {
+                /**
+                 * The allowed LAN subnets. A whitelist of comma-separated IP ranges.
+                 * @version 1.0
+                 */
+                %persistent csv_string ValidSubnets = "";
+
+                /**
+                 * The forbidden LAN subnets. A blacklist of comma-separated IP ranges.
+                 * @version 1.0
+                 */
+                %persistent csv_string InvalidSubnets = "";
+            }
+        }
+    }
+}
