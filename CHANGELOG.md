@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.1 - 2023-05-10(07:58:48 +0000)
+
+### Other
+
+- [Coverage] Remove SAHTRACE defines in order to increase branching coverage
+
 ## Release v0.2.0 - 2023-05-08(07:06:48 +0000)
 
 ### New
