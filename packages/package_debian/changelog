@@ -1,3 +1,9 @@
+mod-logical-api (0.3.0) unstable; urgency=medium
+
+  * [tr181-logical][WAN mib] The Wan mib must expose the ipv4 address in the DM.
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 15 Jun 2023 08:22:41 +0000
+
 mod-logical-api (0.2.1) unstable; urgency=medium
 
   * [Coverage] Remove SAHTRACE defines in order to increase branching coverage
