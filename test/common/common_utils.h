@@ -63,13 +63,18 @@
 #ifndef __COMMON_UTILS_H__
 #define __COMMON_UTILS_H__
 
+#include <stdlib.h>
+
 #include <amxc/amxc.h>
 #include <amxp/amxp.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_transaction.h>
 #include <amxd/amxd_object.h>
+#include <netmodel/common_api.h>
 
-amxd_status_t trans_apply(amxd_trans_t* trans, amxd_dm_t* dm);
-amxd_trans_t* trans_create(const amxd_object_t* const object);
+#include "logical_api_utils.h"
+#include "logical_api_wan.h"
 
-#endif // __UTILS_H__
+void cleanup_wan_priv_data(amxd_dm_t* dm);
+
+#endif // __COMMON_UTILS_H__

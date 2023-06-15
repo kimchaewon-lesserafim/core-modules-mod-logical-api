@@ -191,3 +191,28 @@ const char* logical_get_prefix(void) {
     amxc_var_t* setting = amxo_parser_get_config(logical_get_parser(), "prefix_");
     return amxc_var_constcast(cstring_t, setting);
 }
+
+amxd_status_t trans_apply(amxd_trans_t* trans) {
+    amxd_status_t status = amxd_status_unknown_error;
+    when_null(trans, exit);
+
+    status = amxd_trans_apply(trans, logical_get_dm());
+    if(status != amxd_status_ok) {
+        SAH_TRACEZ_ERROR(ME, "Failed to apply transaction, return %d", status);
+    }
+    amxd_trans_delete(&trans);
+
+exit:
+    return status;
+}
+
+amxd_trans_t* trans_create(const amxd_object_t* const object) {
+    amxd_trans_t* trans = NULL;
+
+    when_failed(amxd_trans_new(&trans), exit);
+    amxd_trans_set_attr(trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_object(trans, object);
+
+exit:
+    return trans;
+}

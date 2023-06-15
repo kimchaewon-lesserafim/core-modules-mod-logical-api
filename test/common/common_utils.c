@@ -63,25 +63,23 @@
 
 #include "common_utils.h"
 
-amxd_status_t trans_apply(amxd_trans_t* trans, amxd_dm_t* dm) {
-    amxd_status_t status = amxd_status_unknown_error;
-    when_null(trans, exit);
+static int remove_priv_data(UNUSED amxd_object_t* templ, amxd_object_t* intf_obj, UNUSED void* priv) {
+    wan_info_t* wan_info = NULL;
+    amxd_object_t* wan_obj = amxd_object_findf(intf_obj, "%sWAN", logical_get_prefix());
 
-    status = amxd_trans_apply(trans, dm);
-    amxd_trans_delete(&trans);
+    wan_info = (wan_info_t*) wan_obj->priv;
 
-exit:
-    return status;
+    netmodel_closeQuery(wan_info->ipv4_addr_query);
+    netmodel_closeQuery(wan_info->ipv6_addr_query);
+
+    free(wan_info);
+    wan_obj->priv = NULL;
+
+    return 0;
 }
 
-amxd_trans_t* trans_create(const amxd_object_t* const object) {
-    amxd_trans_t* trans = NULL;
-
-    when_failed(amxd_trans_new(&trans), exit);
-    amxd_trans_set_attr(trans, amxd_tattr_change_ro, true);
-    amxd_trans_select_object(trans, object);
-
-exit:
-    return trans;
+void cleanup_wan_priv_data(amxd_dm_t* dm) {
+    amxd_object_t* obj = amxd_dm_findf(dm, "Logical.Interface.");
+    amxd_object_for_all(obj, "[Tags == 'wan']", remove_priv_data, NULL);
 }
 
