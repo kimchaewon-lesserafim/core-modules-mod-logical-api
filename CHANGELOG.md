@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.0 - 2023-06-15(08:22:40 +0000)
+
+### New
+
+- [tr181-logical][WAN mib] The Wan mib must expose the ipv4 address in the DM.
+
 ## Release v0.2.1 - 2023-05-10(07:58:48 +0000)
 
 ### Other
