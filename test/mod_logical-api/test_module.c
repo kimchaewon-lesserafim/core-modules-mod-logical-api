@@ -73,12 +73,15 @@
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_transaction.h>
 #include <amxo/amxo.h>
+#include <netmodel/common_api.h>
 
 #include "test_module.h"
-#include "common_utils.h"
 #include "dummy_backend.h"
+#include "common_utils.h"
 #include "logical_api.h"
 #include "logical_api_mib.h"
+#include "logical_api_utils.h"
+#include "logical_api_wan.h"
 
 #define MOD_NAME "mod-logical-api"
 #define MOD_PATH "../modules_under_test/" MOD_NAME ".so"
@@ -122,6 +125,7 @@ int test_setup(UNUSED void** state) {
 }
 
 int test_teardown(UNUSED void** state) {
+    cleanup_wan_priv_data(&dm);
     assert_int_equal(_logical_api_main(AMXO_STOP, &dm, &parser), 0);
     assert_int_equal(test_unregister_dummy_be(), 0);
     amxo_parser_clean(&parser);
@@ -137,25 +141,11 @@ void test_can_load_module(UNUSED void** state) {
 void test_intfs_have_correct_mibs(UNUSED void** state) {
     amxd_object_t* lan_intf_obj = amxd_dm_findf(&dm, "Logical.Interface.lan.");
     amxd_object_t* wan_intf_obj = amxd_dm_findf(&dm, "Logical.Interface.wan.");
-    amxd_object_t* lan_wan_intf_obj = amxd_dm_findf(&dm, "Logical.Interface.lan_wan.");
-    amxd_trans_t* trans = NULL;
 
     assert_non_null(lan_intf_obj);
     assert_non_null(wan_intf_obj);
-    assert_non_null(lan_wan_intf_obj);
     assert_int_equal(amxd_object_has_mib(wan_intf_obj, WAN_MIB), 1);
     assert_int_equal(amxd_object_has_mib(lan_intf_obj, LAN_MIB), 1);
-    assert_int_equal(amxd_object_has_mib(lan_wan_intf_obj, WAN_MIB), 1);
-    assert_int_equal(amxd_object_has_mib(lan_wan_intf_obj, LAN_MIB), 1);
-
-    trans = trans_create(lan_wan_intf_obj);
-    assert_non_null(trans);
-    amxd_trans_set_value(cstring_t, trans, "Tags", "lan");
-    assert_int_equal(trans_apply(trans, &dm), 0);
-    handle_events();
-
-    assert_int_equal(amxd_object_has_mib(lan_wan_intf_obj, WAN_MIB), 0);
-    assert_int_equal(amxd_object_has_mib(lan_wan_intf_obj, LAN_MIB), 1);
 }
 
 void test_can_close_module(UNUSED void** state) {

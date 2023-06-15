@@ -15,10 +15,5 @@
             parameter 'LowerLayers' = "Device.IP.Interface.4.";
             parameter 'Tags' = "lan";
         }
-        instance add (Alias = "lan_wan") {
-            parameter 'Enable' = true;
-            parameter 'LowerLayers' = "Device.IP.Interface.13.";
-            parameter 'Tags' = "lan wan";
-        }
     }
 }

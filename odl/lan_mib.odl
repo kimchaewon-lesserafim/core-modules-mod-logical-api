@@ -29,7 +29,7 @@ import "mod-logical-api.so";
 
                 on action destroy call hostname_removed;
                 
-		/**
+                /**
                  * The number of entries in the HostName table.
                  * @version 1.0
                  * type: unsignedInt

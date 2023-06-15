@@ -8,6 +8,18 @@ import "mod-logical-api.so";
          * @version 1.0
          */
         object '${prefix_}WAN' {
+
+            /**
+            * Primary IPv4 address of this WAN interface.
+            * @version 1.0
+            */
+            %read-only string IPv4Address = "";
+
+            /**
+            * Primary IPv6 address of this WAN interface.
+            * @version 1.0
+            */
+            %read-only string IPv6Address = "";
         
             /**
              * Retrieves the current status of this WAN interface hierarchy.

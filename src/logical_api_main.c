@@ -70,6 +70,7 @@
 #include "logical_api_mib.h"
 #include "logical_api_lan.h"
 #include "logical_api_subnet.h"
+#include "logical_api_wan.h"
 #include "logical_api_hostname.h"
 
 #define ME "logical-api-main"
@@ -103,6 +104,8 @@ static int logical_api_start(amxd_dm_t* dm, amxo_parser_t* parser) {
     logical_dm = dm;
 
     netmodel_initialize();
+
+    register_wan_functions();
 
     rv = amxo_parser_scan_mib_dir(parser, get_default_mib_dir());
     when_failed_trace(rv, exit, ERROR, "Failed to scan MIB dir %s", get_default_mib_dir());

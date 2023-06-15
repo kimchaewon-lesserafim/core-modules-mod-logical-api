@@ -71,6 +71,7 @@ extern "C"
 #include <amxc/amxc.h>
 #include <amxb/amxb.h>
 #include <amxd/amxd_types.h>
+#include <amxd/amxd_transaction.h>
 
 #define str_empty(txt) (((txt) == NULL) || (*(txt) == 0))
 
@@ -95,6 +96,9 @@ char* get_ip_intf(const char* intf);
 char* get_multi_instance_obj(const char* instance_obj_path);
 
 const char* logical_get_prefix(void);
+
+amxd_status_t trans_apply(amxd_trans_t* trans);
+amxd_trans_t* trans_create(const amxd_object_t* const object);
 
 #ifdef __cplusplus
 }

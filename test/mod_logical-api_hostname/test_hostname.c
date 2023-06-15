@@ -76,8 +76,8 @@
 #include <amxo/amxo.h>
 
 #include "test_hostname.h"
-#include "common_utils.h"
 #include "dummy_backend.h"
+#include "common_utils.h"
 #include "logical_api.h"
 #include "logical_api_mib.h"
 #include "logical_api_utils.h"
@@ -128,6 +128,7 @@ int test_setup(UNUSED void** state) {
 }
 
 int test_teardown(UNUSED void** state) {
+    cleanup_wan_priv_data(&dm);
     assert_int_equal(_logical_api_main(AMXO_STOP, &dm, &parser), 0);
     assert_int_equal(test_unregister_dummy_be(), 0);
     amxo_parser_clean(&parser);
