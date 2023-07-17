@@ -67,6 +67,7 @@
 #include <debug/sahtrace_macros.h>
 
 #include "logical_api_lan.h"
+#include "logical_api.h"
 #include "logical_api_utils.h"
 #include "logical_api_component.h"
 #include "logical_api_validate.h"
@@ -241,18 +242,11 @@ amxd_status_t _SetIPv6Config(amxd_object_t* object,
         const char* new_pool_alias = GET_CHAR(args, "DHCPv6Pool");
         char* curr_dhcpv6_pool = strdup(GET_CHAR(amxd_object_get_param_value(object, "DHCPv6PoolReference"), NULL));
         char* new_dhcpv6_pool = NULL;
-        amxc_string_t logical_intf_str;
 
         if(str_empty(curr_dhcpv6_pool)) {
             free(curr_dhcpv6_pool);
 
-            amxc_string_init(&logical_intf_str, 0);
-            amxc_string_set(&logical_intf_str, logical_intf);
-            if(amxc_string_search(&logical_intf_str, "Device.", 0) == -1) {
-                amxc_string_prepend(&logical_intf_str, "Device.", 7);
-            }
             curr_dhcpv6_pool = get_dhcpv6_pool(logical_intf);
-            amxc_string_clean(&logical_intf_str);
         }
         new_dhcpv6_pool = set_dhcpv6_params(curr_dhcpv6_pool, new_pool_alias, dhcpv6_params);
 
@@ -304,9 +298,7 @@ amxd_status_t _GetIPv6Config(amxd_object_t* object,
     char* dhcp_pool_ref = NULL;
     amxc_var_t* dhcp_params = NULL;
     amxc_var_t* ra_params = NULL;
-    amxc_string_t logical_intf_str;
 
-    amxc_string_init(&logical_intf_str, 0);
     logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
     ip_intf = get_ip_intf(logical_intf);
     when_str_empty_trace(ip_intf, exit, ERROR, "Could not find IP interface belonging to %s", logical_intf);
@@ -315,11 +307,7 @@ amxd_status_t _GetIPv6Config(amxd_object_t* object,
     if(str_empty(dhcp_pool_ref)) {
         free(dhcp_pool_ref);
 
-        amxc_string_set(&logical_intf_str, logical_intf);
-        if(amxc_string_search(&logical_intf_str, "Device.", 0) == -1) {
-            amxc_string_prepend(&logical_intf_str, "Device.", 7);
-        }
-        dhcp_pool_ref = get_dhcpv6_pool(amxc_string_get(&logical_intf_str, 0));
+        dhcp_pool_ref = get_dhcpv6_pool(logical_intf);
         when_str_empty_trace(dhcp_pool_ref, exit, ERROR, "No DHCPv6 pool found for interface %s", logical_intf);
     }
 
@@ -340,7 +328,6 @@ amxd_status_t _GetIPv6Config(amxd_object_t* object,
 
     rv = amxd_status_ok;
 exit:
-    amxc_string_clean(&logical_intf_str);
     free(logical_intf);
     free(ip_intf);
     free(dhcp_pool_ref);
@@ -456,3 +443,46 @@ exit:
     return rv;
 }
 
+void _domain_search_list_changed(UNUSED const char* const sig_name,
+                                 const amxc_var_t* const data,
+                                 UNUSED void* const priv
+                                 ) {
+    amxd_object_t* object = amxd_dm_signal_get_object(logical_get_dm(), data);
+    char* logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    char* ip_intf = NULL;
+    char* dhcpv4_pool = NULL;
+    char* dhcpv6_pool = NULL;
+    char* ra_pool = NULL;
+    const char* dsl = GETP_CHAR(data, "parameters.DomainSearchList.to");
+
+    when_str_empty_trace(logical_intf, exit, ERROR, "Couldn't find logical interface");
+
+    ip_intf = get_ip_intf(logical_intf);
+
+    ra_pool = get_ra_pool(ip_intf);
+    if(!str_empty(ra_pool)) {
+        if(component_set_str_param(ra_pool, ra_get_context(), "DNSSL", dsl) != 0) {
+            SAH_TRACEZ_ERROR(ME, "Failed to set the DomainSearchList option for RA");
+        }
+    } else {
+        SAH_TRACEZ_WARNING(ME, "Interface %s does not have an associated RA pool", logical_intf);
+    }
+
+    dhcpv4_pool = get_dhcpv4_pool(ip_intf);
+    if(set_dhcp_option(dhcpv4_pool, 119, dsl, 4) != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to set option 119 in DHCPv4 pool %s", dhcpv4_pool);
+    }
+
+    dhcpv6_pool = get_dhcpv6_pool(logical_intf);
+    if(set_dhcp_option(dhcpv6_pool, 24, dsl, 6) != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to set option 24 in DHCPv6 pool %s", dhcpv6_pool);
+    }
+
+exit:
+    free(logical_intf);
+    free(ip_intf);
+    free(ra_pool);
+    free(dhcpv4_pool);
+    free(dhcpv6_pool);
+    return;
+}

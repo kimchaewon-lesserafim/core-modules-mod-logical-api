@@ -81,6 +81,7 @@
 #include "logical_api_mib.h"
 #include "logical_api_utils.h"
 #include "logical_api_lan.h"
+#include "logical_api_component.h"
 
 #define ODL_CONFIG "../common/odl/mock_config.odl"
 
@@ -110,6 +111,7 @@ int test_setup(UNUSED void** state) {
     // Register data model
     amxb_register(bus_ctx, &dm);
     assert_int_equal(amxo_parser_parse_file(&parser, ODL_CONFIG, root_obj), 0);
+
     assert_int_equal(_logical_api_main(AMXO_START, &dm, &parser), 0);
 
     handle_events();
@@ -129,12 +131,13 @@ int test_teardown(UNUSED void** state) {
 
 void test_private_ipv4_config(UNUSED void** state) {
     amxd_object_t* lan_obj = amxd_dm_findf(logical_get_dm(), "Logical.Interface.lan.%sLAN.", logical_get_prefix());
-    amxd_object_t* config_obj = amxd_dm_findf(logical_get_dm(), "Logical.Interface.lan.%sLAN.", logical_get_prefix());
+    amxd_object_t* config_obj = amxd_dm_findf(logical_get_dm(), "Logical.%sSubnet.Config.", logical_get_prefix());
     amxc_var_t ret;
     amxc_var_t parameters;
     amxc_var_t* ip_addr_var = NULL;
 
     assert_non_null(lan_obj);
+    assert_non_null(config_obj);
     amxc_var_init(&ret);
 
     assert_int_equal(_GetIPv4Config(lan_obj, NULL, NULL, &ret), amxd_status_ok);
@@ -279,3 +282,63 @@ void test_lower_layer_config(UNUSED void** state) {
     amxc_var_clean(&parameters);
 }
 
+void test_domain_search_list(UNUSED void** state) {
+    amxc_var_t parameters;
+    amxc_string_t lan_obj_string;
+    amxd_object_t* lan_obj = NULL;
+    amxc_var_t* tmp = NULL;
+    amxc_var_t option_params;
+    char* ra_pool = NULL;
+
+    amxc_var_init(&option_params);
+
+    amxc_var_init(&parameters);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
+
+    amxc_string_init(&lan_obj_string, 0);
+    amxc_string_setf(&lan_obj_string, "Logical.Interface.lan.%sLAN.", logical_get_prefix());
+
+    lan_obj = amxd_dm_findf(logical_get_dm(), amxc_string_get(&lan_obj_string, 0));
+    assert_non_null(lan_obj);
+
+    amxc_var_add_key(cstring_t, &parameters, "path", amxc_string_get(&lan_obj_string, 0));
+    tmp = amxc_var_add_new_key(&parameters, "parameters");
+    amxc_var_set_type(tmp, AMXC_VAR_ID_HTABLE);
+    tmp = amxc_var_add_new_key(tmp, "DomainSearchList");
+    amxc_var_set_type(tmp, AMXC_VAR_ID_HTABLE);
+    tmp = amxc_var_add_key(cstring_t, tmp, "to", "be.softathome.com,rd.softathome.com,softathome.com");
+
+    _domain_search_list_changed(NULL, &parameters, NULL);
+
+    component_get_parameters(&option_params, "DHCPv4Server.Pool.*.Option.[Tag == '119'].", dhcpv4_get_context());
+    assert_true(GET_BOOL(&option_params, "Enable"));
+    assert_string_equal(GET_CHAR(&option_params, "Value"),
+                        "0262650A736F66746174686F6D6503636F6D000272640A736F66746174686F6D6503636F6D000A736F66746174686F6D6503636F6D00");
+
+    component_get_parameters(&option_params, "DHCPv6Server.Pool.*.Option.[Tag == '24'].", dhcpv6_get_context());
+    assert_true(GET_BOOL(&option_params, "Enable"));
+    assert_string_equal(GET_CHAR(&option_params, "Value"),
+                        "0262650A736F66746174686F6D6503636F6D000272640A736F66746174686F6D6503636F6D000A736F66746174686F6D6503636F6D00");
+
+    ra_pool = component_get_path_instance(ra_get_context(), "Device.RouterAdvertisement.InterfaceSetting.[DNSSL == 'be.softathome.com,rd.softathome.com,softathome.com']");
+    assert_non_null(ra_pool);
+
+    amxc_var_set(cstring_t, tmp, "");
+    _domain_search_list_changed(NULL, &parameters, NULL);
+
+    component_get_parameters(&option_params, "DHCPv4Server.Pool.*.Option.[Tag == '119'].", dhcpv4_get_context());
+    assert_false(GET_BOOL(&option_params, "Enable"));
+    assert_string_equal(GET_CHAR(&option_params, "Value"), "");
+
+    component_get_parameters(&option_params, "DHCPv6Server.Pool.*.Option.[Tag == '24'].", dhcpv6_get_context());
+    assert_false(GET_BOOL(&option_params, "Enable"));
+    assert_string_equal(GET_CHAR(&option_params, "Value"), "");
+
+    component_get_param(&option_params, ra_pool, ra_get_context(), "DNSSL");
+    assert_string_equal(GETP_CHAR(&option_params, "0.0.DNSSL"), "");
+
+    amxc_var_clean(&parameters);
+    amxc_var_clean(&option_params);
+    amxc_string_clean(&lan_obj_string);
+    free(ra_pool);
+}

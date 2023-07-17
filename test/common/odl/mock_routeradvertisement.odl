@@ -24,6 +24,8 @@
              }
 
             %protected %persistent string Name = "";
+
+            %protected %persistent csv_string DNSSL = "";
         }
     }
 }

@@ -44,6 +44,25 @@
                 default 86400;
                 userflags %upc;
             }
+
+            %persistent object Option[] {
+                counted with OptionNumberOfEntries;
+
+                %persistent bool Enable = false;
+
+                %persistent %unique %key string Alias {
+                    on action validate call check_maximum_length 64;
+                }
+
+                %persistent uint8 Tag = 254 {
+                    on action validate call check_range [1, 254];
+                }
+
+                %persistent string Value = "" {
+                    on action validate call check_maximum_length 255;
+                    on action validate call matches_regexp "^[0-9A-Fa-f]+$";
+                }
+            }
         }
     }
 }

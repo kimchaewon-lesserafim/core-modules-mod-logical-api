@@ -214,13 +214,23 @@ exit:
 static char* get_dhcp_pool(const char* intf, bool ipv4) {
     char* pool_ref = NULL;
     amxc_string_t query;
+    amxc_string_t intf_str;
 
+    amxc_string_init(&intf_str, 0);
     amxc_string_init(&query, 0);
+
     when_str_empty(intf, exit);
-    amxc_string_setf(&query, "DHCPv%uServer.Pool.[Interface=='%s'].", ipv4 ? 4 : 6, intf);
+
+    amxc_string_set(&intf_str, intf);
+    if(amxc_string_search(&intf_str, "Device.", 0) == -1) {
+        amxc_string_prepend(&intf_str, "Device.", 7);
+    }
+
+    amxc_string_setf(&query, "DHCPv%uServer.Pool.[Interface=='%s'].", ipv4 ? 4 : 6, amxc_string_get(&intf_str, 0));
 
     pool_ref = component_get_path_instance(ipv4 ? dhcpv4_get_context() : dhcpv6_get_context(), amxc_string_get(&query, 0));
 exit:
+    amxc_string_clean(&intf_str);
     amxc_string_clean(&query);
     return pool_ref;
 }

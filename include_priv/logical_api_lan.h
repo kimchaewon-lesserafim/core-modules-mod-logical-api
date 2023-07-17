@@ -114,6 +114,10 @@ amxd_status_t _RemoveLowerLayerInterface(amxd_object_t* object,
                                          amxc_var_t* args,
                                          amxc_var_t* ret);
 
+void _domain_search_list_changed(const char* const sig_name,
+                                 const amxc_var_t* const data,
+                                 void* const priv);
+
 #ifdef __cplusplus
 }
 #endif
