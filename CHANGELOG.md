@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.0 - 2023-07-17(12:27:08 +0000)
+
+### New
+
+- [tr181-logical][LAN mib] The Lan mib must expose the domainSearchList parameter
+
 ## Release v0.3.0 - 2023-06-15(08:22:40 +0000)
 
 ### New

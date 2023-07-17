@@ -1,3 +1,9 @@
+mod-logical-api (0.4.0) unstable; urgency=medium
+
+  * [tr181-logical][LAN mib] The Lan mib must expose the domainSearchList parameter
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 17 Jul 2023 12:27:09 +0000
+
 mod-logical-api (0.3.0) unstable; urgency=medium
 
   * [tr181-logical][WAN mib] The Wan mib must expose the ipv4 address in the DM.
