@@ -72,6 +72,8 @@ int main(void) {
         cmocka_unit_test(test_alternative_ipv4_config),
         cmocka_unit_test(test_ipv6_config),
         cmocka_unit_test(test_lower_layer_config),
+        cmocka_unit_test(test_domain_search_list),
+
     };
     return cmocka_run_group_tests(tests, test_setup, test_teardown);
 }

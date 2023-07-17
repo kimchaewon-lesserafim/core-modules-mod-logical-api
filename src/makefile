@@ -41,7 +41,7 @@ endif
 LDFLAGS += -shared -fPIC $(STAGING_LIBDIR) \
 		   -lamxc -lamxm  -lsahtrace -lamxo \
 		   -lamxd -lamxb -lnetmodel -lamxp \
-		   -lipat
+		   -lipat -ldhcpoptions
 
 ifdef UNIT_TEST
   CFLAGS += -fprofile-arcs -ftest-coverage

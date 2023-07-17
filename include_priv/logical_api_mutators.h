@@ -82,6 +82,8 @@ int set_private_ipv4_params(const char* intf, amxc_var_t* params);
 
 char* create_bridge_port(const char* bridge_intf, const char* lower_layer);
 
+int set_dhcp_option(const char* pool, uint32_t option, const char* val, uint8_t ip_version);
+
 #ifdef __cplusplus
 }
 #endif

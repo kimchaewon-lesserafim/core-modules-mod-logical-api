@@ -22,6 +22,12 @@ import "mod-logical-api.so";
             %persistent string DHCPv6PoolReference = "";
 
             /**
+             * Comma-separated list of search domains.
+             * @version 1.0
+             */
+            %persistent csv_string DomainSearchList = "";
+
+            /**
              * List of hostnames for this interface.
              * @version 1.0
              */
@@ -193,12 +199,15 @@ import "mod-logical-api.so";
 }
 
 %populate {
+    on event "dm:object-changed" call domain_search_list_changed
+        filter 'path matches "Logical\.Interface\.[0-9]+\.${prefix_}LAN\.$" && contains("parameters.DomainSearchList")';
+
     on event "dm:instance-added" call hostname_added
-        filter 'path matches "Logical\.Interface\.[a-zA-Z0-9]+\.${prefix_}LAN\.HostName\.$"';
+        filter 'path matches "Logical\.Interface\.[0-9]+\.${prefix_}LAN\.HostName\.$"';
     on event "dm:object-changed" call toggle_hostname
-        filter 'path matches "Logical\.Interface\.[a-zA-Z0-9]+\.${prefix_}LAN\.HostName\.[a-zA-Z0-9]+\.$" && contains("parameters.Enable")';
+        filter 'path matches "Logical\.Interface\.[0-9]+\.${prefix_}LAN\.HostName\.[a-zA-Z0-9]+\.$" && contains("parameters.Enable")';
     on event "dm:object-changed" call ip_version_changed
-        filter 'path matches "Logical\.Interface\.[a-zA-Z0-9]+\.${prefix_}LAN\.HostName\.[a-zA-Z0-9]+\.$" && contains("parameters.IPVersion")';
+        filter 'path matches "Logical\.Interface\.[0-9]+\.${prefix_}LAN\.HostName\.[a-zA-Z0-9]+\.$" && contains("parameters.IPVersion")';
     on event "dm:object-changed" call name_changed
-        filter 'path matches "Logical\.Interface\.[a-zA-Z0-9]+\.${prefix_}LAN\.HostName\.[a-zA-Z0-9]+\.$" && contains("parameters.Name")';
+        filter 'path matches "Logical\.Interface\.[0-9]+\.${prefix_}LAN\.HostName\.[a-zA-Z0-9]+\.$" && contains("parameters.Name")';
 }

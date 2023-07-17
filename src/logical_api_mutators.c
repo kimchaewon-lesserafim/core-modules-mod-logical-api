@@ -73,6 +73,7 @@
 #include <amxd/amxd_object.h>
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
+#include <v4v6option.h>
 
 #include "logical_api_utils.h"
 #include "logical_api_component.h"
@@ -190,4 +191,83 @@ char* set_dhcpv6_params(const char* curr_pool, const char* new_pool_alias, amxc_
 
 char* set_ra_params(const char* curr_pool, const char* new_pool_alias, amxc_var_t* params) {
     return update_pool_params(curr_pool, new_pool_alias, params, ra_get_context(), "Device.RouterAdvertisement.InterfaceSetting.");
+}
+
+int set_dhcp_option(const char* pool, uint32_t option, const char* val, uint8_t ip_version) {
+    int rv = -1;
+    amxb_bus_ctx_t* ctx = NULL;
+    amxc_var_t params;
+    char* option_path = NULL;
+    amxc_string_t search_path;
+
+    amxc_var_init(&params);
+    amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
+    amxc_string_init(&search_path, 0);
+
+    if((ip_version != 4) && (ip_version != 6)) {
+        SAH_TRACEZ_ERROR(ME, "Incorrect IP version: %u", ip_version);
+        goto exit;
+    }
+
+    when_str_empty_trace(pool, exit, ERROR, "DHCPv%u pool reference is empty", ip_version);
+
+    ctx = ip_version == 4 ? dhcpv4_get_context() : dhcpv6_get_context();
+    when_null_trace(ctx, exit, ERROR, "Couldn't find DHCPv%u bus context", ip_version);
+
+    amxc_string_setf(&search_path, "%sOption.[Tag == %u].", pool, option);
+    option_path = component_get_path_instance(ctx, amxc_string_get(&search_path, 0));
+
+    amxc_var_add_key(uint32_t, &params, "Tag", option);
+
+    // Convert value string to hexbinary
+    if(str_empty(val)) {
+        amxc_var_add_key(bool, &params, "Enable", false);
+        amxc_var_add_key(cstring_t, &params, "Value", "");
+    } else {
+        uint32_t len = 0;
+        const char* value = NULL;
+
+        if(ip_version == 4) {
+            value = (const char*) dhcpoption_v4_str2bin(option, val, &len);
+            amxc_var_add_key(cstring_t, &params, "Value", value);
+        } else {
+            amxc_var_t src;
+            amxc_var_t dest;
+
+            amxc_var_init(&src);
+            amxc_var_init(&dest);
+
+            amxc_var_set(cstring_t, &src, val);
+            dhcpoption_v6_option_to_hex(option, &dest, &src);
+            value = GET_CHAR(&dest, NULL);
+            amxc_var_add_key(cstring_t, &params, "Value", value);
+
+            amxc_var_clean(&src);
+            amxc_var_clean(&dest);
+        }
+        amxc_var_add_key(bool, &params, "Enable", true);
+    }
+
+    // Either update the existing option or create a new option instance
+    if(str_empty(option_path)) {
+        amxc_string_t alias;
+        amxc_string_init(&alias, 0);
+        char* path = NULL;
+
+        amxc_string_setf(&alias, "option-%u", option);
+        amxc_string_setf(&search_path, "%sOption.", pool);
+
+        path = component_add_instance(amxc_string_get(&search_path, 0), amxc_string_get(&alias, 0), &params, ctx);
+        amxc_string_clean(&alias);
+        free(path);
+    } else {
+        component_set_params(option_path, ctx, &params);
+    }
+
+    rv = 0;
+exit:
+    free(option_path);
+    amxc_var_clean(&params);
+    amxc_string_clean(&search_path);
+    return rv;
 }
