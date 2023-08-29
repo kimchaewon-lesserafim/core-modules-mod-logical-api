@@ -127,10 +127,106 @@ amxc_var_t* __wrap_netmodel_getParameters(const char* intf,
         amxc_var_add_key(cstring_t, ret, "BridgeInterface", GETP_CHAR(&bridge_intf, "0.0.LowerLayers"));
         amxc_var_clean(&eth_link_intf);
         amxc_var_clean(&bridge_intf);
+    } else if(strcmp(flag, "gpon") == 0) {
+        // GPON is stubbed (has not been tested)
+    } else if((strncmp(flag, "dhcpv", 5) == 0) || (strcmp(flag, "ppp-up") == 0)) {
+        amxc_string_t search_path;
+        amxc_var_t ipv4_addr;
+        amxc_var_t* addressing_type = NULL;
+
+        amxc_string_init(&search_path, 0);
+        amxc_string_setf(&search_path, "%sIPv4Address.1.", ip_intf);
+        amxc_var_init(&ipv4_addr);
+
+        component_get_parameters(&ipv4_addr, amxc_string_get(&search_path, 0), ip_get_context());
+
+        addressing_type = amxc_var_get_key(&ipv4_addr, "AddressingType", AMXC_VAR_FLAG_DEFAULT);
+        const char* intf_type = amxc_var_constcast(cstring_t, addressing_type);
+
+        if((strcmp(intf_type, "DHCP") == 0) && (strncmp(flag, "dhcpv", 5) == 0)) {
+            amxc_var_add_key(cstring_t, ret, "DHCPInterface", ip_intf);
+        } else if((strcmp(intf_type, "Static") == 0) && (strcmp(flag, "ppp-up") == 0)) {
+            amxc_var_add_key(cstring_t, ret, "PPPInterface", ip_intf);
+        }
+
+        amxc_var_clean(&ipv4_addr);
+        amxc_string_clean(&search_path);
     }
 
 exit:
     free(ip_intf);
+    return ret;
+}
+
+amxc_var_t* __wrap_netmodel_getFirstParameter(UNUSED const char* intf,
+                                              const char* name,
+                                              const char* flag,
+                                              UNUSED const char* traverse) {
+    amxc_var_t* ret = NULL;
+
+    amxc_var_new(&ret);
+    amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
+
+    if(strcmp(name, "Status") == 0) {
+        amxc_var_add_key(bool, ret, name, true);
+    } else if((strcmp(name, "ConnectionStatus") == 0) && (strcmp(flag, "ppp-up") == 0)) {
+        amxc_var_add_key(cstring_t, ret, name, "Connected");
+    } else if((strcmp(name, "DHCPStatus") == 0) && (strncmp(flag, "dhcpv", 5) == 0)) {
+        amxc_var_add_key(cstring_t, ret, name, "Bound");
+    } else if((strcmp(name, "LastConnectionError") == 0) && (strcmp(flag, "ppp-up") == 0)) {
+        amxc_var_add_key(cstring_t, ret, name, "ERROR_NONE");
+    } else if((strcmp(name, "IPRouters") == 0) && (strncmp(flag, "iprouter", 8) == 0)) {
+        amxc_var_add_key(cstring_t, ret, "RemoteGateway", "7.7.7.7");
+    } else if(strcmp(name, "DNSServers") == 0) {
+        if(strcmp(flag, "ppp-up") == 0) {
+            amxc_var_add_key(csv_string_t, ret, "v4", "0.0.0.1,0.0.0.2");
+        } else if(strncmp(flag, "dhcpv4", 6) == 0) {
+            amxc_var_add_key(csv_string_t, ret, "v4", "0.0.0.3,0.0.0.4");
+        } else if(strncmp(flag, "dhcpv6", 6) == 0) {
+            amxc_var_add_key(csv_string_t, ret, "v6", "fe80:beat:beat::,fe80:beff:beff::");
+        }
+    }
+
+    return ret;
+}
+
+amxc_var_t* __wrap_netmodel_getAddrs(UNUSED const char* const interface,
+                                     const char* const flag,
+                                     UNUSED const char* const traverse) {
+    amxc_var_t* ret = NULL;
+
+    if(strcmp(flag, "ipv4 || ipv6") == 0) {
+        amxc_var_new(&ret);
+
+        amxc_var_set_type(ret, AMXC_VAR_ID_LIST);
+        amxc_var_t* ipv4 = amxc_var_add(amxc_htable_t, ret, NULL);
+
+        amxc_var_add_key(cstring_t, ipv4, "Family", "ipv4");
+        amxc_var_add_key(cstring_t, ipv4, "Address", "235.235.235.235");
+        amxc_var_add_key(cstring_t, ipv4, "Peer", "8.8.8.8");
+
+        amxc_var_t* ipv6 = amxc_var_add(amxc_htable_t, ret, NULL);
+
+        amxc_var_add_key(cstring_t, ipv6, "Family", "ipv6");
+        amxc_var_add_key(cstring_t, ipv6, "Address", "2804::2804::8");
+        amxc_var_add_key(cstring_t, ipv6, "TypeFlags", "@gua");
+    }
+
+    return ret;
+}
+
+amxc_var_t* __wrap_netmodel_getFirstIPv6Prefix(UNUSED const char* intf,
+                                               UNUSED const char* flag,
+                                               UNUSED const char* traverse) {
+    amxc_var_t* ret = NULL;
+
+    amxc_var_new(&ret);
+    amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
+
+    amxc_var_add_key(cstring_t, ret, "Prefix", "2000:bee:bee:bee::/48");
+    amxc_var_add_key(cstring_t, ret, "Origin", "PrefixDelegation");
+    amxc_var_add_key(cstring_t, ret, "StaticType", "PrefixDelegation");
+
     return ret;
 }
 

@@ -82,6 +82,7 @@ int get_public_ipv4_params(const char* intf, amxc_var_t* ret);
 int get_ipv6_params(const char* intf, amxc_var_t* ret);
 int get_dhcpv4_params(const char* dhcp_pool, amxc_var_t* ret);
 int get_dhcpv6_params(const char* dhcp_pool, amxc_var_t* ret);
+int get_device_macaddr(const char* device, amxc_var_t* ret);
 int get_ra_params(const char* intf, amxc_var_t* ret);
 
 amxc_var_t* collect_ip_params(amxc_var_t* args);

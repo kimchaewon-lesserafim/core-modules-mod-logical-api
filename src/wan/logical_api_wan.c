@@ -69,6 +69,7 @@
 #include "logical_api_wan.h"
 #include "logical_api.h"
 #include "logical_api_utils.h"
+#include "logical_api_getters.h"
 
 #define ME "wan-api"
 
@@ -170,4 +171,209 @@ void _wan_mib_added(UNUSED const char* const sig_name,
 
 exit:
     return;
+}
+
+static void WANStatus_fill_link_and_mac_info(amxc_var_t* wan_status, amxc_var_t* intf_info) {
+    const char* logical_intf = GET_CHAR(intf_info, "LogicalIntf");
+    char* eth_intf = get_eth_link_intf(logical_intf);
+    const char* gpon_intf = get_gpon_intf(logical_intf, intf_info);
+    const char* link_type = NULL;
+
+    // LinkType
+    if((eth_intf == NULL) && (gpon_intf != NULL)) {
+        amxc_var_add_key(cstring_t, wan_status, "LinkType", "Gpon");
+    } else if((gpon_intf == NULL) && (eth_intf != NULL)) {
+        amxc_var_add_key(cstring_t, wan_status, "LinkType", "Ethernet");
+    } else {
+        amxc_var_add_key(cstring_t, wan_status, "LinkType", "Unknown");
+    }
+
+    link_type = GET_CHAR(wan_status, "LinkType");
+
+    // LinkState
+    if(strcmp(link_type, "Gpon") == 0) {
+        amxc_var_add_key(cstring_t, wan_status, "LinkState", get_status(gpon_intf, true) ? "Up" : "Down");
+    } else if(strcmp(link_type, "Ethernet") == 0) {
+        amxc_var_add_key(cstring_t, wan_status, "LinkState", get_status(eth_intf, false) ? "Up" : "Down");
+    } else {
+        amxc_var_add_key(cstring_t, wan_status, "LinkState", "Down");
+    }
+
+    // MACAddress
+    if(strcmp(link_type, "Gpon") == 0) {
+        get_device_macaddr(gpon_intf, wan_status);
+    } else if(strcmp(link_type, "Ethernet") == 0) {
+        get_device_macaddr(eth_intf, wan_status);
+    }
+
+    free(eth_intf);
+    return;
+}
+
+static void WANStatus_fill_protocol_info(amxc_var_t* wan_status, amxc_var_t* intf_info) {
+    const char* logical_intf = GET_CHAR(intf_info, "LogicalIntf");
+    const char* ppp_intf = get_ppp_intf(logical_intf, intf_info);
+    const char* dhcpv4_intf = get_dhcp_intf(logical_intf, intf_info, true);
+    const char* dhcpv6_intf = get_dhcp_intf(logical_intf, intf_info, false);
+
+    if(ppp_intf != NULL) {
+        amxc_var_add_key(cstring_t, wan_status, "Protocol", "PPP");
+    } else if((dhcpv4_intf != NULL) || (dhcpv6_intf != NULL)) {
+        amxc_var_add_key(cstring_t, wan_status, "Protocol", "DHCP");
+    } else {
+        amxc_var_add_key(cstring_t, wan_status, "Protocol", "Unknown");
+    }
+
+    return;
+}
+
+static void WANStatus_fill_connection_info(amxc_var_t* wan_status, amxc_var_t* intf_info) {
+    const char* prot_type = GET_CHAR(wan_status, "Protocol");
+    const char* ppp_intf = GET_CHAR(intf_info, "PPPIntf");
+    const char* dhcpv4_intf = GET_CHAR(intf_info, "DHCPv4Intf");
+    const char* dhcpv6_intf = GET_CHAR(intf_info, "DHCPv6Intf");
+
+    // ConnectionState
+    if(strcmp(prot_type, "PPP") == 0) {
+        char* connection_state = get_connection_status(ppp_intf, true, false);
+        amxc_var_add_key(cstring_t, wan_status, "ConnectionState", (const char*) connection_state);
+        free(connection_state);
+    } else if(strcmp(prot_type, "DHCP") == 0) {
+        char* connection_state_v4 = get_connection_status(dhcpv4_intf, false, true);
+        amxc_var_add_key(cstring_t, wan_status, "DHCPv4Status", (const char*) connection_state_v4);
+        char* connection_state_v6 = get_connection_status(dhcpv6_intf, false, false);
+        amxc_var_add_key(cstring_t, wan_status, "DHCPv6Status", (const char*) connection_state_v6);
+        free(connection_state_v4);
+        free(connection_state_v6);
+    }
+
+    // LastConnectionError
+    if(strcmp(prot_type, "PPP") == 0) {
+        char* connection_error = get_last_conn_error(ppp_intf);
+        amxc_var_add_key(cstring_t, wan_status, "LastConnectionError", (const char*) connection_error);
+        free(connection_error);
+    }
+
+    return;
+}
+
+static void WANStatus_fill_address_info(amxc_var_t* wan_status, amxc_var_t* intf_info) {
+    const char* prot_type = GET_CHAR(wan_status, "Protocol");
+
+    if(prot_type && (strcmp(prot_type, "UnknownProtocol") != 0)) {
+        const char* log_intf = GET_CHAR(intf_info, "LogicalIntf");
+        amxc_var_t* addrs_params = NULL;
+        when_null(log_intf, exit);
+        addrs_params = get_addrs(log_intf);
+        when_null(addrs_params, exit);
+        amxc_var_for_each(ip_block, addrs_params) {
+            const char* family = GET_CHAR(ip_block, "Family");
+
+            if(family != NULL) {
+                if(strncmp(family, "ipv4", 4) == 0) {
+                    char* remote_gw_dhcp = NULL;
+                    // IPAddress
+                    amxc_var_add_key(cstring_t, wan_status, "IPAddress", GET_CHAR(ip_block, "Address"));
+                    // RemoteGateway
+                    if(strcmp(prot_type, "PPP") == 0) {
+                        amxc_var_add_key(cstring_t, wan_status, "RemoteGateway", GET_CHAR(ip_block, "Peer"));
+                    } else {
+                        remote_gw_dhcp = get_ipv4_router(log_intf);
+                        amxc_var_add_key(cstring_t, wan_status, "RemoteGateway", (const char*) remote_gw_dhcp);
+                    }
+                    free(remote_gw_dhcp);
+                }
+                if(strncmp(family, "ipv6", 4) == 0) {
+                    const char* ipv6_type = GET_CHAR(ip_block, "TypeFlags");
+                    if((ipv6_type != NULL) && (strncmp(ipv6_type, "@gua", 4) == 0)) {
+                        // IPv6Address
+                        amxc_var_add_key(cstring_t, wan_status, "IPv6Address", GET_CHAR(ip_block, "Address"));
+                    }
+                }
+            }
+        }
+        amxc_var_delete(&addrs_params);
+    }
+
+exit:
+    return;
+}
+
+static void WANStatus_fill_ipv6prefix_info(amxc_var_t* wan_status, amxc_var_t* intf_info) {
+    const char* prot_type = GET_CHAR(wan_status, "Protocol");
+    const char* log_intf = GET_CHAR(intf_info, "LogicalIntf");
+    char* ipv6prefix_param = NULL;
+
+    // Addrs
+    if(log_intf && prot_type && (strcmp(prot_type, "UnknownProtocol") != 0)) {
+        ipv6prefix_param = get_ipv6prefix(log_intf);
+        // IPv6DelegatedPrefix
+        amxc_var_add_key(cstring_t, wan_status, "IPv6DelegatedPrefix", (const char*) ipv6prefix_param);
+    }
+
+    free(ipv6prefix_param);
+    return;
+}
+
+static void WANStatus_fill_dnsserver_info(amxc_var_t* wan_status, amxc_var_t* intf_info) {
+    const char* prot_type = GET_CHAR(wan_status, "Protocol");
+
+    if(prot_type && (strcmp(prot_type, "UnknownProtocol") != 0)) {
+        char* dnsserv_v4 = NULL;
+        char* dnsserv_v6 = NULL;
+        amxc_var_t* dnsserver_lists = amxc_var_add_key(amxc_htable_t, wan_status, "DNSServers", NULL);
+        if(strcmp(prot_type, "DHCP") == 0) {
+            const char* dhcpv4_intf = GET_CHAR(intf_info, "DHCPv4Intf");
+            const char* dhcpv6_intf = GET_CHAR(intf_info, "DHCPv6Intf");
+            when_null(dhcpv4_intf, exit);
+            get_dnsservers(dhcpv4_intf, &dnsserv_v4, false, true);
+            when_null(dhcpv6_intf, exit);
+            get_dnsservers(dhcpv6_intf, &dnsserv_v6, false, false);
+        } else {
+            const char* ppp_intf = GET_CHAR(intf_info, "PPPIntf");
+            when_null(ppp_intf, exit);
+            // The tr181 only exposes IPv4 addresses
+            // See https://usp-data-models.broadband-forum.org/tr-181-2-12-0-usp.html#D.Device:2.Device.PPP.Interface.IPv6CP.
+            get_dnsservers(ppp_intf, &dnsserv_v4, true, true);
+        }
+
+        amxc_var_add_key(csv_string_t, dnsserver_lists, "v4", (const char*) dnsserv_v4);
+        amxc_var_add_key(csv_string_t, dnsserver_lists, "v6", (const char*) dnsserv_v6);
+        free(dnsserv_v4);
+        free(dnsserv_v6);
+    }
+
+exit:
+    return;
+}
+
+amxd_status_t _GetWANStatus(amxd_object_t* object,
+                            UNUSED amxd_function_t* func,
+                            UNUSED amxc_var_t* args,
+                            amxc_var_t* ret) {
+
+    amxd_status_t rv = amxd_status_unknown_error;
+    char* logical_intf = NULL;
+    amxc_var_t intf_info;
+
+    amxc_var_init(&intf_info);
+    amxc_var_set_type(&intf_info, AMXC_VAR_ID_HTABLE);
+    amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
+
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    amxc_var_add_key(cstring_t, &intf_info, "LogicalIntf", logical_intf);
+    when_null_trace(GET_CHAR(&intf_info, "LogicalIntf"), exit, ERROR, "Could not find Logical interface");
+
+    WANStatus_fill_link_and_mac_info(ret, &intf_info);
+    WANStatus_fill_protocol_info(ret, &intf_info);
+    WANStatus_fill_connection_info(ret, &intf_info);
+    WANStatus_fill_address_info(ret, &intf_info);
+    WANStatus_fill_ipv6prefix_info(ret, &intf_info);
+    WANStatus_fill_dnsserver_info(ret, &intf_info);
+
+    rv = amxd_status_ok;
+exit:
+    amxc_var_clean(&intf_info);
+    free(logical_intf);
+    return rv;
 }

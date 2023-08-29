@@ -210,6 +210,24 @@ exit:
     return rv;
 }
 
+int get_device_macaddr(const char* device, amxc_var_t* ret) {
+    int rv = -1;
+    amxc_var_t device_params;
+
+    amxc_var_init(&device_params);
+    when_str_empty_trace(device, exit, ERROR, "Device is empty");
+    when_null_trace(ret, exit, ERROR, "Return variant is NULL");
+
+    when_failed_trace(component_get_parameters(&device_params, device, device_get_context()),
+                      exit, ERROR, "Failed to fetch parameters for device %s", device);
+
+    amxc_var_add_key(cstring_t, ret, "MACAddress", GET_CHAR(&device_params, "MACAddress"));
+
+    rv = 0;
+exit:
+    amxc_var_clean(&device_params);
+    return rv;
+}
 
 static char* get_dhcp_pool(const char* intf, bool ipv4) {
     char* pool_ref = NULL;

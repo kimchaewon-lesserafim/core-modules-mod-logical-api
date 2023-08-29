@@ -1,5 +1,26 @@
 %populate {
     object Device.IP.Interface {
+        instance add(2, "wan") {
+            parameter Enable = true;
+            parameter IPv4Enable = true;
+            parameter IPv6Enable = true;
+            parameter LowerLayers = "Device.Ethernet.Link.2.";
+        }
+    }
+
+    object Device.IP.Interface.wan.IPv4Address {
+        instance add("wan") {
+            parameter Enable = true;
+            parameter IPAddress = "192.168.1.1";
+            parameter SubnetMask = "255.255.255.0";
+            parameter AddressingType = "Static";
+            parameter TypeFlags = "@private";
+        }
+    }
+}
+
+%populate {
+    object Device.IP.Interface {
         instance add(3, "lan") {
             parameter Enable = true;
             parameter IPv4Enable = true;

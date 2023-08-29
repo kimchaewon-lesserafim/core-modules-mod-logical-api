@@ -81,6 +81,33 @@ static amxc_var_t* find_interface_paths_by_flag(const char* intf, const char* fl
 
     nm_ret = netmodel_getParameters(intf, "InterfacePath", flag, "down");
     when_null(nm_ret, exit);
+    ret = htable_values_to_list(nm_ret);
+
+exit:
+    amxc_var_delete(&nm_ret);
+    return ret;
+}
+
+static amxc_var_t* find_parameters_by_flag(const char* intf, const char* param_name, const char* flag) {
+    amxc_var_t* nm_ret = NULL;
+    amxc_var_t* ret = NULL;
+
+    nm_ret = netmodel_getFirstParameter(intf, param_name, flag, "down");
+    when_null(nm_ret, exit);
+
+    ret = htable_values_to_list(nm_ret);
+
+exit:
+    amxc_var_delete(&nm_ret);
+    return ret;
+}
+
+static amxc_var_t* find_addrs_by_flag(const char* intf, const char* flag) {
+    amxc_var_t* nm_ret = NULL;
+    amxc_var_t* ret = NULL;
+
+    nm_ret = netmodel_getAddrs(intf, flag, "down");
+    when_null(nm_ret, exit);
 
     ret = htable_values_to_list(nm_ret);
 
@@ -134,12 +161,151 @@ exit:
     return bridge_intf;
 }
 
+const char* get_gpon_intf(const char* intf, amxc_var_t* intf_info) {
+    amxc_var_t* gpon_intf_list = find_gpon_intfs(intf);
+
+    amxc_var_add_key(cstring_t, intf_info, "GPONIntf", GETI_CHAR(gpon_intf_list, 0));
+    amxc_var_delete(&gpon_intf_list);
+    return GET_CHAR(intf_info, "GPONIntf");
+}
+
+const char* get_ppp_intf(const char* intf, amxc_var_t* intf_info) {
+    amxc_var_t* ppp_intf_list = find_ppp_intfs(intf);
+
+    amxc_var_add_key(cstring_t, intf_info, "PPPIntf", GETI_CHAR(ppp_intf_list, 0));
+    amxc_var_delete(&ppp_intf_list);
+    return GET_CHAR(intf_info, "PPPIntf");
+}
+
+const char* get_dhcp_intf(const char* intf, amxc_var_t* intf_info, bool v4) {
+    amxc_var_t* dhcp_intf_list = find_dhcp_intfs(intf, v4);
+    const char* dhcp_intf = v4 ? "DHCPv4Intf" : "DHCPv6Intf";
+
+    amxc_var_add_key(cstring_t, intf_info, dhcp_intf, GETI_CHAR(dhcp_intf_list, 0));
+    amxc_var_delete(&dhcp_intf_list);
+    return GET_CHAR(intf_info, dhcp_intf);
+}
+
+bool get_status(const char* intf, bool gpon) {
+    amxc_var_t* status = NULL;
+    bool status_bool = false;
+
+    if(gpon) {
+        status = find_parameters_by_flag(intf, "Status", "gpon");
+    } else {
+        status = find_parameters_by_flag(intf, "Status", "eth_link");
+    }
+
+    status_bool = GETI_BOOL(status, 0);
+
+    amxc_var_delete(&status);
+    return status_bool;
+}
+
+char* get_connection_status(const char* intf, bool ppp, bool v4) {
+    amxc_var_t* connection_intf_list = NULL;
+    char* connection_intf = NULL;
+
+    if(ppp) {
+        connection_intf_list = find_parameters_by_flag(intf, "ConnectionStatus", "ppp-up");
+    } else {
+        connection_intf_list = find_parameters_by_flag(intf, "DHCPStatus", v4 ? "dhcpv4 && up" : "dhcpv6 && up");
+    }
+
+    when_null(GETI_CHAR(connection_intf_list, 0), exit);
+    connection_intf = strdup(GETI_CHAR(connection_intf_list, 0));
+exit:
+    amxc_var_delete(&connection_intf_list);
+    return connection_intf;
+}
+
+char* get_last_conn_error(const char* intf) {
+    amxc_var_t* connection_error = find_parameters_by_flag(intf, "LastConnectionError", "ppp-up");
+    char* connection_intf = NULL;
+
+    when_null(GETI_CHAR(connection_error, 0), exit);
+    connection_intf = strdup(GETI_CHAR(connection_error, 0));
+exit:
+    amxc_var_delete(&connection_error);
+    return connection_intf;
+}
+
+char* get_ipv4_router(const char* intf) {
+    amxc_var_t* ip_router = find_parameters_by_flag(intf, "IPRouters", "iprouter-up && ipv4-up");
+    char* remote_gateway = NULL;
+
+    when_null(GETI_CHAR(ip_router, 0), exit);
+    remote_gateway = strdup(GETI_CHAR(ip_router, 0));
+exit:
+    amxc_var_delete(&ip_router);
+    return remote_gateway;
+}
+
+amxc_var_t* get_addrs(const char* intf) {
+    return find_addrs_by_flag(intf, "ipv4 || ipv6");
+}
+
+char* get_ipv6prefix(const char* intf) {
+    amxc_var_t* ipv6_prefix = netmodel_getFirstIPv6Prefix(intf, "PrefixDelegation", "down");
+    char* prefix = NULL;
+
+    when_null(GET_CHAR(ipv6_prefix, "Prefix"), exit);
+    prefix = strdup(GET_CHAR(ipv6_prefix, "Prefix"));
+exit:
+    amxc_var_delete(&ipv6_prefix);
+    return prefix;
+}
+
+void get_dnsservers(const char* intf, char** server_list, bool ppp, bool v4) {
+    amxc_var_t* dnsserv = NULL;
+    amxc_string_t serv_str;
+
+    amxc_string_init(&serv_str, 0);
+    *server_list = NULL;
+
+    if(ppp) {
+        dnsserv = find_parameters_by_flag(intf, "DNSServers", "ppp-up");
+    } else {
+        dnsserv = find_parameters_by_flag(intf, "DNSServers", v4 ? "dhcpv4 && up" : "dhcpv6 && up");
+    }
+    when_null(dnsserv, exit);
+
+    amxc_llist_for_each(it, amxc_var_constcast(amxc_llist_t, dnsserv)) {
+        amxc_var_t* part = amxc_var_from_llist_it(it);
+
+        if(!amxc_string_is_empty(&serv_str)) {
+            amxc_string_appendf(&serv_str, "%c", ',');
+        }
+        amxc_string_appendf(&serv_str, "%s", amxc_var_constcast(cstring_t, part));
+    }
+
+    when_null(amxc_string_get(&serv_str, 0), exit);
+    *server_list = amxc_string_take_buffer(&serv_str);
+
+exit:
+    amxc_string_clean(&serv_str);
+    amxc_var_delete(&dnsserv);
+    return;
+}
+
 amxc_var_t* find_eth_link_intfs(const char* intf) {
     return find_interface_paths_by_flag(intf, "eth_link");
 }
 
 amxc_var_t* find_bridge_intfs(const char* intf) {
     return find_interface_paths_by_flag(intf, "bridge");
+}
+
+amxc_var_t* find_gpon_intfs(const char* intf) {
+    return find_interface_paths_by_flag(intf, "gpon");
+}
+
+amxc_var_t* find_ppp_intfs(const char* intf) {
+    return find_interface_paths_by_flag(intf, "ppp-up");
+}
+
+amxc_var_t* find_dhcp_intfs(const char* intf, bool v4) {
+    return find_interface_paths_by_flag(intf, v4 ? "dhcpv4 && up" : "dhcpv6 && up");
 }
 
 amxb_bus_ctx_t* ip_get_context(void) {
@@ -156,6 +322,10 @@ amxb_bus_ctx_t* dhcpv4_get_context(void) {
 
 amxb_bus_ctx_t* dhcpv6_get_context(void) {
     return amxb_be_who_has("DHCPv6Server.");
+}
+
+amxb_bus_ctx_t* dhcpclient_get_context(void) {
+    return amxb_be_who_has("DHCPv4Client.");
 }
 
 amxb_bus_ctx_t* device_get_context(void) {

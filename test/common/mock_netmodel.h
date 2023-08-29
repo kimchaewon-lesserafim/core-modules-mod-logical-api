@@ -81,6 +81,19 @@ amxc_var_t* __wrap_netmodel_getParameters(const char* intf,
                                           const char* flag,
                                           const char* traverse);
 
+amxc_var_t* __wrap_netmodel_getFirstParameter(const char* intf,
+                                              const char* name,
+                                              const char* flag,
+                                              UNUSED const char* traverse);
+
+amxc_var_t* __wrap_netmodel_getAddrs(const char* const interface,
+                                     const char* const flag,
+                                     UNUSED const char* const traverse);
+
+amxc_var_t* __wrap_netmodel_getFirstIPv6Prefix(const char* intf,
+                                               const char* flag,
+                                               const char* traverse);
+
 bool __wrap_netmodel_initialize(void);
 void __wrap_netmodel_closeQuery(netmodel_query_t* query);
 

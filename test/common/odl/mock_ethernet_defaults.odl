@@ -1,12 +1,19 @@
 %populate {
     object Device.Ethernet.Link {
+        instance add (2, "wan", Name = "wan") {
+            parameter Enable = "true";
+            parameter LowerLayers = "Device.Bridging.Bridge.1.Port.1.";
+            parameter MACAddress = "AA:AA:AA:AA:AA:AA";
+        }
         instance add (3, "bridge_lan", Name = "br-lan") {
             parameter Enable = "true";
             parameter LowerLayers = "Device.Bridging.Bridge.1.Port.1.";
+            parameter MACAddress = "00:00:00:00:00:00";
         }
         instance add (4, "bridge_guest", Name = "br-guest") {
             parameter Enable = "true";
             parameter LowerLayers = "Device.Bridging.Bridge.2.Port.1.";
+            parameter MACAddress = "00:00:00:00:00:00";
         }
     }
 }
