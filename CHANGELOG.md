@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.0 - 2023-09-07(10:17:10 +0000)
+
+### New
+
+- Move the force dora cycle functionality
+
 ## Release v0.5.0 - 2023-08-29(09:24:53 +0000)
 
 ### New

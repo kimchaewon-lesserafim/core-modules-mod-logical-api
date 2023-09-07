@@ -1,3 +1,9 @@
+mod-logical-api (0.6.0) unstable; urgency=medium
+
+  * Move the force dora cycle functionality
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 07 Sep 2023 10:17:11 +0000
+
 mod-logical-api (0.5.0) unstable; urgency=medium
 
   * [Logical] GetWANStatus() API not working
