@@ -86,6 +86,7 @@ extern "C"
 #include <amxb/amxb_connect.h>
 #include <amxo/amxo.h>
 #include <amxo/amxo_mibs.h>
+#include <amxm/amxm.h>
 
 #define STRING_EMPTY(TEXT) ((TEXT == NULL) || (*TEXT == 0))
 

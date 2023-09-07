@@ -112,7 +112,7 @@ amxc_var_t* __wrap_netmodel_getParameters(const char* intf,
         amxc_var_t eth_link_intf;
         amxc_var_init(&eth_link_intf);
 
-        component_get_param(&eth_link_intf, ip_intf, ip_get_context(), "LowerLayers");
+        component_get_param(&eth_link_intf, ip_intf, device_get_context(), "LowerLayers");
         amxc_var_add_key(cstring_t, ret, "EthernetLinkInterface", GETP_CHAR(&eth_link_intf, "0.0.LowerLayers"));
         amxc_var_clean(&eth_link_intf);
     } else if(strcmp(flag, "bridge") == 0) {
@@ -121,8 +121,8 @@ amxc_var_t* __wrap_netmodel_getParameters(const char* intf,
         amxc_var_init(&eth_link_intf);
         amxc_var_init(&bridge_intf);
 
-        component_get_param(&eth_link_intf, ip_intf, ip_get_context(), "LowerLayers");
-        component_get_param(&bridge_intf, GETP_CHAR(&eth_link_intf, "0.0.LowerLayers"), ethernet_get_context(), "LowerLayers");
+        component_get_param(&eth_link_intf, ip_intf, device_get_context(), "LowerLayers");
+        component_get_param(&bridge_intf, GETP_CHAR(&eth_link_intf, "0.0.LowerLayers"), device_get_context(), "LowerLayers");
 
         amxc_var_add_key(cstring_t, ret, "BridgeInterface", GETP_CHAR(&bridge_intf, "0.0.LowerLayers"));
         amxc_var_clean(&eth_link_intf);
@@ -138,7 +138,7 @@ amxc_var_t* __wrap_netmodel_getParameters(const char* intf,
         amxc_string_setf(&search_path, "%sIPv4Address.1.", ip_intf);
         amxc_var_init(&ipv4_addr);
 
-        component_get_parameters(&ipv4_addr, amxc_string_get(&search_path, 0), ip_get_context());
+        component_get_parameters(&ipv4_addr, amxc_string_get(&search_path, 0), device_get_context());
 
         addressing_type = amxc_var_get_key(&ipv4_addr, "AddressingType", AMXC_VAR_FLAG_DEFAULT);
         const char* intf_type = amxc_var_constcast(cstring_t, addressing_type);

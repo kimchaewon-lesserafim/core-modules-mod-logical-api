@@ -73,6 +73,7 @@
 #include "logical_api_wan.h"
 #include "logical_api_hostname.h"
 
+#define MOD_DIR "/usr/lib/amx/modules/"
 #define ME "logical-api-main"
 
 static amxo_parser_t* logical_parser = NULL;
@@ -95,8 +96,35 @@ static const char* get_default_mib_dir(void) {
     return amxc_var_constcast(cstring_t, setting);
 }
 
+/**
+ * @brief
+ * Helper function to load the needed module on the system.
+ *
+ * @param module_dir the directory where the module can be found.
+ * @param mod_name the name of the module to be loaded.
+ * @param so shared file object
+ */
+static void load_module(const char* module_dir, const char* mod_name, amxm_shared_object_t** so) {
+    int retval = -1;
+    amxc_string_t mod_path;
+
+    amxc_string_init(&mod_path, 0);
+
+    amxc_string_setf(&mod_path, "%s/%s.so", module_dir, mod_name);
+    SAH_TRACEZ_INFO(ME, "Loading controller '%s' (file = %s)",
+                    mod_name, amxc_string_get(&mod_path, 0));
+    retval = amxm_so_open(so, mod_name, amxc_string_get(&mod_path, 0));
+    when_failed_trace(retval, exit, WARNING,
+                      "Loading controller '%s' failed with error %d", amxc_string_get(&mod_path, 0), retval);
+exit:
+    amxc_string_clean(&mod_path);
+    return;
+}
+
+
 static int logical_api_start(amxd_dm_t* dm, amxo_parser_t* parser) {
     int rv = -1;
+    amxm_shared_object_t* so = NULL;
 
     when_null_trace(parser, exit, ERROR, "The parser pointer is NULL.");
     when_null_trace(dm, exit, ERROR, "The datamodel pointer is NULL.");
@@ -107,6 +135,7 @@ static int logical_api_start(amxd_dm_t* dm, amxo_parser_t* parser) {
 
     register_wan_functions();
 
+    load_module(MOD_DIR, "mod-force-doracycle", &so);
     rv = amxo_parser_scan_mib_dir(parser, get_default_mib_dir());
     when_failed_trace(rv, exit, ERROR, "Failed to scan MIB dir %s", get_default_mib_dir());
 

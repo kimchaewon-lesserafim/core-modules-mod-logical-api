@@ -97,7 +97,8 @@ import "mod-logical-api.so";
              */
             void SetIPv4Config(bool Enable, string IPAddress, string SubnetMask,
                                bool DHCPEnable, string Pool, string MinAddress,
-                               string MaxAddress, string DNSServers, uint32 LeaseTime);
+                               string MaxAddress, string DNSServers, uint32 LeaseTime,
+                               bool ForceDoraCycle = true);
 
             /**
              * This function returns the IP and DHCP configuration of this interface.

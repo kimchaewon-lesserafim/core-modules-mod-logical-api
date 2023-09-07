@@ -76,6 +76,27 @@
 
 #define ME "lan-api"
 
+static int force_dora_cycle(const char* intf) {
+    int rv = -1;
+    amxc_var_t data;
+    amxc_var_t ret;
+
+    amxc_var_init(&data);
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+    amxc_var_init(&ret);
+
+    when_str_empty_trace(intf, exit, ERROR, "No interface on which to force the DORA cycle provided");
+    SAH_TRACEZ_INFO(ME, "Forcing DORA cycle on '%s'", intf);
+    amxc_var_add_key(cstring_t, &data, "Interface", intf);
+    rv = amxm_execute_function(MOD_FORCE, MOD_FORCE, "force_lowermost_layer_toggle", &data, &ret);
+    when_failed_trace(rv, exit, ERROR, "Failed to force dora cycle on '%s'", intf);
+
+exit:
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
+    return rv;
+}
+
 amxd_status_t _SetIPv4Config(amxd_object_t* object,
                              UNUSED amxd_function_t* func,
                              amxc_var_t* args,
@@ -120,6 +141,9 @@ amxd_status_t _SetIPv4Config(amxd_object_t* object,
         } else {
             amxd_object_set_value(cstring_t, object, "DHCPv4PoolReference", new_dhcpv4_pool);
             free(new_dhcpv4_pool);
+            if(GET_BOOL(args, "ForceDoraCycle")) {
+                force_dora_cycle(ip_intf);
+            }
         }
     }
     rv = amxd_status_ok;
@@ -234,7 +258,7 @@ amxd_status_t _SetIPv6Config(amxd_object_t* object,
     ra_params = collect_ra_params(args, ip_intf);
 
     if(amxc_var_get_key(args, "Enable", AMXC_VAR_FLAG_DEFAULT) != NULL) {
-        when_failed_trace(component_set_bool(ip_intf, ip_get_context(), "IPv6Enable", GET_BOOL(args, "Enable")),
+        when_failed_trace(component_set_bool(ip_intf, device_get_context(), "IPv6Enable", GET_BOOL(args, "Enable")),
                           exit, ERROR, "Failed to toggle %sIPv6Enable", ip_intf);
     }
 
@@ -358,7 +382,7 @@ amxd_status_t _AddLowerLayerInterface(amxd_object_t* object,
     }
 
     amxc_string_setf(&bridge_port_search_path, "Device.Bridging.Bridge.*.Port.[LowerLayers=='%s'].", lower_layer);
-    bridge_port = component_get_path_instance(bridging_get_context(), amxc_string_get(&bridge_port_search_path, 0));
+    bridge_port = component_get_path_instance(device_get_context(), amxc_string_get(&bridge_port_search_path, 0));
 
     if(str_empty(bridge_port)) {
         //LowerLayerInterface doesn't belong to any bridge port, so we can add it
@@ -410,7 +434,7 @@ amxd_status_t _RemoveLowerLayerInterface(amxd_object_t* object,
     }
 
     amxc_string_setf(&bridge_port_search_path, "Device.Bridging.Bridge.*.Port.[LowerLayers=='%s'].", lower_layer);
-    bridge_port = component_get_path_instance(bridging_get_context(), amxc_string_get(&bridge_port_search_path, 0));
+    bridge_port = component_get_path_instance(device_get_context(), amxc_string_get(&bridge_port_search_path, 0));
     if(str_empty(bridge_port)) {
         SAH_TRACEZ_WARNING(ME, "LowerLayerInterface %s is not part of a bridge port", lower_layer);
         rv = amxd_status_invalid_function_argument;
@@ -418,14 +442,14 @@ amxd_status_t _RemoveLowerLayerInterface(amxd_object_t* object,
     }
 
     amxc_string_setf(&bridge_port_search_path, "Device.Bridging.Bridge.*.Port.['%s' in LowerLayers].", bridge_port);
-    ll_bridge_intf = component_get_path_instance(bridging_get_context(), amxc_string_get(&bridge_port_search_path, 0));
+    ll_bridge_intf = component_get_path_instance(device_get_context(), amxc_string_get(&bridge_port_search_path, 0));
 
     if(str_empty(ll_bridge_intf)) {
         // LowerLayerInterface is not part of a bridge interface, so we can't remove it
         rv = amxd_status_invalid_function_argument;
     } else if(strcmp(ll_bridge_intf, bridge_intf) == 0) {
         // LowerLayerInterface is part of the bridge interface, remove it
-        if(component_del_instance(bridge_port, bridging_get_context()) == 0) {
+        if(component_del_instance(bridge_port, device_get_context()) == 0) {
             rv = amxd_status_ok;
         }
     } else {

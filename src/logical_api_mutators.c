@@ -92,7 +92,7 @@ int set_ipv4_parameters(const char* intf, uint32_t addr_idx, amxc_var_t* params)
     when_str_empty_trace(intf, exit, ERROR, "IP interface is empty, can't set IPv4 parameters");
     when_null_trace(params, exit, ERROR, "No IP parameters provided to update IPv4 address instance %s", amxc_string_get(&ip_addr_path, 0));
 
-    when_failed_trace(component_set_params(amxc_string_get(&ip_addr_path, 0), ip_get_context(), params),
+    when_failed_trace(component_set_params(amxc_string_get(&ip_addr_path, 0), amxb_be_who_has(intf), params),
                       exit, ERROR, "Failed to set IPv4Address.%u. on interface %s", addr_idx, intf);
     rv = 0;
 
@@ -120,7 +120,7 @@ char* create_bridge_port(const char* bridge_intf, const char* lower_layer) {
     amxc_var_add_key(cstring_t, &values, "LowerLayers", lower_layer);
     amxc_var_add_key(bool, &values, "Enable", true);
 
-    created_bridge_port = component_add_instance(bridge_port_multi_inst, NULL, &values, bridging_get_context());
+    created_bridge_port = component_add_instance(bridge_port_multi_inst, NULL, &values, device_get_context());
     if(str_empty(created_bridge_port)) {
         SAH_TRACEZ_ERROR(ME, "Failed to created bridge port for LowerLayerInterface %s", lower_layer);
     }
@@ -190,7 +190,7 @@ char* set_dhcpv6_params(const char* curr_pool, const char* new_pool_alias, amxc_
 }
 
 char* set_ra_params(const char* curr_pool, const char* new_pool_alias, amxc_var_t* params) {
-    return update_pool_params(curr_pool, new_pool_alias, params, ra_get_context(), "Device.RouterAdvertisement.InterfaceSetting.");
+    return update_pool_params(curr_pool, new_pool_alias, params, device_get_context(), "Device.RouterAdvertisement.InterfaceSetting.");
 }
 
 int set_dhcp_option(const char* pool, uint32_t option, const char* val, uint8_t ip_version) {

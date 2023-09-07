@@ -120,6 +120,7 @@ int test_setup(UNUSED void** state) {
 }
 
 int test_teardown(UNUSED void** state) {
+    amxm_close_all();
     cleanup_wan_priv_data(&dm);
 
     assert_int_equal(_logical_api_main(AMXO_STOP, &dm, &parser), 0);
@@ -184,7 +185,7 @@ void test_getwanstatus(UNUSED void** state) {
 
     // DHCP
     amxc_var_init(&ret);
-    component_set_str_param("Device.IP.Interface.2.IPv4Address.1.", ip_get_context(), "AddressingType", "DHCP");
+    component_set_str_param("Device.IP.Interface.2.IPv4Address.1.", device_get_context(), "AddressingType", "DHCP");
     _GetWANStatus(wan_obj, NULL, NULL, &ret);
 
     assert_string_equal(GET_CHAR(&ret, "LinkState"), "Up");

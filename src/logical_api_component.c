@@ -218,7 +218,7 @@ int component_get_param(amxc_var_t* ret_var, const char* component, amxb_bus_ctx
     amxc_string_setf(&param_path, "%s%s", component, parameter);
 
     rc = amxb_get(bus, amxc_string_get(&param_path, 0), 0, ret_var, 3);
-    when_failed_trace(rc, exit, ERROR, "Failed to get %s", amxc_string_get(&param_path, 0));
+    when_failed_trace(rc, exit, ERROR, "Failed to get %s, error %d", amxc_string_get(&param_path, 0), rc);
 
 exit:
     amxc_string_clean(&param_path);

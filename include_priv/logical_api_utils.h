@@ -77,15 +77,11 @@ extern "C"
 
 amxc_var_t* htable_values_to_list(amxc_var_t* src);
 
-amxb_bus_ctx_t* ip_get_context(void);
 amxb_bus_ctx_t* device_get_context(void);
 amxb_bus_ctx_t* ra_get_context(void);
 amxb_bus_ctx_t* dhcpv4_get_context(void);
 amxb_bus_ctx_t* dhcpv6_get_context(void);
-amxb_bus_ctx_t* dhcpclient_get_context(void);
 amxb_bus_ctx_t* dns_get_context(void);
-amxb_bus_ctx_t* ethernet_get_context(void);
-amxb_bus_ctx_t* bridging_get_context(void);
 
 amxc_var_t* find_ip_intfs(const char* intf);
 amxc_var_t* find_eth_link_intfs(const char* intf);

@@ -308,10 +308,6 @@ amxc_var_t* find_dhcp_intfs(const char* intf, bool v4) {
     return find_interface_paths_by_flag(intf, v4 ? "dhcpv4 && up" : "dhcpv6 && up");
 }
 
-amxb_bus_ctx_t* ip_get_context(void) {
-    return amxb_be_who_has("IP.");
-}
-
 amxb_bus_ctx_t* ra_get_context(void) {
     return amxb_be_who_has("RouterAdvertisement.");
 }
@@ -324,20 +320,8 @@ amxb_bus_ctx_t* dhcpv6_get_context(void) {
     return amxb_be_who_has("DHCPv6Server.");
 }
 
-amxb_bus_ctx_t* dhcpclient_get_context(void) {
-    return amxb_be_who_has("DHCPv4Client.");
-}
-
 amxb_bus_ctx_t* device_get_context(void) {
     return amxb_be_who_has("Device.");
-}
-
-amxb_bus_ctx_t* ethernet_get_context(void) {
-    return amxb_be_who_has("Ethernet.");
-}
-
-amxb_bus_ctx_t* bridging_get_context(void) {
-    return amxb_be_who_has("Bridging.");
 }
 
 amxb_bus_ctx_t* dns_get_context(void) {

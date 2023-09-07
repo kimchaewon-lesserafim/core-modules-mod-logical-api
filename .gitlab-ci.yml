@@ -3,6 +3,7 @@ variables:
   PC_APT_FORCE_OVERWRITE: "on"
   PC_RUN_TEST: "on"
   PC_DOC_CHECK: "off"
+  TEST_DEPS: "libamxut amxb-dummy
   BUILD_TARGET: mod-logical-api
 
 include:

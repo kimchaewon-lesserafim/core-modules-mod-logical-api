@@ -120,6 +120,7 @@ int test_setup(UNUSED void** state) {
 }
 
 int test_teardown(UNUSED void** state) {
+    amxm_close_all();
     cleanup_wan_priv_data(&dm);
 
     assert_int_equal(_logical_api_main(AMXO_STOP, &dm, &parser), 0);
@@ -320,7 +321,7 @@ void test_domain_search_list(UNUSED void** state) {
     assert_string_equal(GET_CHAR(&option_params, "Value"),
                         "0262650A736F66746174686F6D6503636F6D000272640A736F66746174686F6D6503636F6D000A736F66746174686F6D6503636F6D00");
 
-    ra_pool = component_get_path_instance(ra_get_context(), "Device.RouterAdvertisement.InterfaceSetting.[DNSSL == 'be.softathome.com,rd.softathome.com,softathome.com']");
+    ra_pool = component_get_path_instance(device_get_context(), "Device.RouterAdvertisement.InterfaceSetting.[DNSSL == 'be.softathome.com,rd.softathome.com,softathome.com']");
     assert_non_null(ra_pool);
 
     amxc_var_set(cstring_t, tmp, "");

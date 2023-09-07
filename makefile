@@ -21,18 +21,22 @@ endef
 # targets
 all:
 	$(MAKE) -C src all
+	$(MAKE) -C mod-force-doracycle/src all
 
 clean:
 	$(MAKE) -C src clean
+	$(MAKE) -C mod-force-doracycle/src clean
 
 install: all
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(DEST)/usr/lib/amx/modules/$(COMPONENT).so
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-force-doracycle.so $(DEST)/usr/lib/amx/modules/mod-force-doracycle.so
 	$(INSTALL) -D -p -m 0644 odl/lan_mib.odl $(DEST)/etc/amx/tr181-logical/mibs/lan_mib.odl
 	$(INSTALL) -D -p -m 0644 odl/wan_mib.odl $(DEST)/etc/amx/tr181-logical/mibs/wan_mib.odl
 	$(INSTALL) -D -p -m 0644 odl/subnet.odl $(DEST)/etc/amx/tr181-logical/subnet.odl
 
 package: all
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(PKGDIR)/usr/lib/amx/modules/$(COMPONENT).so
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-force-doracycle.so $(PKGDIR)/usr/lib/amx/modules/mod-force-doracycle.so
 	$(INSTALL) -D -p -m 0644 odl/lan_mib.odl $(PKGDIR)/etc/amx/tr181-logical/mibs/lan_mib.odl
 	$(INSTALL) -D -p -m 0644 odl/wan_mib.odl $(PKGDIR)/etc/amx/tr181-logical/mibs/wan_mib.odl
 	$(INSTALL) -D -p -m 0644 odl/subnet.odl $(PKGDIR)/etc/amx/tr181-logical/subnet.odl
@@ -57,6 +61,7 @@ doc:
 
 test:
 	$(MAKE) -C test run
+	$(MAKE) -C mod-force-doracycle/test run
 	$(MAKE) -C test coverage
 
 .PHONY: all clean changelog install package doc test

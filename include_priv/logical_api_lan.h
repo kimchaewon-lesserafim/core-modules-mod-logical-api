@@ -74,6 +74,8 @@ extern "C"
 #include <amxd/amxd_object.h>
 #include <amxc/amxc_macros.h>
 
+#define MOD_FORCE "mod-force-doracycle"
+
 amxd_status_t _SetIPv4Config(amxd_object_t* object,
                              amxd_function_t* func,
                              amxc_var_t* args,

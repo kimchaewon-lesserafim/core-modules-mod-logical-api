@@ -128,6 +128,7 @@ int test_setup(UNUSED void** state) {
 }
 
 int test_teardown(UNUSED void** state) {
+    amxm_close_all();
     cleanup_wan_priv_data(&dm);
     assert_int_equal(_logical_api_main(AMXO_STOP, &dm, &parser), 0);
     assert_int_equal(test_unregister_dummy_be(), 0);

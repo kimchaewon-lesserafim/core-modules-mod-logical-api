@@ -92,7 +92,7 @@ int get_ra_params(const char* intf, amxc_var_t* ret) {
     when_str_empty_trace(intf, exit, ERROR, "Interface is empty, can't get RA parameters");
     when_null_trace(ret, exit, ERROR, "Return variant is NULL");
 
-    when_failed_trace(component_get_parameters(&ra_params, amxc_string_get(&search_path, 0), ra_get_context()),
+    when_failed_trace(component_get_parameters(&ra_params, amxc_string_get(&search_path, 0), device_get_context()),
                       exit, ERROR, "Failed to fetch RA parameters for interface %s", intf);
 
     amxc_var_add_key(bool, ret, "RAEnable", GET_BOOL(&ra_params, "Enable"));
@@ -107,7 +107,6 @@ exit:
 int get_private_ipv4_params(const char* intf, amxc_var_t* ret) {
     int rv = -1;
     when_str_empty(intf, exit);
-    SAH_TRACEZ_ERROR(ME, "intf: %s", intf);
     when_null_trace(ret, exit, ERROR, "Return variant is NULL");
     rv = get_ip_params(intf, 1, ret);
 exit:
@@ -135,7 +134,7 @@ int get_ip_params(const char* intf, uint32_t index, amxc_var_t* ret) {
     when_str_empty(intf, exit);
     when_null_trace(ret, exit, ERROR, "Return variant is NULL");
 
-    when_failed_trace(component_get_parameters(&ip_params, amxc_string_get(&search_path, 0), ip_get_context()),
+    when_failed_trace(component_get_parameters(&ip_params, amxc_string_get(&search_path, 0), amxb_be_who_has(intf)),
                       exit, ERROR, "Failed to fetch IP parameters for interface %s", intf);
     amxc_var_add_key(bool, ret, "Enable", GET_BOOL(&ip_params, "Enable"));
     amxc_var_add_key(cstring_t, ret, "IPAddress", GET_CHAR(&ip_params, "IPAddress"));
@@ -155,7 +154,7 @@ int get_ipv6_params(const char* intf, amxc_var_t* ret) {
     amxc_var_init(&ip_params);
     when_str_empty(intf, exit);
     when_null_trace(ret, exit, ERROR, "Return variant is NULL");
-    when_failed_trace(component_get_param(&ip_params, intf, ip_get_context(), "IPv6Enable"),
+    when_failed_trace(component_get_param(&ip_params, intf, amxb_be_who_has(intf), "IPv6Enable"),
                       exit, ERROR, "Failed to fetch IPv6 parameters for interface %s", intf);
     amxc_var_add_key(bool, ret, "Enable", GETP_BOOL(&ip_params, "0.0.IPv6Enable"));
 
@@ -269,7 +268,7 @@ char* get_ra_pool(const char* ip_intf) {
     when_str_empty(ip_intf, exit);
     amxc_string_setf(&query, "Device.RouterAdvertisement.InterfaceSetting.[Interface=='%s'].", ip_intf);
 
-    pool_ref = component_get_path_instance(ra_get_context(), amxc_string_get(&query, 0));
+    pool_ref = component_get_path_instance(device_get_context(), amxc_string_get(&query, 0));
 exit:
     amxc_string_clean(&query);
     return pool_ref;
