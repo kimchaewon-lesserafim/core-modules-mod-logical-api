@@ -54,7 +54,7 @@
                  * The allowed LAN subnets. A whitelist of comma-separated IP ranges in CIDR notation.
                  * @version 1.0
                  */
-                %persistent csv_string ValidSubnets = "";
+                %persistent csv_string ValidSubnets = "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16";
 
                 /**
                  * The forbidden LAN subnets. A blacklist of comma-separated IP ranges in CIDR notation.
