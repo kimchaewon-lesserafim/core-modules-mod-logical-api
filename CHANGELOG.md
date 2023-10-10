@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.1 - 2023-10-10(11:35:15 +0000)
+
+### Other
+
+- [LANManager][LAN MIB] Only allow class A, B, C addresses on the LAN
+
 ## Release v0.6.0 - 2023-09-07(10:17:10 +0000)
 
 ### New
