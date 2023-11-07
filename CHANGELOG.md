@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.2 - 2023-11-07(13:42:48 +0000)
+
+### Other
+
+- Fix syntax in gitlab-ci file
+
 ## Release v0.6.1 - 2023-10-10(11:35:15 +0000)
 
 ### Other

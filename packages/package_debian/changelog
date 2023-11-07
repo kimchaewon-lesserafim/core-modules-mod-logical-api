@@ -1,3 +1,9 @@
+mod-logical-api (0.6.2) unstable; urgency=medium
+
+  * Fix syntax in gitlab-ci file
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 07 Nov 2023 13:42:49 +0000
+
 mod-logical-api (0.6.1) unstable; urgency=medium
 
   * [LANManager][LAN MIB] Only allow class A, B, C addresses on the LAN
