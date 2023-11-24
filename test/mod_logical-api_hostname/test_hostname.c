@@ -74,9 +74,9 @@
 #include <amxd/amxd_object_event.h>
 #include <amxd/amxd_transaction.h>
 #include <amxo/amxo.h>
+#include <amxut/amxut_bus.h>
 
 #include "test_hostname.h"
-#include "dummy_backend.h"
 #include "common_utils.h"
 #include "logical_api.h"
 #include "logical_api_mib.h"
@@ -86,59 +86,37 @@
 
 #define ODL_CONFIG "../common/odl/mock_config.odl"
 
-static amxd_dm_t dm;
-static amxo_parser_t parser;
-static amxb_bus_ctx_t* bus_ctx = NULL;
 
-static void handle_events(void) {
-    while(amxp_signal_read() == 0) {
-    }
-}
+int test_setup(void** state) {
+    amxut_bus_setup(state);
 
-int test_setup(UNUSED void** state) {
-    amxd_object_t* root_obj = NULL;
+    amxo_resolver_ftab_add(amxut_bus_parser(), "hostname_added", AMXO_FUNC(_hostname_added));
+    amxo_resolver_ftab_add(amxut_bus_parser(), "hostname_removed", AMXO_FUNC(_hostname_removed));
+    amxo_resolver_ftab_add(amxut_bus_parser(), "toggle_hostname", AMXO_FUNC(_toggle_hostname));
+    amxo_resolver_ftab_add(amxut_bus_parser(), "ip_version_changed", AMXO_FUNC(_ip_version_changed));
+    amxo_resolver_ftab_add(amxut_bus_parser(), "name_changed", AMXO_FUNC(_name_changed));
 
-    assert_int_equal(amxd_dm_init(&dm), amxd_status_ok);
-    assert_int_equal(amxo_parser_init(&parser), 0);
-
-    test_register_dummy_be();
-
-    root_obj = amxd_dm_get_root(&dm);
-    assert_non_null(root_obj);
-
-    // Create dummy/fake bus connections
-    assert_int_equal(amxb_connect(&bus_ctx, "dummy:/tmp/dummy.sock"), 0);
-    amxo_connection_add(&parser, amxb_get_fd(bus_ctx), connection_read, "dummy:/tmp/dummy.sock", AMXO_BUS, bus_ctx);
-    // Register data model
-    amxb_register(bus_ctx, &dm);
     set_exp_function("RemoveHost");
-    assert_int_equal(amxo_parser_parse_file(&parser, ODL_CONFIG, root_obj), 0);
+    test_setup_parse_odl(ODL_CONFIG);
 
-    amxo_resolver_ftab_add(&parser, "hostname_added", AMXO_FUNC(_hostname_added));
-    amxo_resolver_ftab_add(&parser, "hostname_removed", AMXO_FUNC(_hostname_removed));
-    amxo_resolver_ftab_add(&parser, "toggle_hostname", AMXO_FUNC(_toggle_hostname));
-    amxo_resolver_ftab_add(&parser, "ip_version_changed", AMXO_FUNC(_ip_version_changed));
-    amxo_resolver_ftab_add(&parser, "name_changed", AMXO_FUNC(_name_changed));
+    assert_int_equal(_logical_api_main(AMXO_START, amxut_bus_dm(), amxut_bus_parser()), 0);
 
-    assert_int_equal(_logical_api_main(AMXO_START, &dm, &parser), 0);
-
-    handle_events();
-
+    amxut_bus_handle_events();
     return 0;
 }
 
-int test_teardown(UNUSED void** state) {
+int test_teardown(void** state) {
     amxm_close_all();
-    cleanup_wan_priv_data(&dm);
-    assert_int_equal(_logical_api_main(AMXO_STOP, &dm, &parser), 0);
-    assert_int_equal(test_unregister_dummy_be(), 0);
-    amxo_parser_clean(&parser);
-    amxd_dm_clean(&dm);
+    cleanup_wan_priv_data(amxut_bus_dm());
+
+    assert_int_equal(_logical_api_main(AMXO_STOP, amxut_bus_dm(), amxut_bus_parser()), 0);
+
+    amxut_bus_teardown(state);
     return 0;
 }
 
 void test_hostname(UNUSED void** state) {
-    amxd_object_t* hostname_multi_inst_obj = amxd_dm_findf(logical_get_dm(), "Logical.Interface.lan.%sLAN.HostName", logical_get_prefix());
+    amxd_object_t* hostname_multi_inst_obj = amxd_dm_findf(amxut_bus_dm(), "Logical.Interface.lan.%sLAN.HostName", logical_get_prefix());
     amxd_object_t* hostname_obj = NULL;
     amxc_var_t values;
     amxd_trans_t* trans = NULL;
@@ -162,10 +140,10 @@ void test_hostname(UNUSED void** state) {
     set_exp_function("SetHost");
     amxd_trans_select_object(trans, hostname_multi_inst_obj);
     amxd_trans_add_inst(trans, 0, "myhost");
-    assert_int_equal(amxd_trans_apply(trans, logical_get_dm()), 0);
-    handle_events();
+    assert_int_equal(amxd_trans_apply(trans, amxut_bus_dm()), 0);
+    amxut_bus_handle_events();
 
-    hostname_obj = amxd_dm_findf(logical_get_dm(), "Logical.Interface.lan.%sLAN.HostName.myhost.", logical_get_prefix());
+    hostname_obj = amxd_dm_findf(amxut_bus_dm(), "Logical.Interface.lan.%sLAN.HostName.myhost.", logical_get_prefix());
     assert_non_null(hostname_obj);
 
     amxc_var_clean(exp_args);
@@ -177,15 +155,15 @@ void test_hostname(UNUSED void** state) {
     amxd_trans_clean(trans);
     amxd_trans_select_object(trans, hostname_obj);
     amxd_trans_set_value(bool, trans, "Enable", false);
-    assert_int_equal(amxd_trans_apply(trans, logical_get_dm()), 0);
-    handle_events();
+    assert_int_equal(amxd_trans_apply(trans, amxut_bus_dm()), 0);
+    amxut_bus_handle_events();
 
     amxd_trans_clean(trans);
     amxd_trans_select_object(trans, hostname_obj);
     amxd_trans_set_value(cstring_t, trans, "Name", "newhostname");
     amxd_trans_set_value(uint32_t, trans, "IPVersion", 4);
-    assert_int_equal(amxd_trans_apply(trans, logical_get_dm()), 0);
-    handle_events();
+    assert_int_equal(amxd_trans_apply(trans, amxut_bus_dm()), 0);
+    amxut_bus_handle_events();
 
     amxc_var_clean(exp_args);
     amxc_var_set_type(exp_args, AMXC_VAR_ID_HTABLE);
@@ -200,15 +178,15 @@ void test_hostname(UNUSED void** state) {
     amxd_trans_clean(trans);
     amxd_trans_select_object(trans, hostname_obj);
     amxd_trans_set_value(bool, trans, "Enable", true);
-    assert_int_equal(amxd_trans_apply(trans, logical_get_dm()), 0);
-    handle_events();
+    assert_int_equal(amxd_trans_apply(trans, amxut_bus_dm()), 0);
+    amxut_bus_handle_events();
 
     amxd_trans_clean(trans);
     set_exp_function("RemoveHost");
     amxd_trans_select_object(trans, hostname_multi_inst_obj);
     amxd_trans_del_inst(trans, 1, "myhost");
-    assert_int_equal(amxd_trans_apply(trans, logical_get_dm()), 0);
-    handle_events();
+    assert_int_equal(amxd_trans_apply(trans, amxut_bus_dm()), 0);
+    amxut_bus_handle_events();
 
     delete_expected_args();
     amxc_var_clean(&values);

@@ -66,6 +66,7 @@
 #include <cmocka.h>
 
 #include <amxc/amxc_macros.h>
+#include <amxut/amxut_bus.h>
 
 #include "mock_amxb.h"
 
@@ -99,4 +100,10 @@ int __wrap_amxb_call(UNUSED amxb_bus_ctx_t* ctx, UNUSED const char* object, cons
         assert_int_equal(result, 0);
     }
     return rv;
+}
+
+// Wrapped so we do not need to mock NetModel and we can just return the bus ctx
+amxb_bus_ctx_t* __wrap_amxb_be_who_has(const char* object_path) {
+    assert_non_null(object_path);
+    return amxut_bus_ctx();
 }

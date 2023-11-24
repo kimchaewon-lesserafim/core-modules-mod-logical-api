@@ -81,33 +81,55 @@
 
 #define ME "validate"
 
-static bool is_subnet_allowed(const char* subnet) {
+static bool is_address_allowed(const char* address) {
     bool rv = false;
-    amxc_string_t whitelist_csv;
-    amxc_string_t blacklist_csv;
     amxd_object_t* logical_config = NULL;
+    const amxc_var_t* whitelist_csv = NULL;
+    const amxc_var_t* blacklist_csv = NULL;
+    amxc_var_t lvalid;
+    amxc_var_t linvalid;
 
-    amxc_string_init(&whitelist_csv, 0);
-    amxc_string_init(&blacklist_csv, 0);
+    amxc_var_init(&lvalid);
+    amxc_var_init(&linvalid);
 
+    when_str_empty_trace(address, exit, ERROR, "address is empty");
     logical_config = amxd_dm_findf(logical_get_dm(), "Logical.%sSubnet.Config.", logical_get_prefix());
     when_null_trace(logical_config, exit, ERROR, "Failed to find object Logical.%sSubnet.Config.", logical_get_prefix());
-    when_str_empty_trace(subnet, exit, ERROR, "Subnet is empty");
 
-    amxc_string_set(&whitelist_csv, GET_CHAR(amxd_object_get_param_value(logical_config, "ValidSubnets"), NULL));
-    amxc_string_set(&blacklist_csv, GET_CHAR(amxd_object_get_param_value(logical_config, "InvalidSubnets"), NULL));
+    whitelist_csv = amxd_object_get_param_value(logical_config, "ValidSubnets");
+    blacklist_csv = amxd_object_get_param_value(logical_config, "InvalidSubnets");
+    amxc_var_convert(&lvalid, whitelist_csv, AMXC_VAR_ID_LIST);
+    amxc_var_convert(&linvalid, blacklist_csv, AMXC_VAR_ID_LIST);
 
-    if(!str_empty(amxc_string_get(&whitelist_csv, 0))) {
-        rv = (amxc_string_search(&whitelist_csv, subnet, 0) == -1) ? false : true;
-    } else if(!str_empty(amxc_string_get(&blacklist_csv, 0))) {
-        rv = (amxc_string_search(&blacklist_csv, subnet, 0) == -1) ? true : false;
-    } else {
+    if(!amxc_llist_is_empty(amxc_var_constcast(amxc_llist_t, &lvalid))) { // Whitelist entries
+        amxc_var_for_each(valid, &lvalid) {
+            const char* subnet = GET_CHAR(valid, NULL);
+            if(ipat_text_in_subnet(address, subnet)) {
+                // Match in whitelist -> allow address
+                rv = true;
+                goto exit;
+            }
+        }
+        // No match in whitelist -> do not allow address
+        rv = false;
+    } else if(!amxc_llist_is_empty(amxc_var_constcast(amxc_llist_t, &linvalid))) { // Blacklist entries
+        amxc_var_for_each(invalid, &linvalid) {
+            const char* subnet = GET_CHAR(invalid, NULL);
+            if(ipat_text_in_subnet(address, subnet)) {
+                // Match in blacklist -> do not allow address
+                rv = false;
+                goto exit;
+            }
+        }
+        // No match in the blacklist -> allow the address
+        rv = true;
+    } else { // No entries in both whitelist and blacklist -> allow the address
         rv = true;
     }
 
 exit:
-    amxc_string_clean(&blacklist_csv);
-    amxc_string_clean(&whitelist_csv);
+    amxc_var_clean(&linvalid);
+    amxc_var_clean(&lvalid);
     return rv;
 }
 
@@ -178,7 +200,6 @@ bool is_valid_ip_network(amxc_var_t* ip_params, const char* ip_intf) {
     const char* ip_addr = GET_CHAR(ip_params, "IPAddress");
     const char* subnet_mask = GET_CHAR(ip_params, "SubnetMask");
     bool rv = false;
-    char* subnet = NULL;
     amxc_string_t address;
     amxc_var_t missing_params;
 
@@ -200,10 +221,8 @@ bool is_valid_ip_network(amxc_var_t* ip_params, const char* ip_intf) {
     }
 
     amxc_string_setf(&address, "%s/%s", ip_addr, subnet_mask);
-    subnet = ip_addr_to_subnet(ip_addr, subnet_mask);
-    when_str_empty_trace(subnet, exit, ERROR, "Failed to create subnet from IP address %s and subnet mask %s", ip_addr, subnet_mask);
 
-    rv = is_subnet_allowed(subnet);
+    rv = is_address_allowed(ip_addr);
     if(!rv) {
         goto exit;
     }
@@ -212,7 +231,6 @@ bool is_valid_ip_network(amxc_var_t* ip_params, const char* ip_intf) {
 exit:
     amxc_var_clean(&missing_params);
     amxc_string_clean(&address);
-    free(subnet);
     return rv;
 
 }

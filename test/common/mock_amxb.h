@@ -75,5 +75,6 @@ void set_expected_args(amxc_var_t* args);
 void delete_expected_args(void);
 
 int __wrap_amxb_call(amxb_bus_ctx_t* ctx, const char* object, const char* method, amxc_var_t* args, amxc_var_t* ret, int timeout);
+amxb_bus_ctx_t* __wrap_amxb_be_who_has(const cstring_t path);
 
 #endif // __MOCK_AMXB_H__

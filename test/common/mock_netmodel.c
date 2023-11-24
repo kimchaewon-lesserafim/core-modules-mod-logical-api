@@ -70,6 +70,7 @@
 #include <amxp/amxp.h>
 #include <amxd/amxd_dm.h>
 #include <amxc/amxc_macros.h>
+#include <amxut/amxut_bus.h>
 
 #include "mock_netmodel.h"
 #include "logical_api.h"
@@ -98,7 +99,7 @@ amxc_var_t* __wrap_netmodel_getParameters(const char* intf,
                                           const char* flag,
                                           UNUSED const char* traverse) {
     amxc_var_t* ret = NULL;
-    amxd_object_t* logical_obj = amxd_dm_findf(logical_get_dm(), intf);
+    amxd_object_t* logical_obj = amxd_dm_findf(amxut_bus_dm(), intf);
     char* ip_intf = NULL;
 
     when_null(logical_obj, exit);

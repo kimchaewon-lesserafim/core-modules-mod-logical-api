@@ -76,5 +76,6 @@
 #include "logical_api_wan.h"
 
 void cleanup_wan_priv_data(amxd_dm_t* dm);
+void test_setup_parse_odl(const char* odl_file_name);
 
 #endif // __COMMON_UTILS_H__

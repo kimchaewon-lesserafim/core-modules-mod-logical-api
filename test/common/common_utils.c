@@ -59,14 +59,23 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
+#include <stdlib.h>
+#include <stdio.h>
+#include <setjmp.h>
+#include <stdarg.h>
+#include <cmocka.h>
+
 #include <amxc/amxc_macros.h>
+#include <amxut/amxut_bus.h>
 
 #include "common_utils.h"
 
 static int remove_priv_data(UNUSED amxd_object_t* templ, amxd_object_t* intf_obj, UNUSED void* priv) {
+    int ret = -1;
     wan_info_t* wan_info = NULL;
     amxd_object_t* wan_obj = amxd_object_findf(intf_obj, "%sWAN", logical_get_prefix());
 
+    when_null(wan_obj, exit);
     wan_info = (wan_info_t*) wan_obj->priv;
 
     netmodel_closeQuery(wan_info->ipv4_addr_query);
@@ -74,12 +83,21 @@ static int remove_priv_data(UNUSED amxd_object_t* templ, amxd_object_t* intf_obj
 
     free(wan_info);
     wan_obj->priv = NULL;
+    ret = 0;
 
-    return 0;
+exit:
+    return ret;
 }
 
 void cleanup_wan_priv_data(amxd_dm_t* dm) {
     amxd_object_t* obj = amxd_dm_findf(dm, "Logical.Interface.");
     amxd_object_for_all(obj, "[Tags == 'wan']", remove_priv_data, NULL);
+}
+
+void test_setup_parse_odl(const char* odl_file_name) {
+    amxd_object_t* root_obj = amxd_dm_get_root(amxut_bus_dm());
+    if(0 != amxo_parser_parse_file(amxut_bus_parser(), odl_file_name, root_obj)) {
+        fail_msg("PARSER MESSAGE = %s", amxc_string_get(&amxut_bus_parser()->msg, 0));
+    }
 }
 
