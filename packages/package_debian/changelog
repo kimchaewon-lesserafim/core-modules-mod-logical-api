@@ -1,3 +1,9 @@
+mod-logical-api (0.6.3) unstable; urgency=medium
+
+  * Issue: HOP-5082  [LANManager][LAN MIB] The validation of the allowed subnets does not work correctly
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 24 Nov 2023 15:47:13 +0000
+
 mod-logical-api (0.6.2) unstable; urgency=medium
 
   * Fix syntax in gitlab-ci file

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.3 - 2023-11-24(15:47:12 +0000)
+
+### Fixes
+
+-  [LANManager][LAN MIB] The validation of the allowed subnets does not work correctly
+
 ## Release v0.6.2 - 2023-11-07(13:42:48 +0000)
 
 ### Other
