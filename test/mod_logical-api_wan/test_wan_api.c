@@ -106,19 +106,11 @@ int test_teardown(void** state) {
     return 0;
 }
 
-void test_getwanstatus(UNUSED void** state) {
-    amxd_object_t* wan_obj = amxd_dm_findf(amxut_bus_dm(), "Logical.Interface.wan.%sWAN", logical_get_prefix());
+void test_getwanstatus_ppp(UNUSED void** state) {
+    amxd_object_t* wan_obj = amxd_dm_findf(amxut_bus_dm(), "Logical.Interface.wan_ppp.%sWAN", logical_get_prefix());
     amxc_var_t ret;
     amxc_var_t* dnsserv_ppp = NULL;
     amxc_var_t* dnsserv_ppp_csv = NULL;
-    amxc_string_t dnsserv_ppp_csv_str;
-    amxc_var_t dnsserv_ppp_list_str;
-
-    amxc_var_t* dnsserv_dhcp = NULL;
-    amxc_var_t* dnsserv_dhcp4_csv = NULL;
-    amxc_var_t* dnsserv_dhcp6_csv = NULL;
-    amxc_string_t dnsserv_dhcp_csv_str;
-    amxc_var_t dnsserv_dhcp_list_str;
 
     assert_non_null(wan_obj);
     amxc_var_init(&ret);
@@ -129,6 +121,7 @@ void test_getwanstatus(UNUSED void** state) {
     assert_string_equal(GET_CHAR(&ret, "LinkState"), "Up");
     assert_string_equal(GET_CHAR(&ret, "LinkType"), "Ethernet");
     assert_string_equal(GET_CHAR(&ret, "Protocol"), "PPP");
+    assert_string_equal(GET_CHAR(&ret, "Protocolv6"), "DHCP");
     assert_string_equal(GET_CHAR(&ret, "MACAddress"), "AA:AA:AA:AA:AA:AA");
     assert_string_equal(GET_CHAR(&ret, "ConnectionState"), "Connected");
     assert_string_equal(GET_CHAR(&ret, "LastConnectionError"), "ERROR_NONE");
@@ -144,22 +137,21 @@ void test_getwanstatus(UNUSED void** state) {
     dnsserv_ppp_csv = GET_ARG(dnsserv_ppp, "v4");
     assert_non_null(dnsserv_ppp_csv);
     assert_string_equal(amxc_var_type_name_of(dnsserv_ppp_csv), AMXC_VAR_NAME_CSV_STRING);
-
-    amxc_string_init(&dnsserv_ppp_csv_str, 0);
-
-    amxc_string_set(&dnsserv_ppp_csv_str, amxc_var_constcast(cstring_t, dnsserv_ppp_csv));
-
-    amxc_var_init(&dnsserv_ppp_list_str);
-    assert_int_equal(amxc_string_csv_to_var(&dnsserv_ppp_csv_str, &dnsserv_ppp_list_str, NULL), 0);
-
-    assert_string_equal(GETI_CHAR(&dnsserv_ppp_list_str, 0), "0.0.0.1");
-    assert_string_equal(GETI_CHAR(&dnsserv_ppp_list_str, 1), "0.0.0.2");
-
-    amxc_string_clean(&dnsserv_ppp_csv_str);
-    amxc_var_clean(&dnsserv_ppp_list_str);
+    assert_string_equal(GET_CHAR(dnsserv_ppp_csv, NULL), "0.0.0.1,0.0.0.2");
     amxc_var_clean(&ret);
+}
 
-    // DHCP
+void test_getwanstatus_dhcp(UNUSED void** state) {
+    amxd_object_t* wan_obj = amxd_dm_findf(logical_get_dm(), "Logical.Interface.wan_dhcp.%sWAN", logical_get_prefix());
+    amxc_var_t ret;
+    amxc_var_t* dnsserv_dhcp = NULL;
+    amxc_var_t* dnsserv_dhcp4_csv = NULL;
+    amxc_var_t* dnsserv_dhcp6_csv = NULL;
+
+
+    assert_non_null(wan_obj);
+    amxc_var_init(&ret);
+
     amxc_var_init(&ret);
     component_set_str_param("Device.IP.Interface.2.IPv4Address.1.", device_get_context(), "AddressingType", "DHCP");
     _GetWANStatus(wan_obj, NULL, NULL, &ret);
@@ -167,9 +159,9 @@ void test_getwanstatus(UNUSED void** state) {
     assert_string_equal(GET_CHAR(&ret, "LinkState"), "Up");
     assert_string_equal(GET_CHAR(&ret, "LinkType"), "Ethernet");
     assert_string_equal(GET_CHAR(&ret, "Protocol"), "DHCP");
+    assert_string_equal(GET_CHAR(&ret, "Protocolv6"), "PPP");
     assert_string_equal(GET_CHAR(&ret, "MACAddress"), "AA:AA:AA:AA:AA:AA");
     assert_string_equal(GET_CHAR(&ret, "DHCPv4Status"), "Bound");
-    assert_string_equal(GET_CHAR(&ret, "DHCPv6Status"), "Bound");
 
     assert_string_equal(GET_CHAR(&ret, "IPAddress"), "235.235.235.235");
     assert_string_equal(GET_CHAR(&ret, "RemoteGateway"), "7.7.7.7");
@@ -183,35 +175,13 @@ void test_getwanstatus(UNUSED void** state) {
     dnsserv_dhcp4_csv = GET_ARG(dnsserv_dhcp, "v4");
     assert_non_null(dnsserv_dhcp4_csv);
     assert_string_equal(amxc_var_type_name_of(dnsserv_dhcp4_csv), AMXC_VAR_NAME_CSV_STRING);
-
-    amxc_string_init(&dnsserv_dhcp_csv_str, 0);
-    amxc_string_set(&dnsserv_dhcp_csv_str, amxc_var_constcast(cstring_t, dnsserv_dhcp4_csv));
-
-    amxc_var_init(&dnsserv_dhcp_list_str);
-    assert_int_equal(amxc_string_csv_to_var(&dnsserv_dhcp_csv_str, &dnsserv_dhcp_list_str, NULL), 0);
-
-    assert_string_equal(GETI_CHAR(&dnsserv_dhcp_list_str, 0), "0.0.0.3");
-    assert_string_equal(GETI_CHAR(&dnsserv_dhcp_list_str, 1), "0.0.0.4");
-
-    amxc_string_clean(&dnsserv_dhcp_csv_str);
-    amxc_var_clean(&dnsserv_dhcp_list_str);
+    assert_string_equal(GET_CHAR(dnsserv_dhcp4_csv, NULL), "0.0.0.3,0.0.0.4");
 
     // DNS v6
     dnsserv_dhcp6_csv = GET_ARG(dnsserv_dhcp, "v6");
     assert_non_null(dnsserv_dhcp6_csv);
     assert_string_equal(amxc_var_type_name_of(dnsserv_dhcp6_csv), AMXC_VAR_NAME_CSV_STRING);
-
-    amxc_string_init(&dnsserv_dhcp_csv_str, 0);
-    amxc_string_set(&dnsserv_dhcp_csv_str, amxc_var_constcast(cstring_t, dnsserv_dhcp6_csv));
-
-    amxc_var_init(&dnsserv_dhcp_list_str);
-    assert_int_equal(amxc_string_csv_to_var(&dnsserv_dhcp_csv_str, &dnsserv_dhcp_list_str, NULL), 0);
-
-    assert_string_equal(GETI_CHAR(&dnsserv_dhcp_list_str, 0), "fe80:beat:beat::");
-    assert_string_equal(GETI_CHAR(&dnsserv_dhcp_list_str, 1), "fe80:beff:beff::");
-
-    amxc_string_clean(&dnsserv_dhcp_csv_str);
-    amxc_var_clean(&dnsserv_dhcp_list_str);
+    assert_string_equal(GET_CHAR(dnsserv_dhcp6_csv, NULL), "fe80:beff:beff::,fe80:beaf:beaf::");
 
     amxc_var_clean(&ret);
 }

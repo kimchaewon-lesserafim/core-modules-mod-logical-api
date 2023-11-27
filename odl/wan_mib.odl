@@ -39,9 +39,9 @@ import "mod-logical-api.so";
              * @version 1.0
              */
             void GetWANStatus(%out string LinkType, %out string LinkState, %out string MACAddress,
-                              %out string Protocol, %out string ConnectionState, %out string LastConnectionError,
-                              %out string IPAddress, %out string RemoteGateway, %out string DNSServers,
-                              %out string IPv6Address, %out string IPv6DelegatedPrefix); 
+                              %out string Protocol, %out string Protocolv6, %out string ConnectionState,
+                              %out string LastConnectionError, %out string IPAddress, %out string RemoteGateway,
+                              %out string DNSServers, %out string IPv6Address, %out string IPv6DelegatedPrefix);
         }
     }
 }

@@ -178,14 +178,6 @@ amxc_var_t* __wrap_netmodel_getFirstParameter(UNUSED const char* intf,
         amxc_var_add_key(cstring_t, ret, name, "ERROR_NONE");
     } else if((strcmp(name, "IPRouters") == 0) && (strncmp(flag, "iprouter", 8) == 0)) {
         amxc_var_add_key(cstring_t, ret, "RemoteGateway", "7.7.7.7");
-    } else if(strcmp(name, "DNSServers") == 0) {
-        if(strcmp(flag, "ppp-up") == 0) {
-            amxc_var_add_key(csv_string_t, ret, "v4", "0.0.0.1,0.0.0.2");
-        } else if(strncmp(flag, "dhcpv4", 6) == 0) {
-            amxc_var_add_key(csv_string_t, ret, "v4", "0.0.0.3,0.0.0.4");
-        } else if(strncmp(flag, "dhcpv6", 6) == 0) {
-            amxc_var_add_key(csv_string_t, ret, "v6", "fe80:beat:beat::,fe80:beff:beff::");
-        }
     }
 
     return ret;
@@ -195,22 +187,20 @@ amxc_var_t* __wrap_netmodel_getAddrs(UNUSED const char* const interface,
                                      const char* const flag,
                                      UNUSED const char* const traverse) {
     amxc_var_t* ret = NULL;
+    amxc_var_new(&ret);
+    amxc_var_set_type(ret, AMXC_VAR_ID_LIST);
+    amxc_var_t* ip = amxc_var_add(amxc_htable_t, ret, NULL);
 
-    if(strcmp(flag, "ipv4 || ipv6") == 0) {
-        amxc_var_new(&ret);
+    if(strcmp(flag, "ipv4") == 0) {
+        amxc_var_add_key(cstring_t, ip, "Family", "ipv4");
+        amxc_var_add_key(cstring_t, ip, "Address", "235.235.235.235");
+        amxc_var_add_key(cstring_t, ip, "Peer", "8.8.8.8");
+    }
 
-        amxc_var_set_type(ret, AMXC_VAR_ID_LIST);
-        amxc_var_t* ipv4 = amxc_var_add(amxc_htable_t, ret, NULL);
-
-        amxc_var_add_key(cstring_t, ipv4, "Family", "ipv4");
-        amxc_var_add_key(cstring_t, ipv4, "Address", "235.235.235.235");
-        amxc_var_add_key(cstring_t, ipv4, "Peer", "8.8.8.8");
-
-        amxc_var_t* ipv6 = amxc_var_add(amxc_htable_t, ret, NULL);
-
-        amxc_var_add_key(cstring_t, ipv6, "Family", "ipv6");
-        amxc_var_add_key(cstring_t, ipv6, "Address", "2804::2804::8");
-        amxc_var_add_key(cstring_t, ipv6, "TypeFlags", "@gua");
+    if(strcmp(flag, "ipv6") == 0) {
+        amxc_var_add_key(cstring_t, ip, "Family", "ipv6");
+        amxc_var_add_key(cstring_t, ip, "Address", "2804::2804::8");
+        amxc_var_add_key(cstring_t, ip, "TypeFlags", "@gua");
     }
 
     return ret;
@@ -233,4 +223,52 @@ amxc_var_t* __wrap_netmodel_getFirstIPv6Prefix(UNUSED const char* intf,
 
 void __wrap_netmodel_closeQuery(netmodel_query_t* query) {
     free(query);
+}
+
+amxc_var_t* __wrap_netmodel_getIntfs(const char* const intf,
+                                     const char* const flag,
+                                     const char* const traverse) {
+    amxc_var_t* ret;
+
+    amxc_var_new(&ret);
+    amxc_var_set_type(ret, AMXC_VAR_ID_LIST);
+
+    assert_non_null(intf);
+    assert_non_null(flag);
+    assert_non_null(traverse);
+
+    if(strcmp(flag, "ipv4") == 0) {
+        if(strcmp(intf, "Logical.Interface.4.") == 0) {        // Should match with the wan_ppp instance in mock_logical_defaults.odl
+            amxc_var_add(cstring_t, ret, "ip-wan_ppp");
+        } else if(strcmp(intf, "Logical.Interface.5.") == 0) { // Should match with the wan_dhcp instance in mock_logical_defaults.odl
+            amxc_var_add(cstring_t, ret, "ip-wan_dhcp");
+        }
+    } else if(strcmp(flag, "ipv6") == 0) {
+        if(strcmp(intf, "Logical.Interface.4.") == 0) {        // Should match with the wan_ppp instance in mock_logical_defaults.odl
+            amxc_var_add(cstring_t, ret, "ip-wan_dhcp");
+        } else if(strcmp(intf, "Logical.Interface.5.") == 0) { // Should match with the wan_dhcp instance in mock_logical_defaults.odl
+            amxc_var_add(cstring_t, ret, "ip-wan_ppp");
+
+        }
+    }
+
+
+    return ret;
+}
+
+bool __wrap_netmodel_hasFlag(UNUSED const char* intf, const char* flag, UNUSED const char* condition, UNUSED const char* traverse) {
+    bool rv = false;
+
+    assert_non_null(intf);
+    assert_non_null(flag);
+    assert_non_null(traverse);
+    assert_string_equal(traverse, "down");
+
+    if((strcmp(intf, "ip-wan_ppp") == 0) && (strcmp(flag, "ppp") == 0)) {
+        rv = true;
+    } else if((strcmp(intf, "ip-wan_dhcp") == 0) && ((strcmp(flag, "dhcpv4") == 0) || (strcmp(flag, "dhcpv6") == 0))) {
+        rv = true;
+    }
+
+    return rv;
 }

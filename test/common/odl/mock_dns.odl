@@ -1,0 +1,18 @@
+%define {
+    object DNS {
+        object Relay {
+            object Forwarding[] {
+                string Alias;
+                bool Enable = false;
+                string Status;
+                string DNSServer;
+                string Interface;
+                string Type = "Static";
+                string Tag;
+                string State;
+            }
+        }
+    }
+}
+
+include "mock_dns_defaults.odl";

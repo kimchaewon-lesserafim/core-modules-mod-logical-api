@@ -1,0 +1,72 @@
+%populate {
+    object DNS.Relay.Forwarding {
+        // Interface should match with the wan_ppp instance in mock_logical_defaults.odl
+        instance add("ppp") {
+            parameter DNSServer = "0.0.0.1";
+            parameter Enable = true;
+            parameter Interface = "Device.Logical.Interface.4.";
+            parameter Status = "Enabled";
+        }
+        instance add("ppp2") {
+            parameter DNSServer = "0.0.0.2";
+            parameter Enable = true;
+            parameter Interface = "Device.Logical.Interface.4.";
+            parameter Status = "Enabled";
+        }
+        // This instance is disabled and should not be found
+        instance add("ppp3") {
+            parameter DNSServer = "0.0.0.3";
+            parameter Enable = true;
+            parameter Interface = "Device.Logical.Interface.4.";
+            parameter Status = "Disabled";
+        }
+
+
+        // Interface should match with the wan_dhcp instance in mock_logical_defaults.odl
+        instance add("dhcp") {
+            parameter DNSServer = "0.0.0.3";
+            parameter Enable = true;
+            parameter Interface = "Device.Logical.Interface.5.";
+            parameter Status = "Enabled";
+        }
+        instance add("dhcp2") {
+            parameter DNSServer = "0.0.0.4";
+            parameter Enable = true;
+            parameter Interface = "Device.Logical.Interface.5.";
+            parameter Status = "Enabled";
+        }
+        // This instance is disabled and should not be found
+        instance add("dhcp3") {
+            parameter DNSServer = "0.0.0.5";
+            parameter Enable = true;
+            parameter Interface = "Device.Logical.Interface.5.";
+            parameter Status = "Disabled";
+        }
+        instance add("dhcp4") {
+            parameter DNSServer = "fe80:beff:beff::";
+            parameter Enable = true;
+            parameter Interface = "Device.Logical.Interface.5.";
+            parameter Status = "Enabled";
+        }
+        instance add("dhcp5") {
+            parameter DNSServer = "fe80:beaf:beaf::";
+            parameter Enable = true;
+            parameter Interface = "Device.Logical.Interface.5.";
+            parameter Status = "Enabled";
+        }
+        // This instance is disabled and should not be found
+        instance add("dhcp6") {
+            parameter DNSServer = "fe80:dead:dead::";
+            parameter Enable = true;
+            parameter Interface = "Device.Logical.Interface.5.";
+            parameter Status = "Disabled";
+        }
+        // Invalid value should also not make it to the list
+        instance add("dhcp7") {
+            parameter DNSServer = "fe80:fake:fake::";
+            parameter Enable = true;
+            parameter Interface = "Device.Logical.Interface.5.";
+            parameter Status = "Enabled";
+        }
+    }
+}

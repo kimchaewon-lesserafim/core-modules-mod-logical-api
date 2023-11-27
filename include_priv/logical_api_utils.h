@@ -73,8 +73,9 @@ extern "C"
 #include <amxd/amxd_types.h>
 #include <amxd/amxd_transaction.h>
 
-#define str_empty(txt) (((txt) == NULL) || (*(txt) == 0))
+#define str_empty(txt) ((txt == NULL) || (*txt == 0))
 
+amxc_var_t* find_addrs_by_flag(const char* intf, const char* flag);
 amxc_var_t* htable_values_to_list(amxc_var_t* src);
 
 amxb_bus_ctx_t* device_get_context(void);
@@ -87,21 +88,15 @@ amxc_var_t* find_ip_intfs(const char* intf);
 amxc_var_t* find_eth_link_intfs(const char* intf);
 amxc_var_t* find_bridge_intfs(const char* intf);
 amxc_var_t* find_gpon_intfs(const char* intf);
-amxc_var_t* find_ppp_intfs(const char* intf);
-amxc_var_t* find_dhcp_intfs(const char* intf, bool v4);
 char* get_eth_link_intf(const char* intf);
 char* get_bridge_intf(const char* intf);
 char* get_ip_intf(const char* intf);
 const char* get_gpon_intf(const char* link_type, amxc_var_t* intf_info);
-const char* get_ppp_intf(const char* intf, amxc_var_t* intf_info);
-const char* get_dhcp_intf(const char* intf, amxc_var_t* intf_info, bool v4);
 bool get_status(const char* intf, bool gpon);
 char* get_connection_status(const char* intf, bool ppp, bool v4);
 char* get_last_conn_error(const char* intf);
 char* get_ipv4_router(const char* intf);
-amxc_var_t* get_addrs(const char* intf);
 char* get_ipv6prefix(const char* intf);
-void get_dnsservers(const char* intf, char** server_list, bool ppp, bool v4);
 
 char* get_multi_instance_obj(const char* instance_obj_path);
 

@@ -96,6 +96,10 @@ amxc_var_t* __wrap_netmodel_getFirstIPv6Prefix(const char* intf,
 
 bool __wrap_netmodel_initialize(void);
 void __wrap_netmodel_closeQuery(netmodel_query_t* query);
+amxc_var_t* __wrap_netmodel_getIntfs(const char* const interface,
+                                     const char* const flag,
+                                     const char* const traverse);
+bool __wrap_netmodel_hasFlag(const char* intf, const char* flag, const char* condition, const char* traverse);
 
 #ifdef __cplusplus
 }

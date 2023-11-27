@@ -15,5 +15,15 @@
             parameter 'LowerLayers' = "Device.IP.Interface.4.";
             parameter 'Tags' = "lan";
         }
+        instance add (Alias = "wan_ppp") {
+            parameter 'Enable' = true;
+            parameter 'LowerLayers' = "Device.IP.Interface.2.";
+            parameter 'Tags' = "wan";
+        }
+        instance add (Alias = "wan_dhcp") {
+            parameter 'Enable' = true;
+            parameter 'LowerLayers' = "Device.IP.Interface.2.";
+            parameter 'Tags' = "wan";
+        }
     }
 }

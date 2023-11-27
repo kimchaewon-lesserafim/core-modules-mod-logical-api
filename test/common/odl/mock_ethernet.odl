@@ -19,9 +19,7 @@
                 on action validate call check_maximum_length 1024;
             }
 
-            %persistent string MACAddress {
-                on action validate call is_valid_macaddr;
-            }
+            %persistent string MACAddress;
         }
     }
 }
@@ -39,9 +37,7 @@
                 on action validate call check_maximum_length 1024;
             }
 
-            %persistent string MACAddress {
-                on action validate call is_valid_macaddr;
-            }
+            %persistent string MACAddress;
         }
     }
 }

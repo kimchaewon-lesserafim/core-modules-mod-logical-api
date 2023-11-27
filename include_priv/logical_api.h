@@ -88,8 +88,6 @@ extern "C"
 #include <amxo/amxo_mibs.h>
 #include <amxm/amxm.h>
 
-#define STRING_EMPTY(TEXT) ((TEXT == NULL) || (*TEXT == 0))
-
 amxo_parser_t* logical_get_parser(void);
 amxd_dm_t* logical_get_dm(void);
 amxb_bus_ctx_t* logical_get_context(void);

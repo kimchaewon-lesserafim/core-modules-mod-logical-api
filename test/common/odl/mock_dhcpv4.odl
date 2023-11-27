@@ -14,9 +14,7 @@
                 on action validate call check_maximum_length 64;
             }
 
-            %persistent string Interface = "" {
-                on action validate call check_maximum_length 256;
-            }
+            %persistent string Interface = "";
 
             %persistent string MinAddress = "" {
                 userflags %upc;
@@ -60,7 +58,6 @@
 
                 %persistent string Value = "" {
                     on action validate call check_maximum_length 255;
-                    on action validate call matches_regexp "^[0-9A-Fa-f]+$";
                 }
             }
         }

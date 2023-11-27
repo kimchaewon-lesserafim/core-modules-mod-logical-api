@@ -27,8 +27,6 @@
             object Port {}
         }
     }
-    
-    object DNS {}
 }
 
 include "mock_logical.odl";
@@ -38,3 +36,4 @@ include "mock_dhcpv4.odl";
 include "mock_dhcpv6.odl";
 include "mock_ethernet.odl";
 include "mock_bridging.odl";
+include "mock_dns.odl";

@@ -68,7 +68,8 @@
 
 int main(void) {
     const struct CMUnitTest tests[] = {
-        cmocka_unit_test(test_getwanstatus)
+        cmocka_unit_test(test_getwanstatus_ppp),
+        cmocka_unit_test(test_getwanstatus_dhcp),
     };
     return cmocka_run_group_tests(tests, test_setup, test_teardown);
 }
