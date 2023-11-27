@@ -1,3 +1,9 @@
+mod-logical-api (0.6.4) unstable; urgency=medium
+
+  * Issue: HOP-5005 GetWANStatus not working after updating data using WANManager
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 27 Nov 2023 14:17:43 +0000
+
 mod-logical-api (0.6.3) unstable; urgency=medium
 
   * Issue: HOP-5082  [LANManager][LAN MIB] The validation of the allowed subnets does not work correctly

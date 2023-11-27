@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.4 - 2023-11-27(14:17:42 +0000)
+
+### Fixes
+
+- GetWANStatus not working after updating data using WANManager
+
 ## Release v0.6.3 - 2023-11-24(15:47:12 +0000)
 
 ### Fixes
