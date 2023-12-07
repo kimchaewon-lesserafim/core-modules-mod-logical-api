@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.7.0 - 2023-12-07(12:35:30 +0000)
+
+### New
+
+- Add ipv6 Server information in the WAN Status call
+
 ## Release v0.6.5 - 2023-12-07(10:40:42 +0000)
 
 ### Fixes
