@@ -185,3 +185,35 @@ void test_getwanstatus_dhcp(UNUSED void** state) {
 
     amxc_var_clean(&ret);
 }
+
+void test_getwanstatus_static(UNUSED void** state) {
+    amxd_object_t* wan_obj = amxd_dm_findf(logical_get_dm(), "Logical.Interface.wan_static.%sWAN", logical_get_prefix());
+    amxc_var_t ret;
+    amxc_var_t* dnsserv_static = NULL;
+    amxc_var_t* dnsserv_static_csv = NULL;
+
+    assert_non_null(wan_obj);
+    amxc_var_init(&ret);
+
+    amxc_var_init(&ret);
+    component_set_str_param("Device.IP.Interface.2.IPv4Address.1.", device_get_context(), "AddressingType", "Static");
+    _GetWANStatus(wan_obj, NULL, NULL, &ret);
+
+    assert_string_equal(GET_CHAR(&ret, "LinkState"), "Up");
+    assert_string_equal(GET_CHAR(&ret, "LinkType"), "Ethernet");
+    assert_string_equal(GET_CHAR(&ret, "Protocol"), "Static");
+    assert_string_equal(GET_CHAR(&ret, "MACAddress"), "AA:AA:AA:AA:AA:AA");
+    assert_string_equal(GET_CHAR(&ret, "IPAddress"), "235.235.235.235");
+    assert_string_equal(GET_CHAR(&ret, "RemoteGateway"), "192.168.17.89");
+
+    dnsserv_static = GET_ARG(&ret, "DNSServers");
+    assert_non_null(dnsserv_static);
+
+    // DNS v4
+    dnsserv_static_csv = GET_ARG(dnsserv_static, "v4");
+    assert_non_null(dnsserv_static_csv);
+    assert_string_equal(amxc_var_type_name_of(dnsserv_static_csv), AMXC_VAR_NAME_CSV_STRING);
+    assert_string_equal(GET_CHAR(dnsserv_static_csv, NULL), "0.0.0.7");
+
+    amxc_var_clean(&ret);
+}

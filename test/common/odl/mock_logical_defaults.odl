@@ -25,5 +25,10 @@
             parameter 'LowerLayers' = "Device.IP.Interface.2.";
             parameter 'Tags' = "wan";
         }
+        instance add (Alias = "wan_static") {
+            parameter 'Enable' = true;
+            parameter 'LowerLayers' = "Device.IP.Interface.2.";
+            parameter 'Tags' = "wan";
+        }
     }
 }

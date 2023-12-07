@@ -1,0 +1,49 @@
+%define {
+    select Device {
+    %persistent object Routing {
+
+        %persistent object Router[] {
+
+            %unique %key string Alias {
+                on action validate call check_maximum_length 64; 
+            }
+
+            %persistent object IPv4Forwarding[] {
+
+                %persistent bool Enable = false;
+
+                %read-only string Status {
+                   on action validate call check_enum ["Disabled", "Enabled", "Error_Misconfigured", "Error"];
+                   default "Disabled";
+                }
+
+                %unique %key string Alias {
+                    on action validate call check_maximum_length 64;
+                }
+
+                %persistent string DestIPAddress {
+                    on action validate call check_maximum_length 15;
+                    on action validate call is_valid_ipv4;
+                }
+
+                %persistent string DestSubnetMask {
+                    on action validate call check_maximum_length 15;
+                    on action validate call is_valid_ipv4;
+                }
+
+                %persistent string GatewayIPAddress {
+                    on action validate call check_maximum_length 15;
+                    on action validate call is_valid_ipv4;
+                }
+
+                %persistent string Interface {
+                    on action validate call check_maximum_length 256;
+                    default "";
+                }
+            }
+        }
+    }
+    }
+}
+
+include "mock_routing_defaults.odl";

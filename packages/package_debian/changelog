@@ -1,12 +1,12 @@
 mod-logical-api (0.6.4) unstable; urgency=medium
 
-  * Issue: HOP-5005 GetWANStatus not working after updating data using WANManager
+  * GetWANStatus not working after updating data using WANManager
 
  -- SAH bot <sahbot@softathome.com>  Mon, 27 Nov 2023 14:17:43 +0000
 
 mod-logical-api (0.6.3) unstable; urgency=medium
 
-  * Issue: HOP-5082  [LANManager][LAN MIB] The validation of the allowed subnets does not work correctly
+  *  [LANManager][LAN MIB] The validation of the allowed subnets does not work correctly
 
  -- SAH bot <sahbot@softathome.com>  Fri, 24 Nov 2023 15:47:13 +0000
 
@@ -18,19 +18,19 @@ mod-logical-api (0.6.2) unstable; urgency=medium
 
 mod-logical-api (0.6.1) unstable; urgency=medium
 
-  * Issue: HOP-3729 [LANManager][LAN MIB] Only allow class A, B, C addresses on the LAN
+  * [LANManager][LAN MIB] Only allow class A, B, C addresses on the LAN
 
  -- SAH bot <sahbot@softathome.com>  Tue, 10 Oct 2023 11:35:15 +0000
 
 mod-logical-api (0.6.0) unstable; urgency=medium
 
-  * Issue: HOP-4248 Move the force dora cycle functionality
+  * Move the force dora cycle functionality
 
  -- SAH bot <sahbot@softathome.com>  Thu, 07 Sep 2023 10:17:11 +0000
 
 mod-logical-api (0.5.0) unstable; urgency=medium
 
-  * Issue: HOP-3732 [Logical] GetWANStatus() API not working
+  * [Logical] GetWANStatus() API not working
 
  -- SAH bot <sahbot@softathome.com>  Tue, 29 Aug 2023 09:24:53 +0000
 
@@ -42,31 +42,31 @@ mod-logical-api (0.4.1) unstable; urgency=medium
 
 mod-logical-api (0.4.0) unstable; urgency=medium
 
-  * Issue: HOP-3610 [tr181-logical][LAN mib] The Lan mib must expose the domainSearchList parameter
+  * [tr181-logical][LAN mib] The Lan mib must expose the domainSearchList parameter
 
  -- SAH bot <sahbot@softathome.com>  Mon, 17 Jul 2023 12:27:09 +0000
 
 mod-logical-api (0.3.0) unstable; urgency=medium
 
-  * Issue: HOP-3600 [tr181-logical][WAN mib] The Wan mib must expose the ipv4 address in the DM.
+  * [tr181-logical][WAN mib] The Wan mib must expose the ipv4 address in the DM.
 
  -- SAH bot <sahbot@softathome.com>  Thu, 15 Jun 2023 08:22:41 +0000
 
 mod-logical-api (0.2.1) unstable; urgency=medium
 
-  * Issue: HOP-3543 [Coverage] Remove SAHTRACE defines in order to increase branching coverage
+  * [Coverage] Remove SAHTRACE defines in order to increase branching coverage
 
  -- SAH bot <sahbot@softathome.com>  Wed, 10 May 2023 07:58:49 +0000
 
 mod-logical-api (0.2.0) unstable; urgency=medium
 
-  * Issue: HOP-3190 [mod-logical-api][TR181-Logical] Implement an API for creating and configuring subnets
+  * [mod-logical-api][TR181-Logical] Implement an API for creating and configuring subnets
 
  -- SAH bot <sahbot@softathome.com>  Mon, 08 May 2023 07:06:49 +0000
 
 mod-logical-api (0.1.0) unstable; urgency=medium
 
-  * Issue: HOP-3027 Model LANManager functionality in TR181-Logical
+  * Model LANManager functionality in TR181-Logical
 
  -- SAH bot <sahbot@softathome.com>  Fri, 24 Mar 2023 08:49:46 +0000
 

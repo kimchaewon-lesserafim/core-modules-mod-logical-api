@@ -1,0 +1,18 @@
+%populate {
+    object Device.Routing.Router {
+        instance add(0, 'main') {
+            
+        }
+    }
+
+    object Device.Routing.Router.main.IPv4Forwarding {
+        instance add(0, 'cpe-default',
+                     Enable = true,
+                     Status = "Enabled",
+                     Interface = "Device.IP.Interface.2.",
+                     DestIPAddress = "0.0.0.0",
+                     DestSubnetMask = "0.0.0.0",
+                     GatewayIPAddress = "192.168.17.89")
+        {}
+    }
+}

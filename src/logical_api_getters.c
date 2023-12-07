@@ -349,3 +349,32 @@ amxc_var_t* collect_ra_params(amxc_var_t* args, const char* ip_intf) {
 exit:
     return ret;
 }
+
+int get_remote_gateway(const char* ip_intf, amxc_var_t* ret) {
+    int rv = -1;
+    amxc_var_t gateway_data;
+    amxc_string_t query;
+
+    amxc_var_init(&gateway_data);
+    amxc_string_init(&query, 0);
+
+    when_null_trace(ret, exit, ERROR, "Return variant is NULL");
+    when_str_empty_trace(ip_intf, exit, ERROR, "IP interface cannot be empty");
+
+    amxc_string_setf(&query,
+                     "Device.Routing.Router.1.IPv4Forwarding.[DestIPAddress=='0.0.0.0' && DestSubnetMask == '0.0.0.0' && Status == 'Enabled' && Interface == '%s'].", ip_intf);
+
+    rv = amxb_get(device_get_context(),
+                  amxc_string_get(&query, 0),
+                  0,
+                  &gateway_data,
+                  3);
+
+    when_failed_trace(rv, exit, ERROR, "Failed to fetch RemoteGateway, return '%d'", rv);
+    amxc_var_add_key(cstring_t, ret, "RemoteGateway", GETP_CHAR(&gateway_data, "0.0.GatewayIPAddress"));
+
+exit:
+    amxc_var_clean(&gateway_data);
+    amxc_string_clean(&query);
+    return rv;
+}

@@ -27,6 +27,14 @@
             object Port {}
         }
     }
+
+    object Routing {
+        object Router {
+            object IPv4Forwarding {}
+        }
+    }
+
+  
 }
 
 include "mock_logical.odl";
@@ -37,3 +45,4 @@ include "mock_dhcpv6.odl";
 include "mock_ethernet.odl";
 include "mock_bridging.odl";
 include "mock_dns.odl";
+include "mock_routing.odl";

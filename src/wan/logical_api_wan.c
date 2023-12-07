@@ -301,6 +301,10 @@ static void WANStatus_fill_address_info(amxc_var_t* wan_status, amxc_var_t* intf
                 remote_gw_dhcp = get_ipv4_router(log_intf);
                 amxc_var_add_key(cstring_t, wan_status, "RemoteGateway", (const char*) remote_gw_dhcp);
                 free(remote_gw_dhcp);
+            } else if(protocol_v4 != UNKNOWN_PROTOCOL) {
+                amxc_var_t* ip_intf = netmodel_getFirstParameter(log_intf, "InterfacePath", "ipv4", netmodel_traverse_one_level_down);
+                get_remote_gateway(GET_CHAR(ip_intf, NULL), wan_status);
+                amxc_var_delete(&ip_intf);
             }
         }
         amxc_var_delete(&addrs_params);

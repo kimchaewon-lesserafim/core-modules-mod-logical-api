@@ -166,18 +166,21 @@ amxc_var_t* __wrap_netmodel_getFirstParameter(UNUSED const char* intf,
     amxc_var_t* ret = NULL;
 
     amxc_var_new(&ret);
-    amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
+    amxc_var_set_type(ret, AMXC_VAR_ID_LIST);
 
     if(strcmp(name, "Status") == 0) {
-        amxc_var_add_key(bool, ret, name, true);
+        amxc_var_add(bool, ret, true);
     } else if((strcmp(name, "ConnectionStatus") == 0) && (strcmp(flag, "ppp-up") == 0)) {
-        amxc_var_add_key(cstring_t, ret, name, "Connected");
+        amxc_var_add(cstring_t, ret, "Connected");
     } else if((strcmp(name, "DHCPStatus") == 0) && (strncmp(flag, "dhcpv", 5) == 0)) {
-        amxc_var_add_key(cstring_t, ret, name, "Bound");
+        amxc_var_add(cstring_t, ret, "Bound");
     } else if((strcmp(name, "LastConnectionError") == 0) && (strcmp(flag, "ppp-up") == 0)) {
-        amxc_var_add_key(cstring_t, ret, name, "ERROR_NONE");
+        amxc_var_add(cstring_t, ret, "ERROR_NONE");
     } else if((strcmp(name, "IPRouters") == 0) && (strncmp(flag, "iprouter", 8) == 0)) {
-        amxc_var_add_key(cstring_t, ret, "RemoteGateway", "7.7.7.7");
+        amxc_var_add(cstring_t, ret, "7.7.7.7");
+    } else if((strcmp(name, "InterfacePath") == 0) && (strcmp(intf, "Logical.Interface.6.") == 0)) {
+        amxc_var_set_type(ret, AMXC_VAR_ID_CSTRING);
+        amxc_var_set(cstring_t, ret, "Device.IP.Interface.2.");
     }
 
     return ret;
@@ -242,13 +245,14 @@ amxc_var_t* __wrap_netmodel_getIntfs(const char* const intf,
             amxc_var_add(cstring_t, ret, "ip-wan_ppp");
         } else if(strcmp(intf, "Logical.Interface.5.") == 0) { // Should match with the wan_dhcp instance in mock_logical_defaults.odl
             amxc_var_add(cstring_t, ret, "ip-wan_dhcp");
+        } else if(strcmp(intf, "Logical.Interface.6.") == 0) { // Should match with the wan_static instance in mock_logical_defaults.odl
+            amxc_var_add(cstring_t, ret, "ip-wan_static");
         }
     } else if(strcmp(flag, "ipv6") == 0) {
         if(strcmp(intf, "Logical.Interface.4.") == 0) {        // Should match with the wan_ppp instance in mock_logical_defaults.odl
             amxc_var_add(cstring_t, ret, "ip-wan_dhcp");
         } else if(strcmp(intf, "Logical.Interface.5.") == 0) { // Should match with the wan_dhcp instance in mock_logical_defaults.odl
             amxc_var_add(cstring_t, ret, "ip-wan_ppp");
-
         }
     }
 
@@ -267,6 +271,8 @@ bool __wrap_netmodel_hasFlag(UNUSED const char* intf, const char* flag, UNUSED c
     if((strcmp(intf, "ip-wan_ppp") == 0) && (strcmp(flag, "ppp") == 0)) {
         rv = true;
     } else if((strcmp(intf, "ip-wan_dhcp") == 0) && ((strcmp(flag, "dhcpv4") == 0) || (strcmp(flag, "dhcpv6") == 0))) {
+        rv = true;
+    } else if((strcmp(intf, "ip-wan_static") == 0) && (strcmp(flag, "ipv4-up") == 0)) {
         rv = true;
     }
 

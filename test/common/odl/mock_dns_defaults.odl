@@ -68,5 +68,18 @@
             parameter Interface = "Device.Logical.Interface.5.";
             parameter Status = "Enabled";
         }
+        instance add("static1") {
+            parameter DNSServer = "0.0.0.7";
+            parameter Enable = true;
+            parameter Interface = "Device.Logical.Interface.6.";
+            parameter Status = "Enabled";
+        }
+        // Instance is disabled so should not be found
+        instance add("static2") {
+            parameter DNSServer = "0.0.0.8";
+            parameter Enable = false;
+            parameter Interface = "Device.Logical.Interface.6.";
+            parameter Status = "Disabled";
+        }
     }
 }

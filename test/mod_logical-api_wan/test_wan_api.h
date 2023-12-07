@@ -68,5 +68,6 @@ int test_teardown(void** state);
 
 void test_getwanstatus_ppp(void** state);
 void test_getwanstatus_dhcp(void** state);
+void test_getwanstatus_static(void** state);
 
 #endif // __TEST_WAN_API_H__
