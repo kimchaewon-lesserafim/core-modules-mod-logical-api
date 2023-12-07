@@ -90,6 +90,7 @@ amxc_var_t* collect_ip_params(amxc_var_t* args);
 amxc_var_t* collect_dhcpv4_params(amxc_var_t* args, const char* ip_intf);
 amxc_var_t* collect_dhcpv6_params(amxc_var_t* args, const char* ip_intf);
 amxc_var_t* collect_ra_params(amxc_var_t* args, const char* ip_intf);
+int get_remote_v6_gateway(amxc_var_t* ret);
 
 #ifdef __cplusplus
 }

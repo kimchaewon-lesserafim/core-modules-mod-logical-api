@@ -27,7 +27,8 @@ import "mod-logical-api.so";
              * @param LinkType 'Ethernet', 'Gpon' or 'Unknown'
              * @param LinkState 'Up' or 'Down'
              * @param MACAddress MAC address of the data interface if LinkType is 'Ethernet' or 'Gpon'
-             * @param Protocol 'PPP', 'DHCP' or 'Unknown'
+             * @param Protocol 'DSlite', 'PPP', 'DHCP', 'Static', 'None' or 'Unknown'
+             * @param IPv6Protocol 'PPP', 'DHCP', 'Static', 'None' or 'Unknown'
              * @param ConnectionState reflects Connectionstatus in NetModel if Protocol is 'PPP', or DHCPStatus if protocol is 'DHCP'
              * @param LastConnectionError reflects LastconnectionError in NetModel if Protocol is 'PPP' or 'DHCP'
              * @param IPAddress IPv4 address of the data interface
@@ -35,13 +36,14 @@ import "mod-logical-api.so";
              * @param DNSServers comma-separated list of DNS servers (for both IPv4 and IPv6)
              * @param IPv6Address IPv6 address (GUA) of the data interface
              * @param IPv6DelegatedPrefix IPv6 prefix delegated from the data interface
+             * @param IPv6RemoteGateway IPv6 address of the default gateway
              *
              * @version 1.0
              */
             void GetWANStatus(%out string LinkType, %out string LinkState, %out string MACAddress,
-                              %out string Protocol, %out string Protocolv6, %out string ConnectionState,
+                              %out string Protocol, %out string IPv6Protocol, %out string ConnectionState,
                               %out string LastConnectionError, %out string IPAddress, %out string RemoteGateway,
-                              %out string DNSServers, %out string IPv6Address, %out string IPv6DelegatedPrefix);
+                              %out string DNSServers, %out string IPv6Address, %out string IPv6DelegatedPrefix, %out string IPv6RemoteGateway);
         }
     }
 }

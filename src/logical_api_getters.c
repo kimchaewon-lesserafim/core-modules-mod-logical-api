@@ -350,6 +350,27 @@ exit:
     return ret;
 }
 
+int get_remote_v6_gateway(amxc_var_t* ret) {
+    int rv = -1;
+    amxc_var_t gateway_data;
+
+    amxc_var_init(&gateway_data);
+
+    when_null_trace(ret, exit, ERROR, "Return variant is NULL");
+
+    rv = amxb_get(device_get_context(),
+                  "Device.Routing.Router.1.IPv6Forwarding.[DestIPPrefix=='::/0' && NextHop != '' && Status == 'Enabled'].",
+                  0,
+                  &gateway_data,
+                  3);
+
+    when_failed_trace(rv, exit, ERROR, "Failed to fetch IPv6RemoteGateway, return '%d'", rv);
+    amxc_var_add_key(cstring_t, ret, "IPv6RemoteGateway", GETP_CHAR(&gateway_data, "0.0.NextHop"));
+
+exit:
+    amxc_var_clean(&gateway_data);
+    return rv;
+}
 int get_remote_gateway(const char* ip_intf, amxc_var_t* ret) {
     int rv = -1;
     amxc_var_t gateway_data;

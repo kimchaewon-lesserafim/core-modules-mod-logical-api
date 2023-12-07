@@ -234,7 +234,7 @@ exit:
     return protocol_v4;
 }
 
-static protocol_t WANStatus_fill_protocolv6_info(amxc_var_t* wan_status, amxc_var_t* intf_info) {
+static protocol_t WANStatus_fill_IPv6Protocol_info(amxc_var_t* wan_status, amxc_var_t* intf_info) {
     const char* logical_intf = GET_CHAR(intf_info, "LogicalIntf");
     protocol_t protocol_v6 = UNKNOWN_PROTOCOL;
     amxc_var_t* var_intf = netmodel_getIntfs(logical_intf, "ipv6", netmodel_traverse_one_level_down);
@@ -244,15 +244,15 @@ static protocol_t WANStatus_fill_protocolv6_info(amxc_var_t* wan_status, amxc_va
     // protocol v6
     if(netmodel_hasFlag(ip_intf, "ppp", NULL, netmodel_traverse_down)) {
         protocol_v6 = PPP_PROTOCOL;
-        amxc_var_add_key(cstring_t, wan_status, "Protocolv6", "PPP");
+        amxc_var_add_key(cstring_t, wan_status, "IPv6Protocol", "PPP");
     } else if(netmodel_hasFlag(ip_intf, "dhcpv6", NULL, netmodel_traverse_down)) {
         protocol_v6 = DHCP_PROTOCOL;
-        amxc_var_add_key(cstring_t, wan_status, "Protocolv6", "DHCP");
+        amxc_var_add_key(cstring_t, wan_status, "IPv6Protocol", "DHCP");
     } else if(netmodel_hasFlag(ip_intf, "ipv6-up", NULL, netmodel_traverse_down)) {
         protocol_v6 = STATIC_PROTOCOL;
-        amxc_var_add_key(cstring_t, wan_status, "Protocolv6", "Static");
+        amxc_var_add_key(cstring_t, wan_status, "IPv6Protocol", "Static");
     } else {
-        amxc_var_add_key(cstring_t, wan_status, "Protocolv6", "None");
+        amxc_var_add_key(cstring_t, wan_status, "IPv6Protocol", "None");
     }
 
 exit:
@@ -320,6 +320,7 @@ static void WANStatus_fill_address_info(amxc_var_t* wan_status, amxc_var_t* intf
                 amxc_var_add_key(cstring_t, wan_status, "IPv6Address", GET_CHAR(ip_block, "Address"));
             }
         }
+        get_remote_v6_gateway(wan_status);
         amxc_var_delete(&addrs_params);
     }
 
@@ -400,7 +401,7 @@ amxd_status_t _GetWANStatus(amxd_object_t* object,
 
     WANStatus_fill_link_and_mac_info(ret, &intf_info);
     protocol_v4 = WANStatus_fill_protocol_info(ret, &intf_info);
-    protocol_v6 = WANStatus_fill_protocolv6_info(ret, &intf_info);
+    protocol_v6 = WANStatus_fill_IPv6Protocol_info(ret, &intf_info);
     WANStatus_fill_connection_info(ret, &intf_info, protocol_v4, protocol_v6);
     WANStatus_fill_address_info(ret, &intf_info, protocol_v4, protocol_v6);
     WANStatus_fill_ipv6prefix_info(ret, &intf_info, protocol_v6);

@@ -121,7 +121,7 @@ void test_getwanstatus_ppp(UNUSED void** state) {
     assert_string_equal(GET_CHAR(&ret, "LinkState"), "Up");
     assert_string_equal(GET_CHAR(&ret, "LinkType"), "Ethernet");
     assert_string_equal(GET_CHAR(&ret, "Protocol"), "PPP");
-    assert_string_equal(GET_CHAR(&ret, "Protocolv6"), "DHCP");
+    assert_string_equal(GET_CHAR(&ret, "IPv6Protocol"), "DHCP");
     assert_string_equal(GET_CHAR(&ret, "MACAddress"), "AA:AA:AA:AA:AA:AA");
     assert_string_equal(GET_CHAR(&ret, "ConnectionState"), "Connected");
     assert_string_equal(GET_CHAR(&ret, "LastConnectionError"), "ERROR_NONE");
@@ -159,7 +159,7 @@ void test_getwanstatus_dhcp(UNUSED void** state) {
     assert_string_equal(GET_CHAR(&ret, "LinkState"), "Up");
     assert_string_equal(GET_CHAR(&ret, "LinkType"), "Ethernet");
     assert_string_equal(GET_CHAR(&ret, "Protocol"), "DHCP");
-    assert_string_equal(GET_CHAR(&ret, "Protocolv6"), "PPP");
+    assert_string_equal(GET_CHAR(&ret, "IPv6Protocol"), "PPP");
     assert_string_equal(GET_CHAR(&ret, "MACAddress"), "AA:AA:AA:AA:AA:AA");
     assert_string_equal(GET_CHAR(&ret, "DHCPv4Status"), "Bound");
 
