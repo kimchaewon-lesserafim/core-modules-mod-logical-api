@@ -73,11 +73,6 @@
 extern "C" {
 #endif
 
-typedef struct hostname_priv {
-    amxd_object_t* hostname_obj;
-    netmodel_query_t* nm_addr_query;
-} hostname_priv_t;
-
 void _hostname_added(const char* const sig_name,
                      const amxc_var_t* const data,
                      void* const priv

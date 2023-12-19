@@ -78,118 +78,95 @@
 
 #include "test_hostname.h"
 #include "common_utils.h"
-#include "logical_api.h"
-#include "logical_api_mib.h"
-#include "logical_api_utils.h"
-#include "logical_api_hostname.h"
-#include "mock_amxb.h"
-
-#define ODL_CONFIG "../common/odl/mock_config.odl"
-
 
 int test_setup(void** state) {
-    amxut_bus_setup(state);
+    unittests_setup_t ctx;
+    ctx.include_dns = true;
+    mod_logical_unittests_setup(state, &ctx);
+    return 0;
+}
 
-    amxo_resolver_ftab_add(amxut_bus_parser(), "hostname_added", AMXO_FUNC(_hostname_added));
-    amxo_resolver_ftab_add(amxut_bus_parser(), "hostname_removed", AMXO_FUNC(_hostname_removed));
-    amxo_resolver_ftab_add(amxut_bus_parser(), "toggle_hostname", AMXO_FUNC(_toggle_hostname));
-    amxo_resolver_ftab_add(amxut_bus_parser(), "ip_version_changed", AMXO_FUNC(_ip_version_changed));
-    amxo_resolver_ftab_add(amxut_bus_parser(), "name_changed", AMXO_FUNC(_name_changed));
-
-    set_exp_function("RemoveHost");
-    test_setup_parse_odl(ODL_CONFIG);
-
-    assert_int_equal(_logical_api_main(AMXO_START, amxut_bus_dm(), amxut_bus_parser()), 0);
-
-    amxut_bus_handle_events();
+int test_setup_dont_include_dns_odl(void** state) {
+    unittests_setup_t ctx;
+    ctx.include_dns = false;
+    mod_logical_unittests_setup(state, &ctx);
     return 0;
 }
 
 int test_teardown(void** state) {
-    amxm_close_all();
-    cleanup_wan_priv_data(amxut_bus_dm());
-
-    assert_int_equal(_logical_api_main(AMXO_STOP, amxut_bus_dm(), amxut_bus_parser()), 0);
-
-    amxut_bus_teardown(state);
+    mod_logical_unittests_teardown(state);
     return 0;
 }
 
 void test_hostname(UNUSED void** state) {
-    amxd_object_t* hostname_multi_inst_obj = amxd_dm_findf(amxut_bus_dm(), "Logical.Interface.lan.%sLAN.HostName", logical_get_prefix());
+    amxd_object_t* hostname_multi_inst_obj = amxd_dm_findf(amxut_bus_dm(), "%s", "Logical.Interface.lan.LAN.HostName");
     amxd_object_t* hostname_obj = NULL;
-    amxc_var_t values;
     amxd_trans_t* trans = NULL;
-    amxc_var_t* exp_args = NULL;
 
     amxd_trans_new(&trans);
-    amxc_var_init(&values);
-    amxc_var_set_type(&values, AMXC_VAR_ID_HTABLE);
-    amxc_var_new(&exp_args);
-    amxc_var_set_type(exp_args, AMXC_VAR_ID_HTABLE);
 
     assert_non_null(hostname_multi_inst_obj);
-    amxc_var_add_key(cstring_t, exp_args, "Alias", "myhost");
-    amxc_var_add_key(bool, exp_args, "Enable", true);
-    amxc_var_add_key(bool, exp_args, "Exclusive", true);
-    amxc_var_add_key(cstring_t, exp_args, "IPAddresses", "");
-    amxc_var_add_key(cstring_t, exp_args, "Interface", "Device.Logical.Interface.2.");
-    amxc_var_add_key(cstring_t, exp_args, "Name", "prplOS");
-    set_expected_args(exp_args);
 
-    set_exp_function("SetHost");
+    expect_check_set_host("myhost", "Device.Logical.Interface.2.", "prplOS");
     amxd_trans_select_object(trans, hostname_multi_inst_obj);
     amxd_trans_add_inst(trans, 0, "myhost");
     assert_int_equal(amxd_trans_apply(trans, amxut_bus_dm()), 0);
+    amxd_trans_clean(trans);
     amxut_bus_handle_events();
 
-    hostname_obj = amxd_dm_findf(amxut_bus_dm(), "Logical.Interface.lan.%sLAN.HostName.myhost.", logical_get_prefix());
+    hostname_obj = amxd_dm_findf(amxut_bus_dm(), "%s", "Logical.Interface.lan.LAN.HostName.myhost.");
     assert_non_null(hostname_obj);
 
-    amxc_var_clean(exp_args);
-    amxc_var_set_type(exp_args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, exp_args, "Alias", "myhost");
-    amxc_var_add_key(bool, exp_args, "Enable", false);
-    set_expected_args(exp_args);
-
-    amxd_trans_clean(trans);
+    expect_check_remove_host("myhost");
     amxd_trans_select_object(trans, hostname_obj);
     amxd_trans_set_value(bool, trans, "Enable", false);
     assert_int_equal(amxd_trans_apply(trans, amxut_bus_dm()), 0);
+    amxd_trans_clean(trans);
     amxut_bus_handle_events();
 
-    amxd_trans_clean(trans);
     amxd_trans_select_object(trans, hostname_obj);
     amxd_trans_set_value(cstring_t, trans, "Name", "newhostname");
     amxd_trans_set_value(uint32_t, trans, "IPVersion", 4);
     assert_int_equal(amxd_trans_apply(trans, amxut_bus_dm()), 0);
+    amxd_trans_clean(trans);
     amxut_bus_handle_events();
 
-    amxc_var_clean(exp_args);
-    amxc_var_set_type(exp_args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, exp_args, "Alias", "myhost");
-    amxc_var_add_key(bool, exp_args, "Enable", true);
-    amxc_var_add_key(bool, exp_args, "Exclusive", true);
-    amxc_var_add_key(cstring_t, exp_args, "IPAddresses", "");
-    amxc_var_add_key(cstring_t, exp_args, "Interface", "Device.Logical.Interface.2.");
-    amxc_var_add_key(cstring_t, exp_args, "Name", "newhostname");
-    set_expected_args(exp_args);
-
-    amxd_trans_clean(trans);
+    expect_check_set_host("myhost", "Device.Logical.Interface.2.", "newhostname");
     amxd_trans_select_object(trans, hostname_obj);
     amxd_trans_set_value(bool, trans, "Enable", true);
     assert_int_equal(amxd_trans_apply(trans, amxut_bus_dm()), 0);
-    amxut_bus_handle_events();
-
     amxd_trans_clean(trans);
-    set_exp_function("RemoveHost");
-    amxd_trans_select_object(trans, hostname_multi_inst_obj);
-    amxd_trans_del_inst(trans, 1, "myhost");
-    assert_int_equal(amxd_trans_apply(trans, amxut_bus_dm()), 0);
     amxut_bus_handle_events();
 
-    delete_expected_args();
-    amxc_var_clean(&values);
-    amxc_var_delete(&exp_args);
+    expect_check_set_host_name("myhost", "newhostname2");
+    amxd_trans_select_object(trans, hostname_obj);
+    amxd_trans_set_value(cstring_t, trans, "Name", "newhostname2");
+    assert_int_equal(amxd_trans_apply(trans, amxut_bus_dm()), 0);
+    amxd_trans_clean(trans);
+    amxut_bus_handle_events();
+
+    expect_check_set_host("myhost", "Device.Logical.Interface.2.", "newhostname2");
+    amxd_trans_select_object(trans, hostname_obj);
+    amxd_trans_set_value(uint32_t, trans, "IPVersion", 0);
+    assert_int_equal(amxd_trans_apply(trans, amxut_bus_dm()), 0);
+    amxd_trans_clean(trans);
+    amxut_bus_handle_events();
+
+    expect_check_remove_host("myhost");
+    amxd_trans_select_object(trans, hostname_multi_inst_obj);
+    amxd_trans_del_inst(trans, 0, "myhost");
+    assert_int_equal(amxd_trans_apply(trans, amxut_bus_dm()), 0);
+    amxd_trans_clean(trans);
+    amxut_bus_handle_events();
+
     amxd_trans_delete(&trans);
+}
+
+void test_hostname_wait_for_dns(UNUSED void** state) {
+    include_dns();
+    amxut_bus_handle_events();
+
+    amxp_sigmngr_emit_signal(NULL, "wait:done", NULL); // usually amxrt would do this
+    expect_check_set_host("hostname-1", "Device.Logical.Interface.2.", "prplOS");
+    amxut_bus_handle_events();
 }

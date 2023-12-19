@@ -263,10 +263,6 @@ amxb_bus_ctx_t* device_get_context(void) {
     return amxb_be_who_has("Device.");
 }
 
-amxb_bus_ctx_t* dns_get_context(void) {
-    return amxb_be_who_has("DNS.");
-}
-
 char* get_multi_instance_obj(const char* instance_obj_path) {
     amxd_path_t multi_instance_obj_path;
     char* return_path = NULL;
@@ -282,7 +278,8 @@ exit:
 
 const char* logical_get_prefix(void) {
     amxc_var_t* setting = amxo_parser_get_config(logical_get_parser(), "prefix_");
-    return amxc_var_constcast(cstring_t, setting);
+    const char* prefix = amxc_var_constcast(cstring_t, setting);
+    return prefix == NULL ? "" : prefix;
 }
 
 amxd_status_t trans_apply(amxd_trans_t* trans) {
@@ -308,4 +305,9 @@ amxd_trans_t* trans_create(const amxd_object_t* const object) {
 
 exit:
     return trans;
+}
+
+bool iface_has_tag(amxd_object_t* iface_obj, const char* tag) {
+    const char* tags = GET_CHAR(amxd_object_get_param_value(iface_obj, "Tags"), NULL);
+    return strstr(tags, tag) != NULL;
 }

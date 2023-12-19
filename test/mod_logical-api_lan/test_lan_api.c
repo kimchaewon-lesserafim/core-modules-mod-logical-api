@@ -77,47 +77,32 @@
 
 #include "test_lan_api.h"
 #include "common_utils.h"
-#include "logical_api.h"
-#include "logical_api_mib.h"
-#include "logical_api_utils.h"
-#include "logical_api_lan.h"
-#include "logical_api_component.h"
-
-#define ODL_CONFIG "../common/odl/mock_config.odl"
 
 int test_setup(void** state) {
-    amxut_bus_setup(state);
-
-    test_setup_parse_odl(ODL_CONFIG);
-
-    assert_int_equal(_logical_api_main(AMXO_START, amxut_bus_dm(), amxut_bus_parser()), 0);
-
-    amxut_bus_handle_events();
+    unittests_setup_t ctx;
+    ctx.include_dns = true;
+    mod_logical_unittests_setup(state, &ctx);
     return 0;
 }
 
-int test_teardown(UNUSED void** state) {
-    amxm_close_all();
-    cleanup_wan_priv_data(amxut_bus_dm());
-
-    assert_int_equal(_logical_api_main(AMXO_STOP, amxut_bus_dm(), amxut_bus_parser()), 0);
-
-    amxut_bus_teardown(state);
+int test_teardown(void** state) {
+    mod_logical_unittests_teardown(state);
     return 0;
 }
 
 void test_private_ipv4_config(UNUSED void** state) {
-    amxd_object_t* lan_obj = amxd_dm_findf(amxut_bus_dm(), "Logical.Interface.lan.%sLAN.", logical_get_prefix());
-    amxd_object_t* config_obj = amxd_dm_findf(amxut_bus_dm(), "Logical.%sSubnet.Config.", logical_get_prefix());
+    amxd_object_t* lan_obj = amxd_dm_findf(amxut_bus_dm(), "%s", "Logical.Interface.lan.LAN.");
+    amxd_object_t* config_obj = amxd_dm_findf(amxut_bus_dm(), "%s", "Logical.Subnet.Config.");
     amxc_var_t ret;
     amxc_var_t parameters;
-    amxc_var_t* ip_addr_var = NULL;
 
     assert_non_null(lan_obj);
     assert_non_null(config_obj);
-    amxc_var_init(&ret);
 
-    assert_int_equal(_GetIPv4Config(lan_obj, NULL, NULL, &ret), amxd_status_ok);
+    amxc_var_init(&parameters);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
+    amxc_var_init(&ret);
+    assert_int_equal(amxd_object_invoke_function(lan_obj, "GetIPv4Config", &parameters, &ret), 0);
     assert_true(GET_BOOL(&ret, "Enable"));
     assert_string_equal("192.168.1.1", GET_CHAR(&ret, "IPAddress"));
     assert_string_equal("255.255.255.0", GET_CHAR(&ret, "SubnetMask"));
@@ -126,58 +111,138 @@ void test_private_ipv4_config(UNUSED void** state) {
     assert_string_equal("192.168.1.249", GETP_CHAR(&ret, "DHCPParameters.MaxAddress"));
     assert_string_equal("192.168.1.100", GETP_CHAR(&ret, "DHCPParameters.MinAddress"));
     assert_string_equal("lan", GETP_CHAR(&ret, "DHCPParameters.Pool"));
-
+    amxc_var_clean(&parameters);
     amxc_var_clean(&ret);
-    amxc_var_init(&ret);
 
     amxc_var_init(&parameters);
+    amxc_var_init(&ret);
     amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(bool, &parameters, "Enable", true);
-    ip_addr_var = amxc_var_add_key(cstring_t, &parameters, "IPAddress", "192.168.2.1");
+    amxc_var_add_key(cstring_t, &parameters, "IPAddress", "192.168.2.1");
     amxc_var_add_key(cstring_t, &parameters, "SubnetMask", "255.255.255.0");
     // Fails because IPAddress conflicts with guest interface
-    assert_int_equal(_SetIPv4Config(lan_obj, NULL, &parameters, NULL), amxd_status_invalid_function_argument);
+    assert_int_equal(amxd_object_invoke_function(lan_obj, "SetIPv4Config", &parameters, &ret), amxd_status_invalid_function_argument);
+    amxc_var_clean(&parameters);
+    amxc_var_clean(&ret);
 
-    amxc_var_set(cstring_t, ip_addr_var, "192.169.12.11");
+    amxc_var_init(&parameters);
+    amxc_var_init(&ret);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(bool, &parameters, "Enable", true);
+    amxc_var_add_key(cstring_t, &parameters, "IPAddress", "192.169.12.11");
+    amxc_var_add_key(cstring_t, &parameters, "SubnetMask", "255.255.255.0");
     amxc_var_add_key(bool, &parameters, "DHCPEnable", true);
     amxc_var_add_key(cstring_t, &parameters, "MinAddress", "192.168.8.100");
     amxc_var_add_key(cstring_t, &parameters, "MaxAddress", "192.168.8.249");
     amxc_var_add_key(cstring_t, &parameters, "Pool", "newpool");
     amxc_var_add_key(cstring_t, &parameters, "LeaseTime", "40000");
     // Fails because IPAddress is not in valid subnet set in mock_subnet.odl
-    assert_int_equal(_SetIPv4Config(lan_obj, NULL, &parameters, NULL), amxd_status_invalid_function_argument);
+    assert_int_equal(amxd_object_invoke_function(lan_obj, "SetIPv4Config", &parameters, &ret), amxd_status_invalid_function_argument);
+    amxc_var_clean(&parameters);
+    amxc_var_clean(&ret);
 
-    amxc_var_set(cstring_t, ip_addr_var, "192.168.8.1");
+    amxc_var_init(&parameters);
+    amxc_var_init(&ret);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(bool, &parameters, "Enable", true);
+    amxc_var_add_key(cstring_t, &parameters, "IPAddress", "192.168.8.1");
+    amxc_var_add_key(cstring_t, &parameters, "SubnetMask", "255.255.255.0");
+    amxc_var_add_key(bool, &parameters, "DHCPEnable", true);
+    amxc_var_add_key(cstring_t, &parameters, "MinAddress", "192.168.8.100");
+    amxc_var_add_key(cstring_t, &parameters, "MaxAddress", "192.168.8.249");
+    amxc_var_add_key(cstring_t, &parameters, "Pool", "newpool");
+    amxc_var_add_key(cstring_t, &parameters, "LeaseTime", "40000");
     // Succeeds because IPAddress is in valid subnet set in mock_subnet.odl
-    assert_int_equal(_SetIPv4Config(lan_obj, NULL, &parameters, NULL), amxd_status_ok);
+    assert_int_equal(amxd_object_invoke_function(lan_obj, "SetIPv4Config", &parameters, &ret), amxd_status_ok);
+    amxc_var_clean(&parameters);
+    amxc_var_clean(&ret);
 
+    amxc_var_init(&parameters);
+    amxc_var_init(&ret);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(bool, &parameters, "Enable", true);
+    amxc_var_add_key(cstring_t, &parameters, "IPAddress", "192.168.8.1");
+    amxc_var_add_key(cstring_t, &parameters, "SubnetMask", "255.255.255.0");
+    amxc_var_add_key(bool, &parameters, "DHCPEnable", true);
+    amxc_var_add_key(cstring_t, &parameters, "MinAddress", "192.168.8.100");
+    amxc_var_add_key(cstring_t, &parameters, "MaxAddress", "192.168.8.249");
+    amxc_var_add_key(cstring_t, &parameters, "Pool", "newpool");
+    amxc_var_add_key(cstring_t, &parameters, "LeaseTime", "40000");
     amxd_object_set_value(cstring_t, config_obj, "InvalidSubnets", "192.168.8.0/24");
     amxd_object_set_value(cstring_t, config_obj, "ValidSubnets", "");
     // Fails because IPAddress is in invalid subnet
-    assert_int_equal(_SetIPv4Config(lan_obj, NULL, &parameters, NULL), amxd_status_invalid_function_argument);
+    assert_int_equal(amxd_object_invoke_function(lan_obj, "SetIPv4Config", &parameters, &ret), amxd_status_invalid_function_argument);
+    amxc_var_clean(&parameters);
+    amxc_var_clean(&ret);
 
-    amxc_var_set(cstring_t, ip_addr_var, "192.167.8.1");
+    amxc_var_init(&parameters);
+    amxc_var_init(&ret);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(bool, &parameters, "Enable", true);
+    amxc_var_add_key(cstring_t, &parameters, "IPAddress", "192.167.8.1");
+    amxc_var_add_key(cstring_t, &parameters, "SubnetMask", "255.255.255.0");
+    amxc_var_add_key(bool, &parameters, "DHCPEnable", true);
+    amxc_var_add_key(cstring_t, &parameters, "MinAddress", "192.168.8.100");
+    amxc_var_add_key(cstring_t, &parameters, "MaxAddress", "192.168.8.249");
+    amxc_var_add_key(cstring_t, &parameters, "Pool", "newpool");
+    amxc_var_add_key(cstring_t, &parameters, "LeaseTime", "40000");
     amxd_object_set_value(cstring_t, config_obj, "InvalidSubnets", "192.168.8.0/16");
     amxd_object_set_value(cstring_t, config_obj, "ValidSubnets", "");
     // Succeeds because IPAddress is not in invalid subnet
-    assert_int_equal(_SetIPv4Config(lan_obj, NULL, &parameters, NULL), amxd_status_ok);
+    assert_int_equal(amxd_object_invoke_function(lan_obj, "SetIPv4Config", &parameters, &ret), amxd_status_ok);
+    amxc_var_clean(&parameters);
+    amxc_var_clean(&ret);
 
-    amxc_var_set(cstring_t, ip_addr_var, "91.176.0.50");
+    amxc_var_init(&parameters);
+    amxc_var_init(&ret);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(bool, &parameters, "Enable", true);
+    amxc_var_add_key(cstring_t, &parameters, "IPAddress", "91.176.0.50");
+    amxc_var_add_key(cstring_t, &parameters, "SubnetMask", "255.255.255.0");
+    amxc_var_add_key(bool, &parameters, "DHCPEnable", true);
+    amxc_var_add_key(cstring_t, &parameters, "MinAddress", "192.168.8.100");
+    amxc_var_add_key(cstring_t, &parameters, "MaxAddress", "192.168.8.249");
+    amxc_var_add_key(cstring_t, &parameters, "Pool", "newpool");
+    amxc_var_add_key(cstring_t, &parameters, "LeaseTime", "40000");
     amxd_object_set_value(cstring_t, config_obj, "ValidSubnets", "91.176.140.205/15");
     // Succeeds because IPAddress is in valid subnet
-    assert_int_equal(_SetIPv4Config(lan_obj, NULL, &parameters, NULL), amxd_status_ok);
+    assert_int_equal(amxd_object_invoke_function(lan_obj, "SetIPv4Config", &parameters, &ret), amxd_status_ok);
+    amxc_var_clean(&parameters);
+    amxc_var_clean(&ret);
 
-    amxc_var_set(cstring_t, ip_addr_var, "91.177.250.253");
+    amxc_var_init(&parameters);
+    amxc_var_init(&ret);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(bool, &parameters, "Enable", true);
+    amxc_var_add_key(cstring_t, &parameters, "IPAddress", "91.177.250.253");
+    amxc_var_add_key(cstring_t, &parameters, "SubnetMask", "255.255.255.0");
+    amxc_var_add_key(bool, &parameters, "DHCPEnable", true);
+    amxc_var_add_key(cstring_t, &parameters, "MinAddress", "192.168.8.100");
+    amxc_var_add_key(cstring_t, &parameters, "MaxAddress", "192.168.8.249");
+    amxc_var_add_key(cstring_t, &parameters, "Pool", "newpool");
+    amxc_var_add_key(cstring_t, &parameters, "LeaseTime", "40000");
     // Succeeds because IPAddress is in valid subnet
-    assert_int_equal(_SetIPv4Config(lan_obj, NULL, &parameters, NULL), amxd_status_ok);
+    assert_int_equal(amxd_object_invoke_function(lan_obj, "SetIPv4Config", &parameters, &ret), amxd_status_ok);
+    amxc_var_clean(&parameters);
+    amxc_var_clean(&ret);
 
-    amxc_var_set(cstring_t, ip_addr_var, "192.168.8.12");
+    amxc_var_init(&parameters);
+    amxc_var_init(&ret);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(bool, &parameters, "Enable", true);
+    amxc_var_add_key(cstring_t, &parameters, "IPAddress", "192.168.8.12");
+    amxc_var_add_key(cstring_t, &parameters, "SubnetMask", "255.255.255.0");
     amxd_object_set_value(cstring_t, config_obj, "ValidSubnets", "");
     amxd_object_set_value(cstring_t, config_obj, "InvalidSubnets", "");
     // Succeeds because there are no Valid or Invalid subnets defined
-    assert_int_equal(_SetIPv4Config(lan_obj, NULL, &parameters, NULL), amxd_status_ok);
+    assert_int_equal(amxd_object_invoke_function(lan_obj, "SetIPv4Config", &parameters, &ret), amxd_status_ok);
+    amxc_var_clean(&parameters);
+    amxc_var_clean(&ret);
 
-    assert_int_equal(_GetIPv4Config(lan_obj, NULL, NULL, &ret), amxd_status_ok);
+    amxc_var_init(&parameters);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
+    amxc_var_init(&ret);
+    assert_int_equal(amxd_object_invoke_function(lan_obj, "GetIPv4Config", &parameters, &ret), 0);
     assert_int_equal(true, GET_BOOL(&ret, "Enable"));
     assert_string_equal("192.168.8.12", GET_CHAR(&ret, "IPAddress"));
     assert_string_equal("255.255.255.0", GET_CHAR(&ret, "SubnetMask"));
@@ -187,13 +252,12 @@ void test_private_ipv4_config(UNUSED void** state) {
     assert_string_equal("192.168.8.100", GETP_CHAR(&ret, "DHCPParameters.MinAddress"));
     assert_string_equal("newpool", GETP_CHAR(&ret, "DHCPParameters.Pool"));
     assert_string_equal("192.168.8.12", GETP_CHAR(&ret, "DHCPParameters.DNSServers"));
-
     amxc_var_clean(&parameters);
     amxc_var_clean(&ret);
 }
 
 void test_alternative_ipv4_config(UNUSED void** state) {
-    amxd_object_t* lan_obj = amxd_dm_findf(amxut_bus_dm(), "Logical.Interface.lan.%sLAN.", logical_get_prefix());
+    amxd_object_t* lan_obj = amxd_dm_findf(amxut_bus_dm(), "%s", "Logical.Interface.lan.LAN.");
     amxc_var_t ret;
     amxc_var_t parameters;
 
@@ -205,9 +269,9 @@ void test_alternative_ipv4_config(UNUSED void** state) {
     amxc_var_add_key(bool, &parameters, "Enable", true);
     amxc_var_add_key(cstring_t, &parameters, "IPAddress", "172.10.10.6");
     amxc_var_add_key(cstring_t, &parameters, "SubnetMask", "255.255.0.0");
-    assert_int_equal(_SetAlternativeIPv4Config(lan_obj, NULL, &parameters, NULL), amxd_status_ok);
+    assert_int_equal(amxd_object_invoke_function(lan_obj, "SetAlternativeIPv4Config", &parameters, &ret), amxd_status_ok);
 
-    assert_int_equal(_GetAlternativeIPv4Config(lan_obj, NULL, NULL, &ret), amxd_status_ok);
+    assert_int_equal(amxd_object_invoke_function(lan_obj, "GetAlternativeIPv4Config", &parameters, &ret), amxd_status_ok);
     assert_int_equal(true, GET_BOOL(&ret, "Enable"));
     assert_string_equal("172.10.10.6", GET_CHAR(&ret, "IPAddress"));
     assert_string_equal("255.255.0.0", GET_CHAR(&ret, "SubnetMask"));
@@ -217,14 +281,16 @@ void test_alternative_ipv4_config(UNUSED void** state) {
 }
 
 void test_ipv6_config(UNUSED void** state) {
-    amxd_object_t* lan_obj = amxd_dm_findf(amxut_bus_dm(), "Logical.Interface.lan.%sLAN.", logical_get_prefix());
+    amxd_object_t* lan_obj = amxd_dm_findf(amxut_bus_dm(), "%s", "Logical.Interface.lan.LAN.");
     amxc_var_t ret;
     amxc_var_t parameters;
 
     assert_non_null(lan_obj);
-    amxc_var_init(&ret);
 
-    assert_int_equal(_GetIPv6Config(lan_obj, NULL, NULL, &ret), amxd_status_ok);
+    amxc_var_init(&parameters);
+    amxc_var_init(&ret);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
+    assert_int_equal(amxd_object_invoke_function(lan_obj, "GetIPv6Config", &parameters, &ret), amxd_status_ok);
     assert_true(GET_BOOL(&ret, "Enable"));
     assert_true(GETP_BOOL(&ret, "DHCPParameters.Enable"));
     assert_string_equal("lan", GETP_CHAR(&ret, "DHCPParameters.Pool"));
@@ -232,8 +298,11 @@ void test_ipv6_config(UNUSED void** state) {
     assert_false(GETP_BOOL(&ret, "DHCPParameters.IANAEnable"));
     assert_true(GETP_BOOL(&ret, "RAParameters.RAEnable"));
     assert_string_equal("lan", GETP_CHAR(&ret, "RAParameters.RAPool"));
+    amxc_var_clean(&parameters);
+    amxc_var_clean(&ret);
 
     amxc_var_init(&parameters);
+    amxc_var_init(&ret);
     amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(bool, &parameters, "Enable", true);
     amxc_var_add_key(bool, &parameters, "DHCPv6Enable", true);
@@ -242,12 +311,14 @@ void test_ipv6_config(UNUSED void** state) {
     amxc_var_add_key(cstring_t, &parameters, "DHCPv6Pool", "newpool");
     amxc_var_add_key(bool, &parameters, "RAEnable", true);
     amxc_var_add_key(cstring_t, &parameters, "RAPool", "newpool");
-    assert_int_equal(_SetIPv6Config(lan_obj, NULL, &parameters, NULL), amxd_status_ok);
-
+    assert_int_equal(amxd_object_invoke_function(lan_obj, "SetIPv6Config", &parameters, &ret), amxd_status_ok);
+    amxc_var_clean(&parameters);
     amxc_var_clean(&ret);
-    amxc_var_init(&ret);
 
-    assert_int_equal(_GetIPv6Config(lan_obj, NULL, NULL, &ret), amxd_status_ok);
+    amxc_var_init(&parameters);
+    amxc_var_init(&ret);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
+    assert_int_equal(amxd_object_invoke_function(lan_obj, "GetIPv6Config", &parameters, &ret), amxd_status_ok);
     assert_true(GET_BOOL(&ret, "Enable"));
     assert_true(GETP_BOOL(&ret, "DHCPParameters.Enable"));
     assert_true(GETP_BOOL(&ret, "DHCPParameters.IANAEnable"));
@@ -255,95 +326,124 @@ void test_ipv6_config(UNUSED void** state) {
     assert_string_equal("newpool", GETP_CHAR(&ret, "DHCPParameters.Pool"));
     assert_true(GETP_BOOL(&ret, "RAParameters.RAEnable"));
     assert_string_equal("newpool", GETP_CHAR(&ret, "RAParameters.RAPool"));
-
     amxc_var_clean(&parameters);
     amxc_var_clean(&ret);
 }
 
 void test_lower_layer_config(UNUSED void** state) {
     amxc_var_t parameters;
-    amxd_object_t* lan_obj = amxd_dm_findf(amxut_bus_dm(), "Logical.Interface.lan.%sLAN.", logical_get_prefix());
-    amxd_object_t* guest_obj = amxd_dm_findf(amxut_bus_dm(), "Logical.Interface.guest.%sLAN.", logical_get_prefix());
+    amxc_var_t ret;
+    amxd_object_t* lan_obj = amxd_dm_findf(amxut_bus_dm(), "%s", "Logical.Interface.lan.LAN.");
+    amxd_object_t* guest_obj = amxd_dm_findf(amxut_bus_dm(), "%s", "Logical.Interface.guest.LAN.");
 
     amxc_var_init(&parameters);
+    amxc_var_init(&ret);
     amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &parameters, "LowerLayerInterface", "Device.Ethernet.Interface.2.");
-
     // Fails because Device.Ethernet.Interface.2 is part of lan interface hierarchy
-    assert_int_equal(_AddLowerLayerInterface(guest_obj, NULL, &parameters, NULL), amxd_status_invalid_function_argument);
-    assert_int_equal(_RemoveLowerLayerInterface(guest_obj, NULL, &parameters, NULL), amxd_status_invalid_function_argument);
-
-    assert_int_equal(_RemoveLowerLayerInterface(lan_obj, NULL, &parameters, NULL), amxd_status_ok);
-    assert_int_equal(_AddLowerLayerInterface(guest_obj, NULL, &parameters, NULL), amxd_status_ok);
-
+    assert_int_equal(amxd_object_invoke_function(guest_obj, "AddLowerLayerInterface", &parameters, &ret), amxd_status_invalid_function_argument);
     amxc_var_clean(&parameters);
-    amxc_var_init(&parameters);
+    amxc_var_clean(&ret);
 
+    amxc_var_init(&parameters);
+    amxc_var_init(&ret);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &parameters, "LowerLayerInterface", "Device.Ethernet.Interface.2.");
+    // Fails because Device.Ethernet.Interface.2 is part of lan interface hierarchy
+    assert_int_equal(amxd_object_invoke_function(guest_obj, "RemoveLowerLayerInterface", &parameters, &ret), amxd_status_invalid_function_argument);
+    amxc_var_clean(&parameters);
+    amxc_var_clean(&ret);
+
+    amxc_var_init(&parameters);
+    amxc_var_init(&ret);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &parameters, "LowerLayerInterface", "Device.Ethernet.Interface.2.");
+    assert_int_equal(amxd_object_invoke_function(lan_obj, "RemoveLowerLayerInterface", &parameters, &ret), amxd_status_ok);
+    amxc_var_clean(&parameters);
+    amxc_var_clean(&ret);
+
+    amxc_var_init(&parameters);
+    amxc_var_init(&ret);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &parameters, "LowerLayerInterface", "Device.Ethernet.Interface.2.");
+    assert_int_equal(amxd_object_invoke_function(guest_obj, "AddLowerLayerInterface", &parameters, &ret), amxd_status_ok);
+    amxc_var_clean(&parameters);
+    amxc_var_clean(&ret);
+
+    amxc_var_init(&parameters);
+    amxc_var_init(&ret);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &parameters, "LowerLayerInterface", "Device.Ethernet.Interface.nonexisting.");
     // Fails because Device.Ethernet.Interface.nonexisting doesn't exist
-    assert_int_equal(_AddLowerLayerInterface(guest_obj, NULL, &parameters, NULL), amxd_status_object_not_found);
-    assert_int_equal(_RemoveLowerLayerInterface(guest_obj, NULL, &parameters, NULL), amxd_status_object_not_found);
-
+    assert_int_equal(amxd_object_invoke_function(guest_obj, "AddLowerLayerInterface", &parameters, &ret), amxd_status_object_not_found);
     amxc_var_clean(&parameters);
+    amxc_var_clean(&ret);
+
+    amxc_var_init(&parameters);
+    amxc_var_init(&ret);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &parameters, "LowerLayerInterface", "Device.Ethernet.Interface.nonexisting.");
+    // Fails because Device.Ethernet.Interface.nonexisting doesn't exist
+    assert_int_equal(amxd_object_invoke_function(guest_obj, "RemoveLowerLayerInterface", &parameters, &ret), amxd_status_object_not_found);
+    amxc_var_clean(&parameters);
+    amxc_var_clean(&ret);
 }
 
 void test_domain_search_list(UNUSED void** state) {
     amxc_var_t parameters;
-    amxc_string_t lan_obj_string;
+    const char* lan_obj_string = "Logical.Interface.lan.LAN.";
     amxd_object_t* lan_obj = NULL;
-    amxc_var_t* tmp = NULL;
     amxc_var_t option_params;
     char* ra_pool = NULL;
+    amxd_trans_t trans;
 
     amxc_var_init(&option_params);
 
     amxc_var_init(&parameters);
     amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
 
-    amxc_string_init(&lan_obj_string, 0);
-    amxc_string_setf(&lan_obj_string, "Logical.Interface.lan.%sLAN.", logical_get_prefix());
-
-    lan_obj = amxd_dm_findf(amxut_bus_dm(), amxc_string_get(&lan_obj_string, 0));
+    lan_obj = amxd_dm_findf(amxut_bus_dm(), "%s", lan_obj_string);
     assert_non_null(lan_obj);
 
-    amxc_var_add_key(cstring_t, &parameters, "path", amxc_string_get(&lan_obj_string, 0));
-    tmp = amxc_var_add_new_key(&parameters, "parameters");
-    amxc_var_set_type(tmp, AMXC_VAR_ID_HTABLE);
-    tmp = amxc_var_add_new_key(tmp, "DomainSearchList");
-    amxc_var_set_type(tmp, AMXC_VAR_ID_HTABLE);
-    tmp = amxc_var_add_key(cstring_t, tmp, "to", "be.softathome.com,rd.softathome.com,softathome.com");
+    amxd_trans_init(&trans);
+    amxd_trans_select_object(&trans, lan_obj);
+    amxd_trans_set_value(cstring_t, &trans, "DomainSearchList", "be.softathome.com,rd.softathome.com,softathome.com");
+    assert_int_equal(amxd_trans_apply(&trans, amxut_bus_dm()), 0);
+    amxd_trans_clean(&trans);
+    amxut_bus_handle_events();
 
-    _domain_search_list_changed(NULL, &parameters, NULL);
-
-    component_get_parameters(&option_params, "DHCPv4Server.Pool.*.Option.[Tag == '119'].", dhcpv4_get_context());
+    component_get_parameters(&option_params, "DHCPv4Server.Pool.*.Option.[Tag == '119'].", amxb_be_who_has("DHCPv4Server."));
     assert_true(GET_BOOL(&option_params, "Enable"));
     assert_string_equal(GET_CHAR(&option_params, "Value"),
                         "0262650A736F66746174686F6D6503636F6D000272640A736F66746174686F6D6503636F6D000A736F66746174686F6D6503636F6D00");
 
-    component_get_parameters(&option_params, "DHCPv6Server.Pool.*.Option.[Tag == '24'].", dhcpv6_get_context());
+    component_get_parameters(&option_params, "DHCPv6Server.Pool.*.Option.[Tag == '24'].", amxb_be_who_has("DHCPv6Server."));
     assert_true(GET_BOOL(&option_params, "Enable"));
     assert_string_equal(GET_CHAR(&option_params, "Value"),
                         "0262650A736F66746174686F6D6503636F6D000272640A736F66746174686F6D6503636F6D000A736F66746174686F6D6503636F6D00");
 
-    ra_pool = component_get_path_instance(device_get_context(), "Device.RouterAdvertisement.InterfaceSetting.[DNSSL == 'be.softathome.com,rd.softathome.com,softathome.com']");
+    ra_pool = component_get_path_instance(amxb_be_who_has("Device."), "Device.RouterAdvertisement.InterfaceSetting.[DNSSL == 'be.softathome.com,rd.softathome.com,softathome.com']");
     assert_non_null(ra_pool);
 
-    amxc_var_set(cstring_t, tmp, "");
-    _domain_search_list_changed(NULL, &parameters, NULL);
+    amxd_trans_init(&trans);
+    amxd_trans_select_object(&trans, lan_obj);
+    amxd_trans_set_value(cstring_t, &trans, "DomainSearchList", "");
+    assert_int_equal(amxd_trans_apply(&trans, amxut_bus_dm()), 0);
+    amxd_trans_clean(&trans);
+    amxut_bus_handle_events();
 
-    component_get_parameters(&option_params, "DHCPv4Server.Pool.*.Option.[Tag == '119'].", dhcpv4_get_context());
+    component_get_parameters(&option_params, "DHCPv4Server.Pool.*.Option.[Tag == '119'].", amxb_be_who_has("DHCPv4Server."));
     assert_false(GET_BOOL(&option_params, "Enable"));
     assert_string_equal(GET_CHAR(&option_params, "Value"), "");
 
-    component_get_parameters(&option_params, "DHCPv6Server.Pool.*.Option.[Tag == '24'].", dhcpv6_get_context());
+    component_get_parameters(&option_params, "DHCPv6Server.Pool.*.Option.[Tag == '24'].", amxb_be_who_has("DHCPv6Server."));
     assert_false(GET_BOOL(&option_params, "Enable"));
     assert_string_equal(GET_CHAR(&option_params, "Value"), "");
 
-    component_get_param(&option_params, ra_pool, ra_get_context(), "DNSSL");
+    component_get_param(&option_params, ra_pool, amxb_be_who_has("RouterAdvertisement."), "DNSSL");
     assert_string_equal(GETP_CHAR(&option_params, "0.0.DNSSL"), "");
 
     amxc_var_clean(&parameters);
     amxc_var_clean(&option_params);
-    amxc_string_clean(&lan_obj_string);
     free(ra_pool);
 }

@@ -76,6 +76,10 @@
 
 #define ME "lan-api"
 
+static bool is_lan_enabled(amxd_object_t* iface_obj) {
+    return iface_has_tag(iface_obj, "lan");
+}
+
 static int force_dora_cycle(const char* intf) {
     int rv = -1;
     amxc_var_t data;
@@ -102,10 +106,15 @@ amxd_status_t _SetIPv4Config(amxd_object_t* object,
                              amxc_var_t* args,
                              UNUSED amxc_var_t* ret) {
     amxd_status_t rv = amxd_status_unknown_error;
-    char* logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
-    char* ip_intf = get_ip_intf(logical_intf);
+    char* logical_intf = NULL;
+    char* ip_intf = NULL;
     amxc_var_t* ip_params = NULL;
     amxc_var_t* dhcpv4_params = NULL;
+
+    when_false_trace(is_lan_enabled(amxd_object_get_parent(object)), exit, INFO, "%s is not enabled", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    ip_intf = get_ip_intf(logical_intf);
 
     when_str_empty_trace(ip_intf, exit, ERROR, "Failed to get IP interface");
     ip_params = collect_ip_params(args);
@@ -124,7 +133,7 @@ amxd_status_t _SetIPv4Config(amxd_object_t* object,
 
     if(dhcpv4_params != NULL) {
         const char* new_pool_alias = GET_CHAR(args, "Pool");
-        char* curr_dhcpv4_pool = strdup(GET_CHAR(amxd_object_get_param_value(object, "DHCPv4PoolReference"), NULL));
+        char* curr_dhcpv4_pool = amxd_object_get_value(cstring_t, object, "DHCPv4PoolReference", NULL);
         char* new_dhcpv4_pool = NULL;
 
         if(str_empty(curr_dhcpv4_pool)) {
@@ -160,18 +169,19 @@ amxd_status_t _GetIPv4Config(amxd_object_t* object,
                              UNUSED amxd_function_t* func,
                              UNUSED amxc_var_t* args,
                              amxc_var_t* ret) {
-
     amxd_status_t rv = amxd_status_unknown_error;
     char* logical_intf = NULL;
     char* ip_intf = NULL;
     char* dhcp_pool_ref = NULL;
     amxc_var_t* dhcp_params = NULL;
 
+    when_false_trace(is_lan_enabled(amxd_object_get_parent(object)), exit, INFO, "%s is not enabled", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+
     logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
     ip_intf = get_ip_intf(logical_intf);
     when_str_empty_trace(ip_intf, exit, ERROR, "Could not find IP interface belonging to %s", logical_intf);
 
-    dhcp_pool_ref = strdup(GET_CHAR(amxd_object_get_param_value(object, "DHCPv4PoolReference"), NULL));
+    dhcp_pool_ref = amxd_object_get_value(cstring_t, object, "DHCPv4PoolReference", NULL);
     if(str_empty(dhcp_pool_ref)) {
         free(dhcp_pool_ref);
         dhcp_pool_ref = get_dhcpv4_pool(ip_intf);
@@ -200,9 +210,15 @@ amxd_status_t _SetAlternativeIPv4Config(amxd_object_t* object,
                                         amxc_var_t* args,
                                         UNUSED amxc_var_t* ret) {
     amxd_status_t rv = amxd_status_unknown_error;
-    char* logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
-    char* ip_intf = get_ip_intf(logical_intf);
-    amxc_var_t* ip_params = collect_ip_params(args);
+    char* logical_intf = NULL;
+    char* ip_intf = NULL;
+    amxc_var_t* ip_params = NULL;
+
+    when_false_trace(is_lan_enabled(amxd_object_get_parent(object)), exit, INFO, "%s is not enabled", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    ip_intf = get_ip_intf(logical_intf);
+    ip_params = collect_ip_params(args);
 
     when_str_empty_trace(ip_intf, exit, ERROR, "Failed to get IP interface");
 
@@ -225,9 +241,13 @@ amxd_status_t _GetAlternativeIPv4Config(amxd_object_t* object,
                                         UNUSED amxc_var_t* args,
                                         amxc_var_t* ret) {
     amxd_status_t rv = amxd_status_unknown_error;
+    char* logical_intf = NULL;
+    char* ip_intf = NULL;
 
-    char* logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
-    char* ip_intf = get_ip_intf(logical_intf);
+    when_false_trace(is_lan_enabled(amxd_object_get_parent(object)), exit, INFO, "%s is not enabled", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    ip_intf = get_ip_intf(logical_intf);
 
     when_str_empty_trace(ip_intf, exit, ERROR, "Could not find IP interface belonging to %s", logical_intf);
 
@@ -246,13 +266,16 @@ amxd_status_t _SetIPv6Config(amxd_object_t* object,
                              UNUSED amxd_function_t* func,
                              amxc_var_t* args,
                              UNUSED amxc_var_t* ret) {
-
     amxd_status_t rv = amxd_status_unknown_error;
-    char* logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
-    char* ip_intf = get_ip_intf(logical_intf);
+    char* logical_intf = NULL;
+    char* ip_intf = NULL;
     amxc_var_t* dhcpv6_params = NULL;
     amxc_var_t* ra_params = NULL;
 
+    when_false_trace(is_lan_enabled(amxd_object_get_parent(object)), exit, INFO, "%s is not enabled", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    ip_intf = get_ip_intf(logical_intf);
     when_str_empty_trace(ip_intf, exit, ERROR, "Failed to get IP interface");
     dhcpv6_params = collect_dhcpv6_params(args, logical_intf);
     ra_params = collect_ra_params(args, ip_intf);
@@ -264,7 +287,7 @@ amxd_status_t _SetIPv6Config(amxd_object_t* object,
 
     if(dhcpv6_params != NULL) {
         const char* new_pool_alias = GET_CHAR(args, "DHCPv6Pool");
-        char* curr_dhcpv6_pool = strdup(GET_CHAR(amxd_object_get_param_value(object, "DHCPv6PoolReference"), NULL));
+        char* curr_dhcpv6_pool = amxd_object_get_value(cstring_t, object, "DHCPv6PoolReference", NULL);
         char* new_dhcpv6_pool = NULL;
 
         if(str_empty(curr_dhcpv6_pool)) {
@@ -323,11 +346,13 @@ amxd_status_t _GetIPv6Config(amxd_object_t* object,
     amxc_var_t* dhcp_params = NULL;
     amxc_var_t* ra_params = NULL;
 
+    when_false_trace(is_lan_enabled(amxd_object_get_parent(object)), exit, INFO, "%s is not enabled", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+
     logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
     ip_intf = get_ip_intf(logical_intf);
     when_str_empty_trace(ip_intf, exit, ERROR, "Could not find IP interface belonging to %s", logical_intf);
 
-    dhcp_pool_ref = strdup(GET_CHAR(amxd_object_get_param_value(object, "DHCPv6PoolReference"), NULL));
+    dhcp_pool_ref = amxd_object_get_value(cstring_t, object, "DHCPv6PoolReference", NULL);
     if(str_empty(dhcp_pool_ref)) {
         free(dhcp_pool_ref);
 
@@ -370,6 +395,9 @@ amxd_status_t _AddLowerLayerInterface(amxd_object_t* object,
     amxc_string_t bridge_port_search_path;
 
     amxc_string_init(&bridge_port_search_path, 0);
+
+    when_false_trace(is_lan_enabled(amxd_object_get_parent(object)), exit, INFO, "%s is not enabled", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+
     logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
     bridge_intf = get_bridge_intf(logical_intf);
     when_str_empty_trace(bridge_intf, exit, ERROR, "Couldn't find bridge interface");
@@ -422,6 +450,9 @@ amxd_status_t _RemoveLowerLayerInterface(amxd_object_t* object,
     amxc_string_t bridge_port_search_path;
 
     amxc_string_init(&bridge_port_search_path, 0);
+
+    when_false_trace(is_lan_enabled(amxd_object_get_parent(object)), exit, INFO, "%s is not enabled", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+
     logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
     bridge_intf = get_bridge_intf(logical_intf);
     when_str_empty_trace(bridge_intf, exit, ERROR, "Couldn't find bridge interface");
@@ -469,19 +500,23 @@ exit:
 
 void _domain_search_list_changed(UNUSED const char* const sig_name,
                                  const amxc_var_t* const data,
-                                 UNUSED void* const priv
-                                 ) {
+                                 UNUSED void* const priv) {
     amxd_object_t* object = amxd_dm_signal_get_object(logical_get_dm(), data);
-    char* logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    char* logical_intf = NULL;
     char* ip_intf = NULL;
     char* dhcpv4_pool = NULL;
     char* dhcpv6_pool = NULL;
     char* ra_pool = NULL;
-    const char* dsl = GETP_CHAR(data, "parameters.DomainSearchList.to");
+    const char* dsl = NULL;
 
+    when_false_trace(is_lan_enabled(amxd_object_get_parent(object)), exit, INFO, "%s is not enabled", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
     when_str_empty_trace(logical_intf, exit, ERROR, "Couldn't find logical interface");
 
     ip_intf = get_ip_intf(logical_intf);
+
+    dsl = GETP_CHAR(data, "parameters.DomainSearchList.to");
 
     ra_pool = get_ra_pool(ip_intf);
     if(!str_empty(ra_pool)) {
@@ -509,4 +544,16 @@ exit:
     free(dhcpv4_pool);
     free(dhcpv6_pool);
     return;
+}
+
+amxd_status_t _read_lan_status(amxd_object_t* object,
+                               UNUSED amxd_param_t* param,
+                               UNUSED amxd_action_t reason,
+                               UNUSED const amxc_var_t* const args,
+                               amxc_var_t* const retval,
+                               UNUSED void* priv) {
+    amxd_object_t* iface_obj = amxd_object_get_parent(object);
+    bool enable = is_lan_enabled(iface_obj);
+    amxc_var_set(cstring_t, retval, enable ? "Enabled" : "Disabled");
+    return amxd_status_ok;
 }

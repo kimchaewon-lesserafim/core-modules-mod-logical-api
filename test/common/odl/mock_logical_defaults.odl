@@ -9,6 +9,11 @@
             parameter 'Enable' = true;
             parameter 'LowerLayers' = "Device.IP.Interface.3.";
             parameter 'Tags' = "lan";
+            object LAN.HostName {
+                instance add (Alias = "hostname-1") {
+                    parameter Enable = true;
+                }
+            }
         }
         instance add (Alias = "guest") {
             parameter 'Enable' = true;

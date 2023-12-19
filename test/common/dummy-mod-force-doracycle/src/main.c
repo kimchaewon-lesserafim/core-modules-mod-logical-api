@@ -59,15 +59,21 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
+#include <amxc/amxc.h>
+#include <amxc/amxc_macros.h>
+#include <amxm/amxm.h>
+#include "logical_api_lan.h"
 
-#ifndef __TEST_MODULE_H__
-#define __TEST_MODULE_H__
+static int noop(UNUSED const char* function_name,
+                UNUSED amxc_var_t* args,
+                UNUSED amxc_var_t* ret) {
+    return 0;
+}
 
-int test_setup(void** state);
-int test_teardown(void** state);
-
-void test_can_load_module(void** state);
-void test_intfs_have_correct_mibs(void** state);
-void test_can_close_module(void** state);
-
-#endif // __TEST_MODULE_H__
+static AMXM_CONSTRUCTOR dummy_mod_start(void) {
+    amxm_module_t* mod = NULL;
+    amxm_shared_object_t* so = amxm_so_get_current();
+    amxm_module_register(&mod, so, MOD_FORCE);
+    amxm_module_add_function(mod, "force_lowermost_layer_toggle", noop);
+    return 0;
+}

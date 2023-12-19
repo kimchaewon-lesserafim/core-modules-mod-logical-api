@@ -77,46 +77,33 @@
 
 #include "test_wan_api.h"
 #include "common_utils.h"
-#include "logical_api.h"
-#include "logical_api_mib.h"
-#include "logical_api_utils.h"
-#include "logical_api_wan.h"
-#include "logical_api_component.h"
-
-#define ODL_CONFIG "../common/odl/mock_config.odl"
 
 int test_setup(void** state) {
-    amxut_bus_setup(state);
-
-    test_setup_parse_odl(ODL_CONFIG);
-
-    assert_int_equal(_logical_api_main(AMXO_START, amxut_bus_dm(), amxut_bus_parser()), 0);
-
-    amxut_bus_handle_events();
+    unittests_setup_t ctx;
+    ctx.include_dns = true;
+    mod_logical_unittests_setup(state, &ctx);
     return 0;
 }
 
 int test_teardown(void** state) {
-    amxm_close_all();
-    cleanup_wan_priv_data(amxut_bus_dm());
-
-    assert_int_equal(_logical_api_main(AMXO_STOP, amxut_bus_dm(), amxut_bus_parser()), 0);
-
-    amxut_bus_teardown(state);
+    mod_logical_unittests_teardown(state);
     return 0;
 }
 
 void test_getwanstatus_ppp(UNUSED void** state) {
-    amxd_object_t* wan_obj = amxd_dm_findf(amxut_bus_dm(), "Logical.Interface.wan_ppp.%sWAN", logical_get_prefix());
+    amxd_object_t* wan_obj = amxd_dm_findf(amxut_bus_dm(), "%s", "Logical.Interface.wan_ppp.WAN");
     amxc_var_t ret;
+    amxc_var_t parameters;
     amxc_var_t* dnsserv_ppp = NULL;
     amxc_var_t* dnsserv_ppp_csv = NULL;
 
     assert_non_null(wan_obj);
-    amxc_var_init(&ret);
 
     // PPP
-    _GetWANStatus(wan_obj, NULL, NULL, &ret);
+    amxc_var_init(&ret);
+    amxc_var_init(&parameters);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
+    assert_int_equal(amxd_object_invoke_function(wan_obj, "GetWANStatus", &parameters, &ret), 0);
 
     assert_string_equal(GET_CHAR(&ret, "LinkState"), "Up");
     assert_string_equal(GET_CHAR(&ret, "LinkType"), "Ethernet");
@@ -139,22 +126,24 @@ void test_getwanstatus_ppp(UNUSED void** state) {
     assert_string_equal(amxc_var_type_name_of(dnsserv_ppp_csv), AMXC_VAR_NAME_CSV_STRING);
     assert_string_equal(GET_CHAR(dnsserv_ppp_csv, NULL), "0.0.0.1,0.0.0.2");
     amxc_var_clean(&ret);
+    amxc_var_clean(&parameters);
 }
 
 void test_getwanstatus_dhcp(UNUSED void** state) {
-    amxd_object_t* wan_obj = amxd_dm_findf(logical_get_dm(), "Logical.Interface.wan_dhcp.%sWAN", logical_get_prefix());
+    amxd_object_t* wan_obj = amxd_dm_findf(amxut_bus_dm(), "%s", "Logical.Interface.wan_dhcp.WAN");
     amxc_var_t ret;
+    amxc_var_t parameters;
     amxc_var_t* dnsserv_dhcp = NULL;
     amxc_var_t* dnsserv_dhcp4_csv = NULL;
     amxc_var_t* dnsserv_dhcp6_csv = NULL;
 
-
     assert_non_null(wan_obj);
-    amxc_var_init(&ret);
 
     amxc_var_init(&ret);
-    component_set_str_param("Device.IP.Interface.2.IPv4Address.1.", device_get_context(), "AddressingType", "DHCP");
-    _GetWANStatus(wan_obj, NULL, NULL, &ret);
+    amxc_var_init(&parameters);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
+    component_set_str_param("Device.IP.Interface.2.IPv4Address.1.", amxb_be_who_has("Device."), "AddressingType", "DHCP");
+    assert_int_equal(amxd_object_invoke_function(wan_obj, "GetWANStatus", &parameters, &ret), 0);
 
     assert_string_equal(GET_CHAR(&ret, "LinkState"), "Up");
     assert_string_equal(GET_CHAR(&ret, "LinkType"), "Ethernet");
@@ -184,20 +173,23 @@ void test_getwanstatus_dhcp(UNUSED void** state) {
     assert_string_equal(GET_CHAR(dnsserv_dhcp6_csv, NULL), "fe80:beff:beff::,fe80:beaf:beaf::");
 
     amxc_var_clean(&ret);
+    amxc_var_clean(&parameters);
 }
 
 void test_getwanstatus_static(UNUSED void** state) {
-    amxd_object_t* wan_obj = amxd_dm_findf(logical_get_dm(), "Logical.Interface.wan_static.%sWAN", logical_get_prefix());
+    amxd_object_t* wan_obj = amxd_dm_findf(amxut_bus_dm(), "%s", "Logical.Interface.wan_static.WAN");
     amxc_var_t ret;
+    amxc_var_t parameters;
     amxc_var_t* dnsserv_static = NULL;
     amxc_var_t* dnsserv_static_csv = NULL;
 
     assert_non_null(wan_obj);
-    amxc_var_init(&ret);
 
     amxc_var_init(&ret);
-    component_set_str_param("Device.IP.Interface.2.IPv4Address.1.", device_get_context(), "AddressingType", "Static");
-    _GetWANStatus(wan_obj, NULL, NULL, &ret);
+    amxc_var_init(&parameters);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
+    component_set_str_param("Device.IP.Interface.2.IPv4Address.1.", amxb_be_who_has("Device."), "AddressingType", "Static");
+    assert_int_equal(amxd_object_invoke_function(wan_obj, "GetWANStatus", &parameters, &ret), 0);
 
     assert_string_equal(GET_CHAR(&ret, "LinkState"), "Up");
     assert_string_equal(GET_CHAR(&ret, "LinkType"), "Ethernet");
@@ -216,4 +208,5 @@ void test_getwanstatus_static(UNUSED void** state) {
     assert_string_equal(GET_CHAR(dnsserv_static_csv, NULL), "0.0.0.7");
 
     amxc_var_clean(&ret);
+    amxc_var_clean(&parameters);
 }

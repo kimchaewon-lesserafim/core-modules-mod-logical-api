@@ -74,6 +74,12 @@ extern "C"
 #include <amxd/amxd_transaction.h>
 
 #define str_empty(txt) ((txt == NULL) || (*txt == 0))
+#define CLOSE_QUERY(Q) do { \
+        if((Q != NULL) && (*Q != NULL)) { \
+            netmodel_closeQuery(*Q); \
+            *Q = NULL; \
+        } \
+} while(0);
 
 amxc_var_t* find_addrs_by_flag(const char* intf, const char* flag);
 amxc_var_t* htable_values_to_list(amxc_var_t* src);
@@ -82,7 +88,6 @@ amxb_bus_ctx_t* device_get_context(void);
 amxb_bus_ctx_t* ra_get_context(void);
 amxb_bus_ctx_t* dhcpv4_get_context(void);
 amxb_bus_ctx_t* dhcpv6_get_context(void);
-amxb_bus_ctx_t* dns_get_context(void);
 
 amxc_var_t* find_ip_intfs(const char* intf);
 amxc_var_t* find_eth_link_intfs(const char* intf);
@@ -104,6 +109,8 @@ const char* logical_get_prefix(void);
 
 amxd_status_t trans_apply(amxd_trans_t* trans);
 amxd_trans_t* trans_create(const amxd_object_t* const object);
+
+bool iface_has_tag(amxd_object_t* iface_obj, const char* tag);
 
 #ifdef __cplusplus
 }

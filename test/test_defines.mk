@@ -1,19 +1,11 @@
 MACHINE = $(shell $(CC) -dumpmachine)
 
-SRCDIR = $(realpath ../../src)
-LAN_SRCDIR = $(realpath ../../src/lan)
-SUBNET_SRCDIR = $(realpath ../../src/subnet)
-WAN_SRCDIR = $(realpath ../../src/wan)
 OBJDIR = $(realpath ../../output/$(MACHINE)/coverage)
 INCDIR = $(realpath ../../include ../../include_priv ../include ../common)
 COMMON_SRCDIR = $(realpath ../common/)
 
 HEADERS = $(wildcard $(INCDIR)/*.h)
-SOURCES = $(wildcard $(SRCDIR)/*.c)
-SOURCES += $(wildcard $(LAN_SRCDIR)/*.c)
-SOURCES += $(wildcard $(SUBNET_SRCDIR)/*.c)
-SOURCES += $(wildcard $(WAN_SRCDIR)/*.c)
-SOURCES += $(wildcard $(COMMON_SRCDIR)/*.c)
+SOURCES = $(wildcard $(COMMON_SRCDIR)/*.c)
 
 CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
 		  --std=gnu99 -fPIC -g3 -Wmissing-declarations \

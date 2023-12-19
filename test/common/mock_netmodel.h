@@ -69,13 +69,6 @@ extern "C"
 
 #include "netmodel/client.h"
 
-netmodel_query_t* __wrap_netmodel_openQuery_getAddrs(const char* intf,
-                                                     const char* subscriber,
-                                                     const char* flag,
-                                                     const char* traverse,
-                                                     amxp_slot_fn_t handler,
-                                                     void* userdata);
-
 amxc_var_t* __wrap_netmodel_getParameters(const char* intf,
                                           const char* name,
                                           const char* flag,
@@ -84,21 +77,20 @@ amxc_var_t* __wrap_netmodel_getParameters(const char* intf,
 amxc_var_t* __wrap_netmodel_getFirstParameter(const char* intf,
                                               const char* name,
                                               const char* flag,
-                                              UNUSED const char* traverse);
+                                              const char* traverse);
 
 amxc_var_t* __wrap_netmodel_getAddrs(const char* const interface,
                                      const char* const flag,
-                                     UNUSED const char* const traverse);
+                                     const char* const traverse);
 
 amxc_var_t* __wrap_netmodel_getFirstIPv6Prefix(const char* intf,
                                                const char* flag,
                                                const char* traverse);
 
-bool __wrap_netmodel_initialize(void);
-void __wrap_netmodel_closeQuery(netmodel_query_t* query);
 amxc_var_t* __wrap_netmodel_getIntfs(const char* const interface,
                                      const char* const flag,
                                      const char* const traverse);
+
 bool __wrap_netmodel_hasFlag(const char* intf, const char* flag, const char* condition, const char* traverse);
 
 #ifdef __cplusplus

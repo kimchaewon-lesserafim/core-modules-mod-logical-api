@@ -26,20 +26,23 @@ all:
 clean:
 	$(MAKE) -C src clean
 	$(MAKE) -C mod-force-doracycle/src clean
+	$(MAKE) -C test clean
 
 install: all
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(DEST)/usr/lib/amx/modules/$(COMPONENT).so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-force-doracycle.so $(DEST)/usr/lib/amx/modules/mod-force-doracycle.so
-	$(INSTALL) -D -p -m 0644 odl/lan_mib.odl $(DEST)/etc/amx/tr181-logical/mibs/lan_mib.odl
-	$(INSTALL) -D -p -m 0644 odl/wan_mib.odl $(DEST)/etc/amx/tr181-logical/mibs/wan_mib.odl
-	$(INSTALL) -D -p -m 0644 odl/subnet.odl $(DEST)/etc/amx/tr181-logical/subnet.odl
+	$(INSTALL) -D -p -m 0644 odl/mod-logical-api.odl $(DEST)/etc/amx/tr181-logical/extensions/mod-logical-api.odl
+	$(INSTALL) -D -p -m 0644 odl/mod-logical-api-lan.odl $(DEST)/etc/amx/tr181-logical/mod-logical-api-lan.odl
+	$(INSTALL) -D -p -m 0644 odl/mod-logical-api-wan.odl $(DEST)/etc/amx/tr181-logical/mod-logical-api-wan.odl
+	$(INSTALL) -D -p -m 0644 odl/mod-logical-api-subnet.odl $(DEST)/etc/amx/tr181-logical/mod-logical-api-subnet.odl
 
 package: all
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(PKGDIR)/usr/lib/amx/modules/$(COMPONENT).so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-force-doracycle.so $(PKGDIR)/usr/lib/amx/modules/mod-force-doracycle.so
-	$(INSTALL) -D -p -m 0644 odl/lan_mib.odl $(PKGDIR)/etc/amx/tr181-logical/mibs/lan_mib.odl
-	$(INSTALL) -D -p -m 0644 odl/wan_mib.odl $(PKGDIR)/etc/amx/tr181-logical/mibs/wan_mib.odl
-	$(INSTALL) -D -p -m 0644 odl/subnet.odl $(PKGDIR)/etc/amx/tr181-logical/subnet.odl
+	$(INSTALL) -D -p -m 0644 odl/mod-logical-api.odl $(PKGDIR)/etc/amx/tr181-logical/extensions/mod-logical-api.odl
+	$(INSTALL) -D -p -m 0644 odl/mod-logical-api-lan.odl $(PKGDIR)/etc/amx/tr181-logical/mod-logical-api-lan.odl
+	$(INSTALL) -D -p -m 0644 odl/mod-logical-api-wan.odl $(PKGDIR)/etc/amx/tr181-logical/mod-logical-api-wan.odl
+	$(INSTALL) -D -p -m 0644 odl/mod-logical-api-subnet.odl $(PKGDIR)/etc/amx/tr181-logical/mod-logical-api-subnet.odl
 	cd $(PKGDIR) && $(TAR) -czvf ../$(COMPONENT)-$(VERSION).tar.gz .
 	cp $(PKGDIR)../$(COMPONENT)-$(VERSION).tar.gz .
 	make -C packages
@@ -48,9 +51,10 @@ changelog:
 	$(call create_changelog)
 
 doc:
-	$(eval ODLFILES += odl/lan_mib.odl)
-	$(eval ODLFILES += odl/wan_mib.odl)
-	$(eval ODLFILES += odl/subnet.odl)
+	$(eval ODLFILES += odl/mod-logical-api.odl)
+	$(eval ODLFILES += odl/mod-logical-api-lan.odl)
+	$(eval ODLFILES += odl/mod-logical-api-wan.odl)
+	$(eval ODLFILES += odl/mod-logical-api-subnet.odl)
 
 	mkdir -p output/xml
 	mkdir -p output/html

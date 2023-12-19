@@ -73,26 +73,7 @@
 #include <amxut/amxut_bus.h>
 
 #include "mock_netmodel.h"
-#include "logical_api.h"
-#include "logical_api_component.h"
-#include "logical_api_utils.h"
-
-netmodel_query_t* __wrap_netmodel_openQuery_getAddrs(UNUSED const char* intf,
-                                                     UNUSED const char* subscriber,
-                                                     UNUSED const char* flag,
-                                                     UNUSED const char* traverse,
-                                                     UNUSED amxp_slot_fn_t handler,
-                                                     void* userdata) {
-    netmodel_query_t* q;
-    amxc_var_t result;
-
-    q = malloc(sizeof(netmodel_query_t*));
-
-    amxc_var_init(&result);
-    handler(NULL, &result, userdata);
-    amxc_var_clean(&result);
-    return q;
-}
+#include "common_utils.h"
 
 amxc_var_t* __wrap_netmodel_getParameters(const char* intf,
                                           UNUSED const char* name,
@@ -113,7 +94,7 @@ amxc_var_t* __wrap_netmodel_getParameters(const char* intf,
         amxc_var_t eth_link_intf;
         amxc_var_init(&eth_link_intf);
 
-        component_get_param(&eth_link_intf, ip_intf, device_get_context(), "LowerLayers");
+        component_get_param(&eth_link_intf, ip_intf, amxb_be_who_has("Device."), "LowerLayers");
         amxc_var_add_key(cstring_t, ret, "EthernetLinkInterface", GETP_CHAR(&eth_link_intf, "0.0.LowerLayers"));
         amxc_var_clean(&eth_link_intf);
     } else if(strcmp(flag, "bridge") == 0) {
@@ -122,8 +103,8 @@ amxc_var_t* __wrap_netmodel_getParameters(const char* intf,
         amxc_var_init(&eth_link_intf);
         amxc_var_init(&bridge_intf);
 
-        component_get_param(&eth_link_intf, ip_intf, device_get_context(), "LowerLayers");
-        component_get_param(&bridge_intf, GETP_CHAR(&eth_link_intf, "0.0.LowerLayers"), device_get_context(), "LowerLayers");
+        component_get_param(&eth_link_intf, ip_intf, amxb_be_who_has("Device."), "LowerLayers");
+        component_get_param(&bridge_intf, GETP_CHAR(&eth_link_intf, "0.0.LowerLayers"), amxb_be_who_has("Device."), "LowerLayers");
 
         amxc_var_add_key(cstring_t, ret, "BridgeInterface", GETP_CHAR(&bridge_intf, "0.0.LowerLayers"));
         amxc_var_clean(&eth_link_intf);
@@ -139,7 +120,7 @@ amxc_var_t* __wrap_netmodel_getParameters(const char* intf,
         amxc_string_setf(&search_path, "%sIPv4Address.1.", ip_intf);
         amxc_var_init(&ipv4_addr);
 
-        component_get_parameters(&ipv4_addr, amxc_string_get(&search_path, 0), device_get_context());
+        component_get_parameters(&ipv4_addr, amxc_string_get(&search_path, 0), amxb_be_who_has("Device."));
 
         addressing_type = amxc_var_get_key(&ipv4_addr, "AddressingType", AMXC_VAR_FLAG_DEFAULT);
         const char* intf_type = amxc_var_constcast(cstring_t, addressing_type);
@@ -206,6 +187,10 @@ amxc_var_t* __wrap_netmodel_getAddrs(UNUSED const char* const interface,
         amxc_var_add_key(cstring_t, ip, "TypeFlags", "@gua");
     }
 
+    if((strcmp(flag, "@private || @gua") == 0) || (strcmp(flag, "@private") == 0)) {
+        amxc_var_add_key(cstring_t, ip, "Address", "192.168.1.1"); // for hostname
+    }
+
     return ret;
 }
 
@@ -224,10 +209,6 @@ amxc_var_t* __wrap_netmodel_getFirstIPv6Prefix(UNUSED const char* intf,
     return ret;
 }
 
-void __wrap_netmodel_closeQuery(netmodel_query_t* query) {
-    free(query);
-}
-
 amxc_var_t* __wrap_netmodel_getIntfs(const char* const intf,
                                      const char* const flag,
                                      const char* const traverse) {
@@ -241,21 +222,20 @@ amxc_var_t* __wrap_netmodel_getIntfs(const char* const intf,
     assert_non_null(traverse);
 
     if(strcmp(flag, "ipv4") == 0) {
-        if(strcmp(intf, "Logical.Interface.4.") == 0) {        // Should match with the wan_ppp instance in mock_logical_defaults.odl
+        if(strcmp(intf, "wan4") == 0) {        // Should match with the wan_ppp instance in mock_logical_defaults.odl
             amxc_var_add(cstring_t, ret, "ip-wan_ppp");
-        } else if(strcmp(intf, "Logical.Interface.5.") == 0) { // Should match with the wan_dhcp instance in mock_logical_defaults.odl
+        } else if(strcmp(intf, "wan5") == 0) { // Should match with the wan_dhcp instance in mock_logical_defaults.odl
             amxc_var_add(cstring_t, ret, "ip-wan_dhcp");
-        } else if(strcmp(intf, "Logical.Interface.6.") == 0) { // Should match with the wan_static instance in mock_logical_defaults.odl
+        } else if(strcmp(intf, "wan6") == 0) { // Should match with the wan_static instance in mock_logical_defaults.odl
             amxc_var_add(cstring_t, ret, "ip-wan_static");
         }
     } else if(strcmp(flag, "ipv6") == 0) {
-        if(strcmp(intf, "Logical.Interface.4.") == 0) {        // Should match with the wan_ppp instance in mock_logical_defaults.odl
+        if(strcmp(intf, "wan4") == 0) {        // Should match with the wan_ppp instance in mock_logical_defaults.odl
             amxc_var_add(cstring_t, ret, "ip-wan_dhcp");
-        } else if(strcmp(intf, "Logical.Interface.5.") == 0) { // Should match with the wan_dhcp instance in mock_logical_defaults.odl
+        } else if(strcmp(intf, "wan5") == 0) { // Should match with the wan_dhcp instance in mock_logical_defaults.odl
             amxc_var_add(cstring_t, ret, "ip-wan_ppp");
         }
     }
-
 
     return ret;
 }

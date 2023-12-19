@@ -211,7 +211,7 @@ int set_dhcp_option(const char* pool, uint32_t option, const char* val, uint8_t 
 
     when_str_empty_trace(pool, exit, ERROR, "DHCPv%u pool reference is empty", ip_version);
 
-    ctx = ip_version == 4 ? dhcpv4_get_context() : dhcpv6_get_context();
+    ctx = ip_version == 4 ? dhcpv4_get_context() : amxb_be_who_has("DHCPv6Server.");
     when_null_trace(ctx, exit, ERROR, "Couldn't find DHCPv%u bus context", ip_version);
 
     amxc_string_setf(&search_path, "%sOption.[Tag == %u].", pool, option);

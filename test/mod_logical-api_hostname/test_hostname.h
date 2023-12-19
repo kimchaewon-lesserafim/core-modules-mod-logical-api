@@ -64,8 +64,10 @@
 #define __TEST_LAN_API_H__
 
 int test_setup(void** state);
+int test_setup_dont_include_dns_odl(void** state);
 int test_teardown(void** state);
 
 void test_hostname(void** state);
+void test_hostname_wait_for_dns(void** state);
 
 #endif // __TEST_LAN_API_H__

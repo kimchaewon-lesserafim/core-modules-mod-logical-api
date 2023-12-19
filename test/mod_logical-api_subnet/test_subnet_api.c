@@ -77,58 +77,44 @@
 
 #include "test_subnet_api.h"
 #include "common_utils.h"
-#include "logical_api.h"
-#include "logical_api_mib.h"
-#include "logical_api_utils.h"
-#include "logical_api_subnet.h"
-
-#define ODL_CONFIG "../common/odl/mock_config.odl"
 
 int test_setup(void** state) {
-    amxut_bus_setup(state);
-
-    test_setup_parse_odl(ODL_CONFIG);
-
-    assert_int_equal(_logical_api_main(AMXO_START, amxut_bus_dm(), amxut_bus_parser()), 0);
-
-    amxut_bus_handle_events();
+    unittests_setup_t ctx;
+    ctx.include_dns = true;
+    mod_logical_unittests_setup(state, &ctx);
     return 0;
 }
 
 int test_teardown(void** state) {
-    amxm_close_all();
-    cleanup_wan_priv_data(amxut_bus_dm());
-
-    assert_int_equal(_logical_api_main(AMXO_STOP, amxut_bus_dm(), amxut_bus_parser()), 0);
-
-    amxut_bus_teardown(state);
+    mod_logical_unittests_teardown(state);
     return 0;
 }
 
 void test_get_subnet(UNUSED void** state) {
-    amxd_object_t* subnet_obj = amxd_dm_findf(amxut_bus_dm(), "Logical.%sSubnet.", logical_get_prefix());
+    amxd_object_t* subnet_obj = amxd_dm_findf(amxut_bus_dm(), "%s", "Logical.Subnet.");
     amxc_var_t ret;
     amxc_var_t parameters;
 
     assert_non_null(subnet_obj);
+
     amxc_var_init(&ret);
     amxc_var_init(&parameters);
     amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &parameters, "Alias", "lan");
-
-    assert_int_equal(_GetSubnet(subnet_obj, NULL, &parameters, &ret), amxd_status_ok);
+    assert_int_equal(amxd_object_invoke_function(subnet_obj, "GetSubnet", &parameters, &ret), amxd_status_ok);
 
     assert_string_equal("Logical.Interface.2.", GET_CHAR(&ret, "LogicalInterface"));
     assert_string_equal("Device.IP.Interface.3.", GET_CHAR(&ret, "IPInterface"));
     assert_string_equal("Device.Ethernet.Link.3.", GET_CHAR(&ret, "EthernetLinkInterface"));
     assert_string_equal("Device.Bridging.Bridge.1.Port.1.", GET_CHAR(&ret, "BridgeInterface"));
-
     amxc_var_clean(&parameters);
+    amxc_var_clean(&ret);
+
+    amxc_var_init(&ret);
     amxc_var_init(&parameters);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &parameters, "Alias", "nonexisting");
-
-    assert_int_equal(_GetSubnet(subnet_obj, NULL, &parameters, &ret), amxd_status_unknown_error);
-
+    assert_int_equal(amxd_object_invoke_function(subnet_obj, "GetSubnet", &parameters, &ret), amxd_status_unknown_error);
     amxc_var_clean(&parameters);
     amxc_var_clean(&ret);
 }

@@ -44,7 +44,7 @@ LDFLAGS += -shared -fPIC $(STAGING_LIBDIR) \
 		   -lipat -ldhcpoptions  -lipat
 
 ifdef UNIT_TEST
-  CFLAGS += -fprofile-arcs -ftest-coverage
+  CFLAGS += -fprofile-arcs -ftest-coverage -DMOD_DIR="\"../common/modules/\""
 	LDFLAGS += -fprofile-arcs -ftest-coverage
 endif
 

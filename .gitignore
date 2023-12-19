@@ -3,5 +3,9 @@
 *.tar.gz
 *.deb
 *.out
+*.d
+*.o
+*.so
 .clangd/
 run_test
+test/modules_under_test/

@@ -72,10 +72,51 @@
 #include <amxd/amxd_object.h>
 #include <netmodel/common_api.h>
 
-#include "logical_api_utils.h"
-#include "logical_api_wan.h"
+int component_get_param(amxc_var_t* ret_var, const char* component, amxb_bus_ctx_t* bus, const char* parameter);
+int component_get_parameters(amxc_var_t* ret_var, const char* component, amxb_bus_ctx_t* bus);
+char* component_get_path_instance(amxb_bus_ctx_t* bus, const char* query);
+int component_set_str_param(const char* component, amxb_bus_ctx_t* bus, const char* param, const char* value);
 
-void cleanup_wan_priv_data(amxd_dm_t* dm);
-void test_setup_parse_odl(const char* odl_file_name);
+typedef struct {
+    bool include_dns;
+} unittests_setup_t;
+
+void mod_logical_unittests_setup(void** state, unittests_setup_t* ctx);
+void mod_logical_unittests_teardown(void** state);
+
+int check_expected_amxc_var_t(const LargestIntegralType value, const LargestIntegralType check_value_data);
+void include_dns(void);
+
+#define expect_check_set_host(alias, iface, name) do { \
+        amxc_var_t* _args = NULL; \
+        amxc_var_new(&_args); \
+        amxc_var_set_type(_args, AMXC_VAR_ID_HTABLE); \
+        amxc_var_add_key(cstring_t, _args, "Alias", alias); \
+        amxc_var_add_key(bool, _args, "Enable", true); \
+        amxc_var_add_key(bool, _args, "Exclusive", true); \
+        amxc_var_add_key(cstring_t, _args, "IPAddresses", "192.168.1.1"); \
+        amxc_var_add_key(cstring_t, _args, "Interface", iface); \
+        amxc_var_add_key(cstring_t, _args, "Name", name); \
+        amxc_var_add_key(bool, _args, "Persistent", true); \
+        expect_check(_setHost, args, check_expected_amxc_var_t, _args); \
+} while(0)
+
+#define expect_check_set_host_name(alias, name) do { \
+        amxc_var_t* _args = NULL; \
+        amxc_var_new(&_args); \
+        amxc_var_set_type(_args, AMXC_VAR_ID_HTABLE); \
+        amxc_var_add_key(cstring_t, _args, "Alias", alias); \
+        amxc_var_add_key(cstring_t, _args, "Name", name); \
+        amxc_var_add_key(bool, _args, "Persistent", true); \
+        expect_check(_setHost, args, check_expected_amxc_var_t, _args); \
+} while(0)
+
+#define expect_check_remove_host(alias) do { \
+        amxc_var_t* _args = NULL; \
+        amxc_var_new(&_args); \
+        amxc_var_set_type(_args, AMXC_VAR_ID_HTABLE); \
+        amxc_var_add_key(cstring_t, _args, "Alias", alias); \
+        expect_check(_removeHost, args, check_expected_amxc_var_t, _args); \
+} while(0)
 
 #endif // __COMMON_UTILS_H__

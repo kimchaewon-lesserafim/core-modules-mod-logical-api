@@ -120,6 +120,8 @@ void _domain_search_list_changed(const char* const sig_name,
                                  const amxc_var_t* const data,
                                  void* const priv);
 
+amxd_status_t _read_lan_status(amxd_object_t* object, amxd_param_t* param, amxd_action_t reason, const amxc_var_t* const args, amxc_var_t* const retval, void* priv);
+
 #ifdef __cplusplus
 }
 #endif

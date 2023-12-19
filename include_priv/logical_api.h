@@ -76,7 +76,6 @@ extern "C"
 #include <amxp/amxp_signal.h>
 #include <amxp/amxp_slot.h>
 #include <amxd/amxd_object.h>
-#include <amxd/amxd_mib.h>
 #include <amxd/amxd_types.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_transaction.h>
@@ -85,13 +84,13 @@ extern "C"
 #include <amxb/amxb_register.h>
 #include <amxb/amxb_connect.h>
 #include <amxo/amxo.h>
-#include <amxo/amxo_mibs.h>
 #include <amxm/amxm.h>
 
 amxo_parser_t* logical_get_parser(void);
 amxd_dm_t* logical_get_dm(void);
 amxb_bus_ctx_t* logical_get_context(void);
 int _logical_api_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser);
+void _mod_logical_api_start(const char* const sig_name, const amxc_var_t* const data, void* const priv);
 
 #ifdef __cplusplus
 }

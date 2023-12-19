@@ -1,5 +1,4 @@
 %define {
-
         %persistent object Logical {
 
             %persistent object Interface[] {
@@ -23,5 +22,5 @@
         }
 }
 
-include "mock_subnet.odl";
+include "../../../odl/mod-logical-api.odl";
 include "mock_logical_defaults.odl";

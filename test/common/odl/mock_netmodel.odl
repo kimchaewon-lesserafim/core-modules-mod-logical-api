@@ -1,0 +1,99 @@
+object NetModel {
+    object Intf[] {
+        %unique %key string Alias;
+
+        object Query[] {
+            %read-only string ResultString;
+
+            variant getResult();
+
+            event "query";
+        }
+
+        uint32 openQuery(%in %mandatory string subscriber,
+                         %in %mandatory string class);
+
+        void closeQuery(%in %mandatory string subscriber,
+                        %in %mandatory string class);
+
+        list resolvePath(%in %mandatory string path);
+
+        list getIntfs(%in string flag = "",
+                      %in string traverse = "down");
+
+        htable getParameters(%in %mandatory string name,
+                             %in string flag = "",
+                             %in string traverse = "down");
+
+        variant getFirstParameter(%in %mandatory string name,
+                                  %in string flag = "",
+                                  %in string traverse = "down");
+
+        list getAddrs(%in string flag = "",
+                      %in string traverse = "down");
+
+        bool hasFlag(%in %mandatory ssv_string flag,
+                     %in string condition = "",
+                     %in string traverse = "down");
+
+        variant getFirstIPv6Prefix(%in string flag = "",
+                                   %in string traverse = "down");
+    }
+}
+
+%populate {
+    object NetModel.Intf {
+        instance add("resolver") {
+        }
+        instance add("wan") {
+            object Query {
+                instance add(); // otherwise netmodel_openQuery_xyz() fails
+            }
+        }
+        instance add("wan4") {
+            object Query {
+                instance add(); // otherwise netmodel_openQuery_xyz() fails
+            }
+        }
+        instance add("wan5") {
+            object Query {
+                instance add(); // otherwise netmodel_openQuery_xyz() fails
+            }
+        }
+        instance add("wan6") {
+            object Query {
+                instance add(); // otherwise netmodel_openQuery_xyz() fails
+            }
+        }
+        instance add("lan") {
+            object Query {
+                instance add(); // otherwise netmodel_openQuery_xyz() fails
+            }
+        }
+        instance add("guest") {
+            object Query {
+                instance add(); // otherwise netmodel_openQuery_xyz() fails
+            }
+        }
+        instance add("ethIntf-ETH1") {
+            object Query {
+                instance add(); // otherwise netmodel_openQuery_xyz() fails
+            }
+        }
+        instance add("ip-wan_ppp") {
+            object Query {
+                instance add(); // otherwise netmodel_openQuery_xyz() fails
+            }
+        }
+        instance add("ip-wan_dhcp") {
+            object Query {
+                instance add(); // otherwise netmodel_openQuery_xyz() fails
+            }
+        }
+        instance add("ip-wan_static") {
+            object Query {
+                instance add(); // otherwise netmodel_openQuery_xyz() fails
+            }
+        }
+    }
+}

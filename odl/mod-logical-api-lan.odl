@@ -1,14 +1,18 @@
-/*expr: lan */
-import "mod-logical-api.so";
 %define {
-    mib lan_mib {
-        
+    select Logical.Interface {
         /**
          * Contains LAN specific data and functions for this interface.
          * @version 1.0
          */
         %persistent object '${prefix_}LAN' {
-        
+            /**
+             * Enum of: "Enabled" (Logical.Interface.Tags has "lan"), "Disabled"
+             * @version 1.0
+             */
+            %read-only string Status {
+                on action read call read_lan_status;
+            }
+
             /**
              * Reference to the DHCPv4 pool of this interface.
              * @version 1.0

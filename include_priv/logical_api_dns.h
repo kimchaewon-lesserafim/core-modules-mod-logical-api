@@ -59,51 +59,28 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
-#include <string.h>
-#include <stdlib.h>
-#include <setjmp.h>
-#include <stdarg.h>
-#include <cmocka.h>
+#if !defined(__LOGICAL_API_DNS_H__)
+#define __LOGICAL_API_DNS_H__
 
+#include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>
-#include <amxut/amxut_bus.h>
+#include <amxp/amxp.h>
+#include <amxd/amxd_dm.h>
+#include <amxd/amxd_object.h>
+#include <netmodel/client.h>
 
-#include "mock_amxb.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
 
-static const char* expected_function;
-static amxc_var_t* expected_args;
+bool new_hostname(amxd_object_t* hostname_obj);
+bool remove_hostname(amxd_object_t* hostname_obj);
+bool set_hostname(amxd_object_t* hostname_obj, const char* name);
+bool set_hostname_ipversion(amxd_object_t* hostname_obj);
+bool get_dns_servers(const char* search_path, amxc_var_t* ipv4_dns_list, amxc_var_t* ipv6_dns_list);
 
-void set_expected_args(amxc_var_t* args) {
-    if(amxc_var_is_null(expected_args)) {
-        amxc_var_new(&expected_args);
-    }
-    amxc_var_copy(expected_args, args);
+#ifdef __cplusplus
 }
+#endif
 
-void delete_expected_args(void) {
-    if(!amxc_var_is_null(expected_args)) {
-        amxc_var_delete(&expected_args);
-    }
-}
-
-void set_exp_function(const char* function) {
-    expected_function = function;
-}
-
-int __wrap_amxb_call(UNUSED amxb_bus_ctx_t* ctx, UNUSED const char* object, const char* method,
-                     amxc_var_t* args, UNUSED amxc_var_t* ret, UNUSED int timeout) {
-    int rv = strcmp(method, expected_function);
-    int result = 0;
-    assert_int_equal(rv, 0);
-    if(strcmp(method, "RemoveHost")) {
-        amxc_var_compare(args, expected_args, &result);
-        assert_int_equal(result, 0);
-    }
-    return rv;
-}
-
-// Wrapped so we do not need to mock NetModel and we can just return the bus ctx
-amxb_bus_ctx_t* __wrap_amxb_be_who_has(const char* object_path) {
-    assert_non_null(object_path);
-    return amxut_bus_ctx();
-}
+#endif // __LOGICAL_API_DNS_H__

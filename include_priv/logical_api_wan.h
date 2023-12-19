@@ -76,22 +76,16 @@ extern "C"
 #include <amxd/amxd_object.h>
 #include <amxc/amxc_macros.h>
 
-typedef struct _wan_info {
-    netmodel_query_t* ipv4_addr_query;
-    netmodel_query_t* ipv6_addr_query;
-} wan_info_t;
+int for_all_init_wan(amxd_object_t* templ, amxd_object_t* wan_obj, void* priv);
 
-void register_wan_functions(void);
-
-void _wan_mib_added(const char* const sig_name,
-                    const amxc_var_t* const data,
-                    void* const priv
-                    );
+amxd_status_t _wan_destroy(amxd_object_t* object, amxd_param_t* param, amxd_action_t reason, const amxc_var_t* const args, amxc_var_t* const retval, void* priv);
 
 amxd_status_t _GetWANStatus(amxd_object_t* object,
                             amxd_function_t* func,
                             amxc_var_t* args,
                             amxc_var_t* ret);
+
+amxd_status_t _read_wan_status(amxd_object_t* object, amxd_param_t* param, amxd_action_t reason, const amxc_var_t* const args, amxc_var_t* const retval, void* priv);
 
 #ifdef __cplusplus
 }

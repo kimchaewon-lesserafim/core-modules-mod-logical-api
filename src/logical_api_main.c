@@ -67,13 +67,15 @@
 #include <netmodel/client.h>
 
 #include "logical_api.h"
-#include "logical_api_mib.h"
 #include "logical_api_lan.h"
 #include "logical_api_subnet.h"
 #include "logical_api_wan.h"
 #include "logical_api_hostname.h"
+#include "logical_api_utils.h"
 
+#ifndef MOD_DIR
 #define MOD_DIR "/usr/lib/amx/modules/"
+#endif
 #define ME "logical-api-main"
 
 static amxo_parser_t* logical_parser = NULL;
@@ -89,11 +91,6 @@ amxo_parser_t* logical_get_parser(void) {
 
 amxb_bus_ctx_t* logical_get_context(void) {
     return amxb_be_who_has("Logical.");
-}
-
-static const char* get_default_mib_dir(void) {
-    amxc_var_t* setting = amxo_parser_get_config(logical_get_parser(), "default_mib_dir");
-    return amxc_var_constcast(cstring_t, setting);
 }
 
 /**
@@ -133,17 +130,8 @@ static int logical_api_start(amxd_dm_t* dm, amxo_parser_t* parser) {
 
     netmodel_initialize();
 
-    register_wan_functions();
-
     load_module(MOD_DIR, "mod-force-doracycle", &so);
-    rv = amxo_parser_scan_mib_dir(parser, get_default_mib_dir());
-    when_failed_trace(rv, exit, ERROR, "Failed to scan MIB dir %s", get_default_mib_dir());
 
-    amxd_object_for_each(instance, it, amxd_dm_findf(logical_dm, "Logical.Interface.")) {
-        amxd_object_t* if_obj = amxc_container_of(it, amxd_object_t, it);
-        update_mibs(if_obj);
-    }
-    subscribe_to_logical_intfs();
     rv = 0;
 
 exit:
@@ -166,4 +154,21 @@ int _logical_api_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {
         break;
     }
     return 0;
+}
+
+void _mod_logical_api_start(UNUSED const char* const sig_name, UNUSED const amxc_var_t* const data, UNUSED void* const priv) {
+    amxc_string_t search_path;
+    const char* prefix = NULL;
+    amxd_object_t* logical_obj = NULL;
+
+    amxc_string_init(&search_path, 0);
+
+    prefix = logical_get_prefix();
+    logical_obj = amxd_dm_findf(logical_get_dm(), "%s", "Logical.");
+    amxc_string_setf(&search_path, "Interface.*.%sWAN.", prefix); // for some reason, amxd doesn't invoke read action if using [Status=='Enabled']
+    amxd_object_for_all(logical_obj, amxc_string_get(&search_path, 0), for_all_init_wan, NULL);
+
+    // LAN objects don't need init
+
+    amxc_string_clean(&search_path);
 }

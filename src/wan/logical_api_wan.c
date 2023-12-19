@@ -65,12 +65,12 @@
 #include <amxc/amxc_macros.h>
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
-#include <ipat/ipat.h>
 
 #include "logical_api_wan.h"
 #include "logical_api.h"
 #include "logical_api_utils.h"
 #include "logical_api_getters.h"
+#include "logical_api_dns.h"
 
 #define ME "wan-api"
 
@@ -81,6 +81,15 @@ typedef enum _protocol {
     STATIC_PROTOCOL,
     DSLITE_PROTOCOL,
 } protocol_t;
+
+typedef struct _wan_info {
+    netmodel_query_t* ipv4_addr_query;
+    netmodel_query_t* ipv6_addr_query;
+} wan_info_t;
+
+static bool is_wan_enabled(amxd_object_t* iface_obj) {
+    return iface_has_tag(iface_obj, "wan");
+}
 
 static void wan_info_ctor(amxd_object_t* object) {
     wan_info_t* wan_info = NULL;
@@ -94,6 +103,21 @@ static void wan_info_ctor(amxd_object_t* object) {
     when_null_trace(wan_info, exit, ERROR, "Failed to allocate memory for WAN object private data");
 
     object->priv = wan_info;
+exit:
+    return;
+}
+
+static void wan_priv_free(amxd_object_t* object) {
+    wan_info_t* wan_info = NULL;
+
+    when_null(object->priv, exit);
+
+    wan_info = (wan_info_t*) object->priv;
+
+    CLOSE_QUERY(&wan_info->ipv4_addr_query);
+    CLOSE_QUERY(&wan_info->ipv6_addr_query);
+    free(object->priv);
+    object->priv = NULL;
 exit:
     return;
 }
@@ -141,12 +165,8 @@ static int nm_open_addr_queries(amxd_object_t* object) {
     logical_if = amxd_object_get_path(amxd_object_findf(object, "^"), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
     when_str_empty_trace(logical_if, exit, ERROR, "Couldn't find logical interface");
 
-    if(wan_info->ipv4_addr_query != NULL) {
-        netmodel_closeQuery(wan_info->ipv4_addr_query);
-    }
-    if(wan_info->ipv6_addr_query != NULL) {
-        netmodel_closeQuery(wan_info->ipv6_addr_query);
-    }
+    CLOSE_QUERY(&wan_info->ipv4_addr_query);
+    CLOSE_QUERY(&wan_info->ipv6_addr_query);
 
     wan_info->ipv4_addr_query = netmodel_openQuery_getAddrs(logical_if,
                                                             "logical-api", "ipv4 && global", "down", ipv4_addr_cb, object);
@@ -161,25 +181,17 @@ exit:
     return rv;
 }
 
-void register_wan_functions(void) {
-    amxp_slot_connect(&(logical_get_dm()->sigmngr), "dm:mib-added", "mib == 'wan_mib'", _wan_mib_added, NULL);
-}
-
-void _wan_mib_added(UNUSED const char* const sig_name,
-                    const amxc_var_t* const data,
-                    UNUSED void* const priv
-                    ) {
-    amxd_object_t* obj = amxd_dm_signal_get_object(logical_get_dm(), data);
-    amxd_object_t* wan_obj = NULL;
-
-    wan_obj = amxd_object_findf(obj, "%sWAN.", logical_get_prefix());
-    when_null_trace(wan_obj, exit, ERROR, "WAN object is NULL");
-
-    wan_info_ctor(wan_obj);
-    when_failed_trace(nm_open_addr_queries(wan_obj), exit, ERROR, "Failed to open query for hostname");
+int for_all_init_wan(UNUSED amxd_object_t* templ, amxd_object_t* wan_obj, UNUSED void* priv) {
+    char* status = NULL;
+    status = amxd_object_get_value(cstring_t, wan_obj, "Status", NULL);
+    if((status != NULL) && (strcmp(status, "Enabled") == 0)) {
+        wan_info_ctor(wan_obj);
+        when_failed_trace(nm_open_addr_queries(wan_obj), exit, ERROR, "Failed to open query for hostname");
+    }
 
 exit:
-    return;
+    free(status);
+    return 1;
 }
 
 static void WANStatus_fill_link_and_mac_info(amxc_var_t* wan_status, amxc_var_t* intf_info) {
@@ -202,7 +214,6 @@ static void WANStatus_fill_link_and_mac_info(amxc_var_t* wan_status, amxc_var_t*
     }
 
     free(eth_intf);
-    return;
 }
 
 static protocol_t WANStatus_fill_protocol_info(amxc_var_t* wan_status, amxc_var_t* intf_info) {
@@ -279,8 +290,6 @@ static void WANStatus_fill_connection_info(amxc_var_t* wan_status, amxc_var_t* i
         free(connection_state);
         free(connection_error);
     }
-
-    return;
 }
 
 static void WANStatus_fill_address_info(amxc_var_t* wan_status, amxc_var_t* intf_info, protocol_t protocol_v4, protocol_t protocol_v6) {
@@ -341,50 +350,31 @@ static void WANStatus_fill_ipv6prefix_info(amxc_var_t* wan_status, amxc_var_t* i
 
 exit:
     free(ipv6prefix_param);
-    return;
 }
 
 static void WANStatus_fill_dnsserver_info(amxc_var_t* wan_status, amxc_var_t* intf_info) {
-    int rv = -1;
-    amxc_var_t data;
-    amxc_var_t* dnsserver_lists = amxc_var_add_key(amxc_htable_t, wan_status, "DNSServers", NULL);
+    amxc_var_t* dnsserver_lists = NULL;
+    amxc_var_t* ipv4_dns_list = NULL;
+    amxc_var_t* ipv6_dns_list = NULL;
     amxc_string_t str;
 
     amxc_string_init(&str, 0);
-    amxc_var_init(&data);
 
     amxc_string_setf(&str, "DNS.Relay.Forwarding.[Interface=='Device.%s' && Status == 'Enabled'].DNSServer", GET_CHAR(intf_info, "LogicalIntf"));
-    rv = amxb_get(dns_get_context(), amxc_string_get(&str, 0), 0, &data, 5);
-    when_failed_trace(rv, exit, ERROR, "Failed to fetch DNSServers, return '%d'", rv);
 
-    amxc_var_t* ipv4_dns_list = amxc_var_add_key(amxc_llist_t, dnsserver_lists, "v4", NULL);
-    amxc_var_t* ipv6_dns_list = amxc_var_add_key(amxc_llist_t, dnsserver_lists, "v6", NULL);
-    amxc_var_for_each(var, GETI_ARG(&data, 0)) {
-        const char* dns_server = GET_CHAR(var, "DNSServer");
-        int ipv = ipat_text_family(dns_server);
-        if(ipv == AF_INET) {
-            amxc_var_add(cstring_t, ipv4_dns_list, dns_server);
-        } else if(ipv == AF_INET6) {
-            amxc_var_add(cstring_t, ipv6_dns_list, dns_server);
-        } else {
-            SAH_TRACEZ_ERROR(ME, "DNSServer '%s' is unknown family", dns_server);
-        }
-    }
+    dnsserver_lists = amxc_var_add_key(amxc_htable_t, wan_status, "DNSServers", NULL);
+    ipv4_dns_list = amxc_var_add_key(amxc_llist_t, dnsserver_lists, "v4", NULL);
+    ipv6_dns_list = amxc_var_add_key(amxc_llist_t, dnsserver_lists, "v6", NULL);
 
-    amxc_var_cast(ipv4_dns_list, AMXC_VAR_ID_CSV_STRING);
-    amxc_var_cast(ipv6_dns_list, AMXC_VAR_ID_CSV_STRING);
+    get_dns_servers(amxc_string_get(&str, 0), ipv4_dns_list, ipv6_dns_list);
 
-exit:
-    amxc_var_clean(&data);
     amxc_string_clean(&str);
-    return;
 }
 
 amxd_status_t _GetWANStatus(amxd_object_t* object,
                             UNUSED amxd_function_t* func,
                             UNUSED amxc_var_t* args,
                             amxc_var_t* ret) {
-
     amxd_status_t rv = amxd_status_unknown_error;
     char* logical_intf = NULL;
     amxc_var_t intf_info;
@@ -394,6 +384,8 @@ amxd_status_t _GetWANStatus(amxd_object_t* object,
     amxc_var_init(&intf_info);
     amxc_var_set_type(&intf_info, AMXC_VAR_ID_HTABLE);
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
+
+    when_false(is_wan_enabled(amxd_object_get_parent(object)), exit);
 
     logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
     amxc_var_add_key(cstring_t, &intf_info, "LogicalIntf", logical_intf);
@@ -412,4 +404,34 @@ exit:
     amxc_var_clean(&intf_info);
     free(logical_intf);
     return rv;
+}
+
+amxd_status_t _read_wan_status(amxd_object_t* object,
+                               UNUSED amxd_param_t* param,
+                               UNUSED amxd_action_t reason,
+                               UNUSED const amxc_var_t* const args,
+                               amxc_var_t* const retval,
+                               UNUSED void* priv) {
+    amxd_object_t* iface_obj = amxd_object_get_parent(object);
+    bool enable = is_wan_enabled(iface_obj);
+    amxc_var_set(cstring_t, retval, enable ? "Enabled" : "Disabled");
+    return amxd_status_ok;
+}
+
+amxd_status_t _wan_destroy(amxd_object_t* object,
+                           UNUSED amxd_param_t* param,
+                           amxd_action_t reason,
+                           UNUSED const amxc_var_t* const args,
+                           UNUSED amxc_var_t* const retval,
+                           UNUSED void* priv) {
+    amxd_status_t status = amxd_status_unknown_error;
+
+    when_true_status(reason != action_object_destroy,
+                     exit,
+                     status = amxd_status_function_not_implemented);
+
+    wan_priv_free(object);
+    status = amxd_status_ok;
+exit:
+    return status;
 }

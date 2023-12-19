@@ -195,7 +195,7 @@ int get_dhcpv6_params(const char* dhcp_pool, amxc_var_t* ret) {
     when_str_empty_trace(dhcp_pool, exit, ERROR, "DHCP Pool is empty");
     when_null_trace(ret, exit, ERROR, "Return variant is NULL");
 
-    when_failed_trace(component_get_parameters(&dhcp_params, dhcp_pool, dhcpv6_get_context()),
+    when_failed_trace(component_get_parameters(&dhcp_params, dhcp_pool, amxb_be_who_has("DHCPv6Server.")),
                       exit, ERROR, "Failed to fetch DHCPv6 parameters for pool %s", dhcp_pool);
 
     amxc_var_add_key(cstring_t, ret, "Pool", GET_CHAR(&dhcp_params, "Alias"));
@@ -245,7 +245,7 @@ static char* get_dhcp_pool(const char* intf, bool ipv4) {
 
     amxc_string_setf(&query, "DHCPv%uServer.Pool.[Interface=='%s'].", ipv4 ? 4 : 6, amxc_string_get(&intf_str, 0));
 
-    pool_ref = component_get_path_instance(ipv4 ? dhcpv4_get_context() : dhcpv6_get_context(), amxc_string_get(&query, 0));
+    pool_ref = component_get_path_instance(ipv4 ? dhcpv4_get_context() : amxb_be_who_has("DHCPv6Server."), amxc_string_get(&query, 0));
 exit:
     amxc_string_clean(&intf_str);
     amxc_string_clean(&query);
