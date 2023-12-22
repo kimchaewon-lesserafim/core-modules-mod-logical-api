@@ -105,7 +105,34 @@
                                bool ForceDoraCycle = true);
 
             /**
+             * This function provides an API to set multiple  static IP address configurations, as well as multiple DHCP pool configurations.
+             * @param IPConfigs List of IP configurations
+             *        Each configuration consists of a hashtable containing the following parameters:
+             *        bool Enable       Enable or disable the provided configuration on this interface
+             *        string IPAddress  The static IP address for this configuration
+             *        string SubnetMask The subnet mask for this configuration
+             *        uint32 Index      Id of the IP config, 1 means it is the primary config
+             * @param Pools List of DHCP pool configurations.
+             *        Each configuration consists of a hashtable containing the following parameters:
+             *        bool Enable       Enable or disable the provided DHCP pool.
+             *        string Alias      Alias of the DHCP pool to which this config should be applied.
+             *        string MinAddress First IP Address of the pool.
+             *        string MaxAddress Last IP Address of the pool.
+             *        string DNSServers List of DNSServers for this pool.
+             *        uint32 LeaseTime  Lease time in seconds for the clients. A value of -1 means infinite.
+             *        uint32 Order      Priority of this pool.
+             * @param ForceDoraCycle Toggle the lower layer interface down & up to trigger connected clients
+             *                       to get a new DHCP lease.
+             * @error amxd_status_invalid_function_argument : the provided function arguments are invalid.
+             * @error amxd_status_unknown_error : something unexpected went wrong.
+             *
+             * @version 1.0
+             */
+            void SetIPv4ConfigExt(list IPConfigs, list Pools, bool ForceDoraCycle = true);
+
+            /**
              * This function returns the IP and DHCP configuration of this interface.
+             * Only the first DHCP pool configuration is returned.
              * @param Enable [OUT] Whether this IP configuration is enabled or not.
              * @param IPAddress [OUT] The static IP address for this configuration.
              * @param SubnetMask [OUT] The subnet mask for this configuration.
@@ -121,6 +148,27 @@
              */
             void GetIPv4Config(%out bool Enable, %out string IPAddress, %out string SubnetMask,
                                %out htable DHCPParameters);
+
+            /**
+             * This function returns the IP and DHCP pool configuration of this interface.
+             * @param IPConfigs [OUT] List of IP configurations
+             *        Each configuration consists of a hashtable containing the following parameters:
+             *        bool Enable       Enable or disable the provided configuration on this interface
+             *        string IPAddress  The static IP address for this configuration
+             *        string SubnetMask The subnet mask for this configuration
+             *        uint32 Index      Id of the IP config, 1 means it is the primary config
+             * @param Pools [OUT] A list of DHCP pool configurations.
+             *        Each configuration contains a hashtable with the following parameters:
+             *        bool Enable         Whether the pool is enabled or not.
+             *        string Alias        Alias of the pool.
+             *        string MinAddress   First IP Address of the pool.
+             *        string MaxAddress   Last IP Address of the pool.
+             *        uint32 LeaseTime    Lease time in seconds for the clients. A value of -1 means infinite.
+             *        string DNSServers   List of DNSServers for the pool.
+             *        uint32 Order        Priority of the pool.
+             * @version 1.0
+             */
+            void GetIPv4ConfigExt(%out list IPConfigs, %out list Pools);
 
             /**
              * This function provides an API to set an alternative IP address configuration. This alternative configuration could be, for example,

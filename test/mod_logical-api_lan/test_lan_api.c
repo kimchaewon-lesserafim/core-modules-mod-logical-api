@@ -280,6 +280,130 @@ void test_alternative_ipv4_config(UNUSED void** state) {
     amxc_var_clean(&ret);
 }
 
+void test_ipv4_config_ext(UNUSED void** state) {
+    amxd_object_t* lan_obj = amxd_dm_findf(amxut_bus_dm(), "Logical.Interface.lan.LAN.");
+    amxc_var_t ret;
+    amxc_var_t parameters;
+    amxc_var_t param_copy;
+    amxc_var_t* data = NULL;
+    amxc_var_t* list = NULL;
+
+    assert_non_null(lan_obj);
+    amxc_var_init(&ret);
+
+    amxc_var_init(&parameters);
+    amxc_var_init(&param_copy);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
+
+    // Add IP configs
+    list = amxc_var_add_key(amxc_llist_t, &parameters, "IPConfigs", NULL);
+
+    // Add primary IP config
+    data = amxc_var_add(amxc_htable_t, list, NULL);
+    amxc_var_add_key(bool, data, "Enable", true);
+    amxc_var_add_key(cstring_t, data, "IPAddress", "192.168.5.1");
+    amxc_var_add_key(cstring_t, data, "SubnetMask", "255.255.255.0");
+    amxc_var_add_key(uint32_t, data, "Index", 1);
+
+    // Add secondary IP config, missing Index
+    data = amxc_var_add(amxc_htable_t, list, NULL);
+    amxc_var_add_key(bool, data, "Enable", true);
+    amxc_var_add_key(cstring_t, data, "IPAddress", "172.10.10.6");
+    amxc_var_add_key(cstring_t, data, "SubnetMask", "255.255.0.0");
+
+    // Add DHCP pool configs
+    list = amxc_var_add_key(amxc_llist_t, &parameters, "Pools", NULL);
+
+    // Add lan pool config, missing Alias
+    data = amxc_var_add(amxc_htable_t, list, NULL);
+    amxc_var_add_key(bool, data, "Enable", true);
+    amxc_var_add_key(cstring_t, data, "MinAddress", "192.168.5.50");
+    amxc_var_add_key(cstring_t, data, "MaxAddress", "192.168.5.200");
+    amxc_var_add_key(cstring_t, data, "DNSServers", "192.168.5.1");
+    amxc_var_add_key(uint32_t, data, "LeaseTime", 600);
+
+    // Add lan-extender pool config
+    data = amxc_var_add(amxc_htable_t, list, NULL);
+    amxc_var_add_key(bool, data, "Enable", true);
+    amxc_var_add_key(cstring_t, data, "Alias", "lan-extender");
+    amxc_var_add_key(cstring_t, data, "MinAddress", "192.168.5.100");
+    amxc_var_add_key(cstring_t, data, "MaxAddress", "192.168.5.150");
+    amxc_var_add_key(cstring_t, data, "DNSServers", "192.168.5.1");
+    amxc_var_add_key(uint32_t, data, "LeaseTime", 6000);
+
+    assert_int_equal(amxc_var_copy(&param_copy, &parameters), 0);
+    // Should fail, 2nd IP config index and lan pool Alias are missing
+    assert_int_equal(amxd_object_invoke_function(lan_obj, "SetIPv4ConfigExt", &parameters, &ret), amxd_status_invalid_function_argument);
+
+    // Add 2nd IP config index
+    data = GETP_ARG(&param_copy, "IPConfigs.1.");
+    amxc_var_add_key(uint32_t, data, "Index", 2);
+    assert_int_equal(amxc_var_copy(&parameters, &param_copy), 0);
+    // Should fail, lan pool Alias is still missing
+    assert_int_equal(amxd_object_invoke_function(lan_obj, "SetIPv4ConfigExt", &parameters, &ret), amxd_status_invalid_function_argument);
+
+    // Add lan pool Alias
+    data = GETP_ARG(&param_copy, "Pools.0.");
+    amxc_var_add_key(cstring_t, data, "Alias", "lan");
+    assert_int_equal(amxc_var_copy(&parameters, &param_copy), 0);
+    assert_int_equal(amxd_object_invoke_function(lan_obj, "SetIPv4ConfigExt", &parameters, &ret), amxd_status_ok);
+
+    // Verify the result
+    amxc_var_clean(&parameters);
+    amxc_var_clean(&ret);
+    amxc_var_init(&ret);
+    amxc_var_init(&parameters);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
+
+    assert_int_equal(amxd_object_invoke_function(lan_obj, "GetIPv4ConfigExt", &parameters, &ret), amxd_status_ok);
+    // check contents
+    assert_true(amxc_var_type_of(&ret) == AMXC_VAR_ID_HTABLE);
+
+    list = GET_ARG(&ret, "IPConfigs");
+    assert_non_null(list);
+    assert_true(amxc_var_type_of(list) == AMXC_VAR_ID_LIST);
+
+    data = GETI_ARG(list, 0);
+    assert_non_null(data);
+    assert_true(GET_BOOL(data, "Enable"));
+    assert_string_equal(GET_CHAR(data, "IPAddress"), "192.168.5.1");
+    assert_string_equal(GET_CHAR(data, "SubnetMask"), "255.255.255.0");
+    assert_int_equal(GET_UINT32(data, "Index"), 1);
+
+    data = GETI_ARG(list, 1);
+    assert_non_null(data);
+    assert_true(GET_BOOL(data, "Enable"));
+    assert_string_equal(GET_CHAR(data, "IPAddress"), "172.10.10.6");
+    assert_string_equal(GET_CHAR(data, "SubnetMask"), "255.255.0.0");
+    assert_int_equal(GET_UINT32(data, "Index"), 2);
+
+    list = GET_ARG(&ret, "Pools");
+    assert_non_null(list);
+    assert_true(amxc_var_type_of(list) == AMXC_VAR_ID_LIST);
+
+    data = GETI_ARG(list, 0);
+    assert_non_null(data);
+    assert_true(GET_BOOL(data, "Enable"));
+    assert_string_equal(GET_CHAR(data, "Pool"), "lan");
+    assert_string_equal(GET_CHAR(data, "MinAddress"), "192.168.5.50");
+    assert_string_equal(GET_CHAR(data, "MaxAddress"), "192.168.5.200");
+    assert_string_equal(GET_CHAR(data, "DNSServers"), "192.168.5.1");
+    assert_int_equal(GET_UINT32(data, "LeaseTime"), 600);
+
+    data = GETI_ARG(list, 1);
+    assert_non_null(data);
+    assert_true(GET_BOOL(data, "Enable"));
+    assert_string_equal(GET_CHAR(data, "Pool"), "lan-extender");
+    assert_string_equal(GET_CHAR(data, "MinAddress"), "192.168.5.100");
+    assert_string_equal(GET_CHAR(data, "MaxAddress"), "192.168.5.150");
+    assert_string_equal(GET_CHAR(data, "DNSServers"), "192.168.5.1");
+    assert_int_equal(GET_UINT32(data, "LeaseTime"), 6000);
+
+    amxc_var_clean(&parameters);
+    amxc_var_clean(&param_copy);
+    amxc_var_clean(&ret);
+}
+
 void test_ipv6_config(UNUSED void** state) {
     amxd_object_t* lan_obj = amxd_dm_findf(amxut_bus_dm(), "%s", "Logical.Interface.lan.LAN.");
     amxc_var_t ret;

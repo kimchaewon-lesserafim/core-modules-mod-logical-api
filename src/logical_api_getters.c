@@ -181,6 +181,7 @@ int get_dhcpv4_params(const char* dhcp_pool, amxc_var_t* ret) {
     amxc_var_add_key(cstring_t, ret, "MaxAddress", GET_CHAR(&dhcp_params, "MaxAddress"));
     amxc_var_add_key(uint32_t, ret, "LeaseTime", GET_UINT32(&dhcp_params, "LeaseTime"));
     amxc_var_add_key(cstring_t, ret, "DNSServers", GET_CHAR(&dhcp_params, "DNSServers"));
+    amxc_var_add_key(uint32_t, ret, "Order", GET_UINT32(&dhcp_params, "Order"));
     rv = 0;
 exit:
     amxc_var_clean(&dhcp_params);
@@ -294,6 +295,39 @@ exit:
     return ret;
 }
 
+int collect_ip_params_list(amxc_var_t* args, amxc_var_t** ret) {
+    amxc_var_t* ip_configs = GET_ARG(args, "IPConfigs");
+    int rv = -1;
+
+    when_null(args, exit);
+    when_null(ip_configs, exit);
+    when_null(ret, exit);
+
+    amxc_var_new(ret);
+    amxc_var_set_type(*ret, AMXC_VAR_ID_HTABLE);
+
+    amxc_var_for_each(ip_config, ip_configs) {
+        amxc_var_t* data = NULL;
+        char* index = amxc_var_dyncast(cstring_t, GET_ARG(ip_config, "Index"));
+        when_null_trace(index, exit, ERROR, "IP config must have an index");
+
+        data = amxc_var_add_key(amxc_htable_t, *ret, index, NULL);
+        amxc_var_set_key(data, "Enable", GET_ARG(ip_config, "Enable"), AMXC_VAR_FLAG_COPY);
+        amxc_var_set_key(data, "IPAddress", GET_ARG(ip_config, "IPAddress"), AMXC_VAR_FLAG_COPY);
+        amxc_var_set_key(data, "SubnetMask", GET_ARG(ip_config, "SubnetMask"), AMXC_VAR_FLAG_COPY);
+
+        free(index);
+    }
+
+    rv = 0;
+
+exit:
+    if(rv != 0) {
+        amxc_var_delete(ret);
+    }
+    return rv;
+}
+
 amxc_var_t* collect_dhcpv4_params(amxc_var_t* args, const char* ip_intf) {
     amxc_var_t* ret = NULL;
     when_null(args, exit);
@@ -316,6 +350,49 @@ amxc_var_t* collect_dhcpv4_params(amxc_var_t* args, const char* ip_intf) {
     }
 exit:
     return ret;
+}
+
+int collect_dhcpv4_pool_params(amxc_var_t* args, const char* ip_intf, amxc_var_t** ret) {
+    amxc_var_t* pool_configs = GET_ARG(args, "Pools");
+    int rv = -1;
+
+    when_null(args, exit);
+    when_null(pool_configs, exit);
+    when_null(ret, exit);
+
+    amxc_var_new(ret);
+    amxc_var_set_type(*ret, AMXC_VAR_ID_HTABLE);
+
+    amxc_var_for_each(pool_config, pool_configs) {
+        amxc_var_t* config = NULL;
+        const char* alias = GET_CHAR(pool_config, "Alias");
+        when_str_empty_trace(alias, exit, ERROR, "Pool Alias must be filled in");
+
+        config = amxc_var_add_new_key(*ret, alias);
+        amxc_var_set_type(config, AMXC_VAR_ID_HTABLE);
+        amxc_var_set_key(config, "Enable", GET_ARG(pool_config, "Enable"), AMXC_VAR_FLAG_COPY);
+        amxc_var_set_key(config, "MinAddress", GET_ARG(pool_config, "MinAddress"), AMXC_VAR_FLAG_COPY);
+        amxc_var_set_key(config, "MaxAddress", GET_ARG(pool_config, "MaxAddress"), AMXC_VAR_FLAG_COPY);
+        amxc_var_set_key(config, "LeaseTime", GET_ARG(pool_config, "LeaseTime"), AMXC_VAR_FLAG_COPY);
+        amxc_var_set_key(config, "SubnetMask", GET_ARG(args, "SubnetMask"), AMXC_VAR_FLAG_COPY);
+        amxc_var_set_key(config, "Order", GET_ARG(pool_config, "Order"), AMXC_VAR_FLAG_COPY);
+        if(amxc_var_set_key(config, "DNSServers", GET_ARG(pool_config, "DNSServers"), AMXC_VAR_FLAG_COPY) != 0) {
+            amxc_var_set_key(config, "DNSServers", GET_ARG(args, "IPAddress"), AMXC_VAR_FLAG_COPY);
+        }
+        amxc_var_set_key(config, "IPRouters", GET_ARG(args, "IPAddress"), AMXC_VAR_FLAG_COPY);
+
+        if(!str_empty(ip_intf)) {
+            amxc_var_add_key(cstring_t, config, "Interface", ip_intf);
+        }
+    }
+
+    rv = 0;
+
+exit:
+    if(rv != 0) {
+        amxc_var_delete(ret);
+    }
+    return rv;
 }
 
 amxc_var_t* collect_dhcpv6_params(amxc_var_t* args, const char* logical_intf) {

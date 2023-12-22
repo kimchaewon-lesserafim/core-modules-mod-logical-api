@@ -68,6 +68,7 @@ int test_teardown(void** state);
 
 void test_private_ipv4_config(void** state);
 void test_alternative_ipv4_config(void** state);
+void test_ipv4_config_ext(void** state);
 void test_ipv6_config(void** state);
 void test_lower_layer_config(void** state);
 void test_domain_search_list(void** state);

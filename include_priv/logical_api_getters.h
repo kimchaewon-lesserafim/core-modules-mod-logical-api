@@ -87,7 +87,9 @@ int get_ra_params(const char* intf, amxc_var_t* ret);
 int get_remote_gateway(const char* ip_intf, amxc_var_t* ret);
 
 amxc_var_t* collect_ip_params(amxc_var_t* args);
+int collect_ip_params_list(amxc_var_t* args, amxc_var_t** ret);
 amxc_var_t* collect_dhcpv4_params(amxc_var_t* args, const char* ip_intf);
+int collect_dhcpv4_pool_params(amxc_var_t* args, const char* ip_intf, amxc_var_t** ret);
 amxc_var_t* collect_dhcpv6_params(amxc_var_t* args, const char* ip_intf);
 amxc_var_t* collect_ra_params(amxc_var_t* args, const char* ip_intf);
 int get_remote_v6_gateway(amxc_var_t* ret);

@@ -6,6 +6,8 @@
 *.d
 *.o
 *.so
+*.swp
 .clangd/
 run_test
 test/modules_under_test/
+tags

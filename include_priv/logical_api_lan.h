@@ -81,10 +81,20 @@ amxd_status_t _SetIPv4Config(amxd_object_t* object,
                              amxc_var_t* args,
                              amxc_var_t* ret);
 
+amxd_status_t _SetIPv4ConfigExt(amxd_object_t* object,
+                                amxd_function_t* func,
+                                amxc_var_t* args,
+                                amxc_var_t* ret);
+
 amxd_status_t _GetIPv4Config(amxd_object_t* object,
                              amxd_function_t* func,
                              amxc_var_t* args,
                              amxc_var_t* ret);
+
+amxd_status_t _GetIPv4ConfigExt(amxd_object_t* object,
+                                amxd_function_t* func,
+                                amxc_var_t* args,
+                                amxc_var_t* ret);
 
 amxd_status_t _SetAlternativeIPv4Config(amxd_object_t* object,
                                         amxd_function_t* func,

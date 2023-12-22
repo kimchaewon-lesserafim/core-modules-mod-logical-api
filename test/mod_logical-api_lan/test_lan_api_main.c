@@ -70,6 +70,7 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_private_ipv4_config),
         cmocka_unit_test(test_alternative_ipv4_config),
+        cmocka_unit_test(test_ipv4_config_ext),
         cmocka_unit_test(test_ipv6_config),
         cmocka_unit_test(test_lower_layer_config),
         cmocka_unit_test(test_domain_search_list),
