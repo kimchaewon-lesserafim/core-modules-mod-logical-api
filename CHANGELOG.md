@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.0 - 2023-12-22(08:53:00 +0000)
+
+### New
+
+- [LAN manager] Add support for configuring multiple IP configs and DHCP pools
+
 ## Release v0.7.1 - 2023-12-19(11:23:01 +0000)
 
 ### Fixes

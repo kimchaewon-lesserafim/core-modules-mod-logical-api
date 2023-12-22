@@ -1,3 +1,9 @@
+mod-logical-api (0.8.0) unstable; urgency=medium
+
+  * [LAN manager] Add support for configuring multiple IP configs and DHCP pools
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 22 Dec 2023 08:53:00 +0000
+
 mod-logical-api (0.7.1) unstable; urgency=medium
 
   * tr181-logical fails to set DNS hostname at startup
