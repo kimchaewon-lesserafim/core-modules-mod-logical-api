@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.1 - 2024-01-25(14:27:34 +0000)
+
+### Other
+
+- Set default DHCP pool references in logical API
+
 ## Release v0.8.0 - 2023-12-22(08:53:00 +0000)
 
 ### New

@@ -1,3 +1,9 @@
+mod-logical-api (0.8.1) unstable; urgency=medium
+
+  * Set default DHCP pool references in logical API
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 25 Jan 2024 14:27:35 +0000
+
 mod-logical-api (0.8.0) unstable; urgency=medium
 
   * [LAN manager] Add support for configuring multiple IP configs and DHCP pools
