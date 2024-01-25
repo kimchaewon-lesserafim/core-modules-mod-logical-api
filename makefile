@@ -35,6 +35,10 @@ install: all
 	$(INSTALL) -D -p -m 0644 odl/mod-logical-api-lan.odl $(DEST)/etc/amx/tr181-logical/mod-logical-api-lan.odl
 	$(INSTALL) -D -p -m 0644 odl/mod-logical-api-wan.odl $(DEST)/etc/amx/tr181-logical/mod-logical-api-wan.odl
 	$(INSTALL) -D -p -m 0644 odl/mod-logical-api-subnet.odl $(DEST)/etc/amx/tr181-logical/mod-logical-api-subnet.odl
+ifeq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/tr181-logical/defaults-gw.d
+	$(foreach odl,$(wildcard odl/defaults-gw.d/*.odl), $(INSTALL) -D -p -m 0644 $(odl) $(DEST)/etc/amx/tr181-logical/defaults-gw.d/;)
+endif
 
 package: all
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(PKGDIR)/usr/lib/amx/modules/$(COMPONENT).so
@@ -43,6 +47,10 @@ package: all
 	$(INSTALL) -D -p -m 0644 odl/mod-logical-api-lan.odl $(PKGDIR)/etc/amx/tr181-logical/mod-logical-api-lan.odl
 	$(INSTALL) -D -p -m 0644 odl/mod-logical-api-wan.odl $(PKGDIR)/etc/amx/tr181-logical/mod-logical-api-wan.odl
 	$(INSTALL) -D -p -m 0644 odl/mod-logical-api-subnet.odl $(PKGDIR)/etc/amx/tr181-logical/mod-logical-api-subnet.odl
+ifeq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/tr181-logical/defaults-gw.d
+	$(INSTALL) -D -p -m 0644 odl/defaults-gw.d/*.odl $(PKGDIR)/etc/amx/tr181-logical/defaults-gw.d/
+endif
 	cd $(PKGDIR) && $(TAR) -czvf ../$(COMPONENT)-$(VERSION).tar.gz .
 	cp $(PKGDIR)../$(COMPONENT)-$(VERSION).tar.gz .
 	make -C packages
@@ -55,6 +63,10 @@ doc:
 	$(eval ODLFILES += odl/mod-logical-api-lan.odl)
 	$(eval ODLFILES += odl/mod-logical-api-wan.odl)
 	$(eval ODLFILES += odl/mod-logical-api-subnet.odl)
+ifeq ($(CONFIG_GATEWAY),y)
+	# expand/substitute source wildcard instead of using destination directory: the destination directory can contain files from another artifact not intended for pcb_docgen use
+	$(eval ODLFILES += $(wildcard odl/defaults-gw.d/*.odl))
+endif
 
 	mkdir -p output/xml
 	mkdir -p output/html

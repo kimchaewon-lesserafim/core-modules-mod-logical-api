@@ -1,0 +1,8 @@
+%populate {
+    object Logical.Interface.lan {
+        object '${prefix_}LAN' {
+            parameter 'DHCPv4PoolReference' = "Device.DHCPv4.Server.Pool.1.";
+            parameter 'DHCPv6PoolReference' = "Device.DHCPv6.Server.Pool.1.";
+        }
+    }
+}

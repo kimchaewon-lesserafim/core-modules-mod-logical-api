@@ -3,7 +3,6 @@
 *.tar.gz
 *.deb
 *.out
-*.d
 *.o
 *.so
 *.swp
