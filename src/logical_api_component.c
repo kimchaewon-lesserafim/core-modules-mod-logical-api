@@ -137,6 +137,43 @@ exit:
     return ret_str;
 }
 
+/**
+   @brief
+   Retrieves the datamodel paths of all instances matching the query
+
+   @param bus context
+   @param query for example "DHCPv4.Client.[Interface=='Device.IP.Interface.2.']."
+   @return Variant containing a list of datamodel paths on success
+           NULL pointer if failed
+ */
+amxc_var_t* component_get_path_instances(amxb_bus_ctx_t* bus,
+                                         const char* query) {
+    SAH_TRACEZ_IN(ME);
+    amxc_var_t ret;
+    amxc_var_t* list = NULL;
+    const char* result = NULL;
+    int rv = -1;
+
+    amxc_var_init(&ret);
+
+    rv = amxb_get(bus, query, 0, &ret, 5);
+    when_failed_trace(rv, exit, ERROR, "amxb_get(%s) failed: %d", query, rv);
+
+    result = amxc_var_key(GETP_ARG(&ret, "0.0"));
+    when_str_empty_trace(result, exit, INFO, "No results for '%s'", query);
+
+    amxc_var_new(&list);
+    amxc_var_set_type(list, AMXC_VAR_ID_LIST);
+    amxc_var_for_each(var, GET_ARG(&ret, "0")) {
+        amxc_var_add(cstring_t, list, amxc_var_key(var));
+    }
+
+exit:
+    amxc_var_clean(&ret);
+    SAH_TRACEZ_OUT(ME);
+    return list;
+}
+
 char* component_add_instance(const char* object_path,
                              const char* alias,
                              amxc_var_t* parameter,

@@ -77,6 +77,7 @@ int component_set_enable(const char* component, amxb_bus_ctx_t* bus, bool enable
 int component_set_str_param(const char* component, amxb_bus_ctx_t* bus, const char* param, const char* value);
 int component_set_params(const char* component, amxb_bus_ctx_t* bus, amxc_var_t* values);
 char* component_get_path_instance(amxb_bus_ctx_t* bus, const char* query);
+amxc_var_t* component_get_path_instances(amxb_bus_ctx_t* bus, const char* query);
 char* component_add_instance(const char* object_path, const char* alias, amxc_var_t* parameter, amxb_bus_ctx_t* bus);
 int component_del_instance(const char* object_path, amxb_bus_ctx_t* bus);
 int component_get_param(amxc_var_t* ret_var, const char* component, amxb_bus_ctx_t* bus, const char* parameter);

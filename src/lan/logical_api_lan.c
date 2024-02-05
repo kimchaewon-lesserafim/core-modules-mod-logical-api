@@ -174,12 +174,9 @@ amxd_status_t _SetIPv4ConfigExt(amxd_object_t* object,
     char* ip_intf = get_ip_intf(logical_intf);
     amxc_var_t* ip_params = NULL;
     amxc_var_t* dhcpv4_params = NULL;
-    amxc_var_t path_list;
     amxd_trans_t trans;
 
     amxd_trans_init(&trans);
-    amxc_var_init(&path_list);
-    amxc_var_set_type(&path_list, AMXC_VAR_ID_LIST);
 
     when_str_empty_trace(ip_intf, exit, ERROR, "Failed to get IP interface");
 
@@ -206,20 +203,11 @@ amxd_status_t _SetIPv4ConfigExt(amxd_object_t* object,
             goto exit;
         }
 
-        amxc_var_add(cstring_t, &path_list, pool_path);
         free(pool_path);
     }
 
-    if(amxc_var_get_first(&path_list) != NULL) {
-        amxd_trans_select_object(&trans, object);
-        amxc_var_cast(&path_list, AMXC_VAR_ID_CSV_STRING);
-        amxd_trans_set_param(&trans, "DHCPv4PoolReference", &path_list);
-        when_failed_trace(amxd_trans_apply(&trans, logical_get_dm()), exit, ERROR,
-                          "Failed to update DHCPv4PoolReference");
-
-        if(GET_BOOL(args, "ForceDoraCycle")) {
-            force_dora_cycle(ip_intf);
-        }
+    if(GET_BOOL(args, "ForceDoraCycle")) {
+        force_dora_cycle(ip_intf);
     }
 
     rv = amxd_status_ok;
@@ -229,7 +217,6 @@ exit:
     free(logical_intf);
     amxc_var_delete(&ip_params);
     amxc_var_delete(&dhcpv4_params);
-    amxc_var_clean(&path_list);
     amxd_trans_clean(&trans);
     return rv;
 }
@@ -298,16 +285,16 @@ amxd_status_t _GetIPv4ConfigExt(amxd_object_t* object,
     amxc_var_t* dhcp_params = NULL;
     amxc_var_t* ip_params = NULL;
     amxc_var_t* data = NULL;
-    amxc_var_t pool_ref;
+    amxc_var_t* pools = NULL;
+    amxc_string_t str;
 
-    amxc_var_init(&pool_ref);
+    amxc_string_init(&str, 0);
 
     logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
     ip_intf = get_ip_intf(logical_intf);
     when_str_empty_trace(ip_intf, exit, ERROR, "Could not find IP interface belonging to %s", logical_intf);
 
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
-    // Create list for IP configs
     ip_params = amxc_var_add_key(amxc_llist_t, ret, "IPConfigs", NULL);
     data = amxc_var_add(amxc_htable_t, ip_params, NULL);
 
@@ -315,15 +302,19 @@ amxd_status_t _GetIPv4ConfigExt(amxd_object_t* object,
     amxc_var_add_key(uint32_t, data, "Index", 1);
 
     data = amxc_var_add(amxc_htable_t, ip_params, NULL);
-    when_failed_trace(get_public_ipv4_params(ip_intf, data), exit, ERROR, "Failed to get public IP parameters");
-    amxc_var_add_key(uint32_t, data, "Index", 2);
-
-    amxc_var_convert(&pool_ref, amxd_object_get_param_value(object, "DHCPv4PoolReference"), AMXC_VAR_ID_LIST);
-    when_str_empty_trace(GETI_CHAR(&pool_ref, 0), exit, ERROR, "No DHCPv4 pools found for interface %s", ip_intf);
+    if(get_public_ipv4_params(ip_intf, data) != 0) {
+        SAH_TRACEZ_WARNING(ME, "Failed to get public IP parameters");
+        amxc_var_delete(&data);
+    } else {
+        amxc_var_add_key(uint32_t, data, "Index", 2);
+    }
 
     dhcp_params = amxc_var_add_key(amxc_llist_t, ret, "Pools", NULL);
 
-    amxc_var_for_each(pool, &pool_ref) {
+    amxc_string_setf(&str, "DHCPv4Server.Pool.[Interface=='%s'].", ip_intf);
+    pools = component_get_path_instances(dhcpv4_get_context(), amxc_string_get(&str, 0));
+
+    amxc_var_for_each(pool, pools) {
         data = amxc_var_add(amxc_htable_t, dhcp_params, NULL);
 
         if(get_dhcpv4_params(GET_CHAR(pool, NULL), data) != 0) {
@@ -341,7 +332,8 @@ exit:
 
     free(logical_intf);
     free(ip_intf);
-    amxc_var_clean(&pool_ref);
+    amxc_var_delete(&pools);
+    amxc_string_clean(&str);
     return rv;
 }
 

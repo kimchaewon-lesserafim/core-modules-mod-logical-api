@@ -63,8 +63,7 @@
 #include <string.h>
 
 #include <amxc/amxc.h>
-#include <amxp/amxp_signal.h>
-#include <amxp/amxp_slot.h>
+#include <amxp/amxp.h>
 #include <amxd/amxd_dm.h>
 #include <amxb/amxb.h>
 #include <amxb/amxb_types.h>
@@ -365,8 +364,11 @@ int collect_dhcpv4_pool_params(amxc_var_t* args, const char* ip_intf, amxc_var_t
 
     amxc_var_for_each(pool_config, pool_configs) {
         amxc_var_t* config = NULL;
+        amxc_var_t* ip_addr = NULL;
         const char* alias = GET_CHAR(pool_config, "Alias");
         when_str_empty_trace(alias, exit, ERROR, "Pool Alias must be filled in");
+
+        ip_addr = amxp_expr_find_var(args, "IPConfigs.[Index == 1].IPAddress");
 
         config = amxc_var_add_new_key(*ret, alias);
         amxc_var_set_type(config, AMXC_VAR_ID_HTABLE);
@@ -377,9 +379,9 @@ int collect_dhcpv4_pool_params(amxc_var_t* args, const char* ip_intf, amxc_var_t
         amxc_var_set_key(config, "SubnetMask", GET_ARG(args, "SubnetMask"), AMXC_VAR_FLAG_COPY);
         amxc_var_set_key(config, "Order", GET_ARG(pool_config, "Order"), AMXC_VAR_FLAG_COPY);
         if(amxc_var_set_key(config, "DNSServers", GET_ARG(pool_config, "DNSServers"), AMXC_VAR_FLAG_COPY) != 0) {
-            amxc_var_set_key(config, "DNSServers", GET_ARG(args, "IPAddress"), AMXC_VAR_FLAG_COPY);
+            amxc_var_set_key(config, "DNSServers", ip_addr, AMXC_VAR_FLAG_COPY);
         }
-        amxc_var_set_key(config, "IPRouters", GET_ARG(args, "IPAddress"), AMXC_VAR_FLAG_COPY);
+        amxc_var_set_key(config, "IPRouters", ip_addr, AMXC_VAR_FLAG_COPY);
 
         if(!str_empty(ip_intf)) {
             amxc_var_add_key(cstring_t, config, "Interface", ip_intf);
