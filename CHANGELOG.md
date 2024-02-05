@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.2 - 2024-02-05(13:32:30 +0000)
+
+### Fixes
+
+- [LAN manager] Issue with IPRouters and DHCPv4PoolReference when configuring multiple dhcp pools
+
 ## Release v0.8.1 - 2024-01-25(14:27:34 +0000)
 
 ### Other
