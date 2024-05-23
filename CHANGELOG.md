@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.3 - 2024-05-23(13:04:29 +0000)
+
+### Other
+
+- [WAN] GetWANStatus relies on IPv6 netmodel flag iprouter-up to...
+
 ## Release v0.8.2 - 2024-02-05(13:32:30 +0000)
 
 ### Fixes
