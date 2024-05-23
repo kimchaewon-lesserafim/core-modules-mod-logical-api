@@ -214,7 +214,7 @@ exit:
 }
 
 char* get_ipv4_router(const char* intf) {
-    amxc_var_t* ip_router = find_parameters_by_flag(intf, "IPRouters", "iprouter-up && ipv4-up");
+    amxc_var_t* ip_router = find_parameters_by_flag(intf, "IPRouters", "ipv4-up");
     char* remote_gateway = NULL;
 
     when_null(GETI_CHAR(ip_router, 0), exit);
