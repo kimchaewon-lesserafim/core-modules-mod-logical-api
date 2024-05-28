@@ -158,9 +158,9 @@ static int nm_open_addr_queries(amxd_object_t* object) {
     wan_info_t* wan_info = NULL;
     char* logical_if = NULL;
 
-    when_null_trace(object, exit, ERROR, "Hostname object is NULL");
+    when_null_trace(object, exit, ERROR, "WAN object is NULL");
     wan_info = (wan_info_t*) object->priv;
-    when_null_trace(wan_info, exit, ERROR, "Private hostname data is NULL");
+    when_null_trace(wan_info, exit, ERROR, "Private WAN info is NULL");
 
     logical_if = amxd_object_get_path(amxd_object_findf(object, "^"), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
     when_str_empty_trace(logical_if, exit, ERROR, "Couldn't find logical interface");

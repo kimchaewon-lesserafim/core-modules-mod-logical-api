@@ -72,6 +72,7 @@
 #include "logical_api_utils.h"
 #include "logical_api_component.h"
 #include "logical_api.h"
+#include "logical_api_lan.h"
 
 #define ME "api-utils"
 
@@ -129,11 +130,22 @@ amxc_var_t* find_ip_intfs(const char* intf) {
 }
 
 char* get_ip_intf(const char* intf) {
-    amxc_var_t* ip_intf_list = find_ip_intfs(intf);
+    amxd_object_t* intf_obj = NULL;
     char* ip_intf = NULL;
+    amxc_var_t* ip_intf_list = NULL;
 
-    when_null(GETI_CHAR(ip_intf_list, 0), exit);
-    ip_intf = strdup(GETI_CHAR(ip_intf_list, 0));
+    intf_obj = amxd_dm_findf(logical_get_dm(), "%s", intf);
+    when_null_trace(intf_obj, exit, ERROR, "Could not find interface object matching %s", intf);
+
+    if(iface_has_tag(intf_obj, "lan")) {
+        amxd_object_t* lan_obj = amxd_object_findf(intf_obj, "%sLAN.", logical_get_prefix());
+        when_null_trace(lan_obj, exit, ERROR, "Could not find LAN object matching %s", intf);
+        ip_intf = lan_get_ip_intf(lan_obj);
+    } else {
+        ip_intf_list = find_ip_intfs(intf);
+        when_null(GETI_CHAR(ip_intf_list, 0), exit);
+        ip_intf = strdup(GETI_CHAR(ip_intf_list, 0));
+    }
 exit:
     amxc_var_delete(&ip_intf_list);
     return ip_intf;
@@ -310,4 +322,24 @@ exit:
 bool iface_has_tag(amxd_object_t* iface_obj, const char* tag) {
     const char* tags = GET_CHAR(amxd_object_get_param_value(iface_obj, "Tags"), NULL);
     return strstr(tags, tag) != NULL;
+}
+
+amxc_string_t* join_strings_csv(const char* str1, const char* str2) {
+    amxc_string_t* result = NULL;
+
+    amxc_string_new(&result, 0);
+
+    if(!str_empty(str1)) {
+        amxc_string_set(result, str1);
+        if(!str_empty(str2)) {
+            amxc_string_appendf(result, ",%s", str2);
+        }
+    } else {
+        if(!str_empty(str2)) {
+            amxc_string_set(result, str2);
+        } else {
+            amxc_string_set(result, "");
+        }
+    }
+    return result;
 }

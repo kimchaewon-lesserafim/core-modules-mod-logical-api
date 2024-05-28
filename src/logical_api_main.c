@@ -71,6 +71,7 @@
 #include "logical_api_subnet.h"
 #include "logical_api_wan.h"
 #include "logical_api_hostname.h"
+#include "logical_api_mutators.h"
 #include "logical_api_utils.h"
 
 #ifndef MOD_DIR
@@ -156,6 +157,33 @@ int _logical_api_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {
     return 0;
 }
 
+static void wait_depending_objects_cb(UNUSED const char* const signal,
+                                      UNUSED const amxc_var_t* const date,
+                                      UNUSED void* const priv) {
+    amxc_string_t search_path;
+    const char* prefix = NULL;
+    amxd_object_t* logical_obj = NULL;
+
+    amxc_string_init(&search_path, 0);
+    SAH_TRACEZ_INFO(ME, "wait:done received");
+    amxp_slot_disconnect(NULL, "wait:done", wait_depending_objects_cb);
+
+    prefix = logical_get_prefix();
+    logical_obj = amxd_dm_findf(logical_get_dm(), "%s", "Logical.");
+    amxc_string_setf(&search_path, "Interface.*.%sLAN.", prefix); // for some reason, amxd doesn't invoke read action if using [Status=='Enabled']
+    amxd_object_for_all(logical_obj, amxc_string_get(&search_path, 0), for_all_init_lan, NULL);
+
+    amxc_string_clean(&search_path);
+}
+
+static void wait_for_depending_objects(void) {
+    amxp_slot_connect(NULL, "wait:done", NULL, wait_depending_objects_cb, NULL);
+    amxb_wait_for_object("IP.");
+    amxb_wait_for_object("DHCPv4Server.");
+    amxb_wait_for_object("DHCPv6Server.");
+    amxb_wait_for_object("RouterAdvertisement.");
+}
+
 void _mod_logical_api_start(UNUSED const char* const sig_name, UNUSED const amxc_var_t* const data, UNUSED void* const priv) {
     amxc_string_t search_path;
     const char* prefix = NULL;
@@ -168,7 +196,7 @@ void _mod_logical_api_start(UNUSED const char* const sig_name, UNUSED const amxc
     amxc_string_setf(&search_path, "Interface.*.%sWAN.", prefix); // for some reason, amxd doesn't invoke read action if using [Status=='Enabled']
     amxd_object_for_all(logical_obj, amxc_string_get(&search_path, 0), for_all_init_wan, NULL);
 
-    // LAN objects don't need init
+    wait_for_depending_objects();
 
     amxc_string_clean(&search_path);
 }

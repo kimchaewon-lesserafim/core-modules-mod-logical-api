@@ -66,6 +66,8 @@
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
 
+#include <netmodel/common_api.h>
+
 #include "logical_api_lan.h"
 #include "logical_api.h"
 #include "logical_api_utils.h"
@@ -73,8 +75,94 @@
 #include "logical_api_validate.h"
 #include "logical_api_getters.h"
 #include "logical_api_mutators.h"
+#include "logical_api_dns.h"
 
 #define ME "lan-api"
+
+typedef struct _lan_info {
+    netmodel_query_t* ip_intf_query;
+    char* ip_intf;
+} lan_info_t;
+
+static void lan_info_ctor(amxd_object_t* object) {
+    lan_info_t* lan_info = NULL;
+
+    if(object->priv != NULL) {
+        SAH_TRACEZ_ERROR(ME, "Trying to allocate an already initialized lan_info_t structure");
+        goto exit;
+    }
+
+    lan_info = calloc(1, sizeof(lan_info_t));
+    when_null_trace(lan_info, exit, ERROR, "Failed to allocate memory for LAN object private data");
+
+    object->priv = lan_info;
+exit:
+    return;
+}
+
+static void lan_priv_free(amxd_object_t* object) {
+    lan_info_t* lan_info = NULL;
+
+    when_null(object->priv, exit);
+
+    lan_info = (lan_info_t*) object->priv;
+
+    CLOSE_QUERY(&lan_info->ip_intf_query);
+    free(lan_info->ip_intf);
+    free(object->priv);
+    object->priv = NULL;
+exit:
+    return;
+}
+
+static void nm_ip_intf_cb(UNUSED const char* sig_name, const amxc_var_t* result, void* userdata) {
+    const char* intf = NULL;
+    amxd_object_t* lan_obj = NULL;
+
+    when_null_trace(userdata, exit, ERROR, "Address callback userdata is NULL");
+    lan_obj = (amxd_object_t*) userdata;
+    when_null_trace(lan_obj, exit, ERROR, "LAN object is NULL");
+
+    intf = GET_CHAR(result, NULL);
+
+    if(!str_empty(intf)) {
+        lan_info_t* lan_info = lan_obj->priv;
+        when_null_trace(lan_info, exit, ERROR, "LAN private data is NULL");
+
+        lan_info->ip_intf = strdup(intf);
+        set_ipv4_dsl(lan_obj);
+        set_ipv6_dsl(lan_obj);
+        set_domain_name(lan_obj);
+    }
+
+exit:
+    return;
+}
+
+static int nm_open_intf_query(amxd_object_t* object) {
+    int rv = -1;
+    lan_info_t* lan_info = NULL;
+    char* logical_if = NULL;
+
+    when_null_trace(object, exit, ERROR, "LAN object is NULL");
+    lan_info = (lan_info_t*) object->priv;
+    when_null_trace(lan_info, exit, ERROR, "Private LAN data is NULL");
+
+    logical_if = amxd_object_get_path(amxd_object_findf(object, "^"), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    when_str_empty_trace(logical_if, exit, ERROR, "Couldn't find logical interface");
+
+    CLOSE_QUERY(&lan_info->ip_intf_query);
+
+    lan_info->ip_intf_query = netmodel_openQuery_getFirstParameter(logical_if,
+                                                                   "logical-api", "InterfacePath", "ip", "down", nm_ip_intf_cb, object);
+
+    when_null_trace(lan_info->ip_intf_query, exit, ERROR, "Failed to open IP interface query on '%s'", logical_if);
+    rv = 0;
+
+exit:
+    free(logical_if);
+    return rv;
+}
 
 static bool is_lan_enabled(amxd_object_t* iface_obj) {
     return iface_has_tag(iface_obj, "lan");
@@ -99,6 +187,34 @@ exit:
     amxc_var_clean(&data);
     amxc_var_clean(&ret);
     return rv;
+}
+
+int for_all_init_lan(UNUSED amxd_object_t* templ, amxd_object_t* lan_obj, UNUSED void* priv) {
+    char* status = NULL;
+    status = amxd_object_get_value(cstring_t, lan_obj, "Status", NULL);
+    if((status != NULL) && (strcmp(status, "Enabled") == 0)) {
+        lan_info_ctor(lan_obj);
+        when_failed_trace(nm_open_intf_query(lan_obj), exit, ERROR, "Failed to open query for IP interface");
+    }
+
+exit:
+    free(status);
+    return 1;
+}
+
+char* lan_get_ip_intf(amxd_object_t* lan_obj) {
+    char* ip_intf = NULL;
+    lan_info_t* lan_info = NULL;
+    when_null(lan_obj, exit);
+
+    lan_info = lan_obj->priv;
+    when_null(lan_info, exit);
+
+    if(lan_info->ip_intf != NULL) {
+        ip_intf = strdup(lan_info->ip_intf);
+    }
+exit:
+    return ip_intf;
 }
 
 amxd_status_t _SetIPv4Config(amxd_object_t* object,
@@ -634,48 +750,19 @@ void _domain_search_list_changed(UNUSED const char* const sig_name,
                                  const amxc_var_t* const data,
                                  UNUSED void* const priv) {
     amxd_object_t* object = amxd_dm_signal_get_object(logical_get_dm(), data);
-    char* logical_intf = NULL;
-    char* ip_intf = NULL;
-    char* dhcpv4_pool = NULL;
-    char* dhcpv6_pool = NULL;
-    char* ra_pool = NULL;
-    const char* dsl = NULL;
 
-    when_false_trace(is_lan_enabled(amxd_object_get_parent(object)), exit, INFO, "%s is not enabled", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+    set_ipv4_dsl(object);
+    set_ipv6_dsl(object);
+}
 
-    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
-    when_str_empty_trace(logical_intf, exit, ERROR, "Couldn't find logical interface");
+void _domain_name_changed(UNUSED const char* const sig_name,
+                          const amxc_var_t* const data,
+                          UNUSED void* const priv) {
+    amxd_object_t* object = amxd_dm_signal_get_object(logical_get_dm(), data);
 
-    ip_intf = get_ip_intf(logical_intf);
-
-    dsl = GETP_CHAR(data, "parameters.DomainSearchList.to");
-
-    ra_pool = get_ra_pool(ip_intf);
-    if(!str_empty(ra_pool)) {
-        if(component_set_str_param(ra_pool, ra_get_context(), "DNSSL", dsl) != 0) {
-            SAH_TRACEZ_ERROR(ME, "Failed to set the DomainSearchList option for RA");
-        }
-    } else {
-        SAH_TRACEZ_WARNING(ME, "Interface %s does not have an associated RA pool", logical_intf);
-    }
-
-    dhcpv4_pool = get_dhcpv4_pool(ip_intf);
-    if(set_dhcp_option(dhcpv4_pool, 119, dsl, 4) != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to set option 119 in DHCPv4 pool %s", dhcpv4_pool);
-    }
-
-    dhcpv6_pool = get_dhcpv6_pool(logical_intf);
-    if(set_dhcp_option(dhcpv6_pool, 24, dsl, 6) != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to set option 24 in DHCPv6 pool %s", dhcpv6_pool);
-    }
-
-exit:
-    free(logical_intf);
-    free(ip_intf);
-    free(ra_pool);
-    free(dhcpv4_pool);
-    free(dhcpv6_pool);
-    return;
+    set_domain_name(object);
+    dns_set_domain_name(object, GETP_CHAR(data, "parameters.DomainName.to"));
+    set_ipv6_dsl(object);
 }
 
 amxd_status_t _read_lan_status(amxd_object_t* object,
@@ -688,4 +775,22 @@ amxd_status_t _read_lan_status(amxd_object_t* object,
     bool enable = is_lan_enabled(iface_obj);
     amxc_var_set(cstring_t, retval, enable ? "Enabled" : "Disabled");
     return amxd_status_ok;
+}
+
+amxd_status_t _lan_destroy(amxd_object_t* object,
+                           UNUSED amxd_param_t* param,
+                           amxd_action_t reason,
+                           UNUSED const amxc_var_t* const args,
+                           UNUSED amxc_var_t* const retval,
+                           UNUSED void* priv) {
+    amxd_status_t status = amxd_status_unknown_error;
+
+    when_true_status(reason != action_object_destroy,
+                     exit,
+                     status = amxd_status_function_not_implemented);
+
+    lan_priv_free(object);
+    status = amxd_status_ok;
+exit:
+    return status;
 }

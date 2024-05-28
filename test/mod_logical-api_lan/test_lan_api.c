@@ -76,12 +76,16 @@
 #include <amxut/amxut_bus.h>
 
 #include "test_lan_api.h"
+#include "logical_api_getters.h"
+#include "logical_api_utils.h"
 #include "common_utils.h"
 
 int test_setup(void** state) {
     unittests_setup_t ctx;
     ctx.include_dns = true;
     mod_logical_unittests_setup(state, &ctx);
+    //amxp_sigmngr_add_signal(NULL, "wait:done");
+    amxp_sigmngr_emit_signal(NULL, "wait:done", NULL);
     return 0;
 }
 
@@ -520,6 +524,79 @@ void test_domain_search_list(UNUSED void** state) {
     amxc_var_t option_params;
     char* ra_pool = NULL;
     amxd_trans_t trans;
+    amxc_string_t dhcpv4_option;
+    amxc_string_t dhcpv6_option;
+    char* logical_intf = NULL;
+    char* ip_intf = NULL;
+
+    amxc_var_init(&option_params);
+
+    amxc_var_init(&parameters);
+    amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
+
+    lan_obj = amxd_dm_findf(amxut_bus_dm(), "%s", lan_obj_string);
+    assert_non_null(lan_obj);
+
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(lan_obj), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    ip_intf = get_ip_intf(logical_intf);
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_object(&trans, lan_obj);
+    amxd_trans_set_value(cstring_t, &trans, "DomainSearchList", "be.softathome.com,rd.softathome.com,softathome.com");
+    assert_int_equal(amxd_trans_apply(&trans, amxut_bus_dm()), 0);
+    amxd_trans_clean(&trans);
+    amxut_bus_handle_events();
+
+    amxc_string_init(&dhcpv4_option, 0);
+    amxc_string_setf(&dhcpv4_option, "%sOption.[Tag == '119'].", get_dhcpv4_pool(ip_intf));
+    component_get_parameters(&option_params, amxc_string_get(&dhcpv4_option, 0), amxb_be_who_has("DHCPv4Server."));
+    assert_true(GET_BOOL(&option_params, "Enable"));
+    assert_string_equal(GET_CHAR(&option_params, "Value"),
+                        "0262650A736F66746174686F6D6503636F6D000272640A736F66746174686F6D6503636F6D000A736F66746174686F6D6503636F6D00");
+
+    amxc_string_init(&dhcpv6_option, 0);
+    amxc_string_setf(&dhcpv6_option, "%sOption.[Tag == '24'].", get_dhcpv6_pool(logical_intf));
+    component_get_parameters(&option_params, amxc_string_get(&dhcpv6_option, 0), amxb_be_who_has("DHCPv6Server."));
+    assert_true(GET_BOOL(&option_params, "Enable"));
+    assert_string_equal(GET_CHAR(&option_params, "Value"),
+                        "0262650A736F66746174686F6D6503636F6D000272640A736F66746174686F6D6503636F6D000A736F66746174686F6D6503636F6D00");
+
+    ra_pool = component_get_path_instance(amxb_be_who_has("Device."), "Device.RouterAdvertisement.InterfaceSetting.[DNSSL == 'be.softathome.com,rd.softathome.com,softathome.com']");
+    assert_non_null(ra_pool);
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_object(&trans, lan_obj);
+    amxd_trans_set_value(cstring_t, &trans, "DomainSearchList", "");
+    assert_int_equal(amxd_trans_apply(&trans, amxut_bus_dm()), 0);
+    amxd_trans_clean(&trans);
+    amxut_bus_handle_events();
+
+    component_get_parameters(&option_params, amxc_string_get(&dhcpv4_option, 0), amxb_be_who_has("DHCPv4Server."));
+    assert_false(GET_BOOL(&option_params, "Enable"));
+    assert_string_equal(GET_CHAR(&option_params, "Value"), "");
+
+    component_get_parameters(&option_params, amxc_string_get(&dhcpv6_option, 0), amxb_be_who_has("DHCPv6Server."));
+    assert_false(GET_BOOL(&option_params, "Enable"));
+    assert_string_equal(GET_CHAR(&option_params, "Value"), "");
+
+    component_get_param(&option_params, ra_pool, amxb_be_who_has("RouterAdvertisement."), "DNSSL");
+    assert_string_equal(GETP_CHAR(&option_params, "0.0.DNSSL"), "");
+
+    amxc_var_clean(&parameters);
+    amxc_var_clean(&option_params);
+    free(ra_pool);
+    amxc_string_clean(&dhcpv4_option);
+    amxc_string_clean(&dhcpv6_option);
+
+}
+/*
+   void test_domain_name(UNUSED void** state) {
+    amxc_var_t parameters;
+    const char* lan_obj_string = "Logical.Interface.lan.LAN.";
+    amxd_object_t* lan_obj = NULL;
+    amxc_var_t option_params;
+    char* ra_pool = NULL;
+    amxd_trans_t trans;
 
     amxc_var_init(&option_params);
 
@@ -531,7 +608,7 @@ void test_domain_search_list(UNUSED void** state) {
 
     amxd_trans_init(&trans);
     amxd_trans_select_object(&trans, lan_obj);
-    amxd_trans_set_value(cstring_t, &trans, "DomainSearchList", "be.softathome.com,rd.softathome.com,softathome.com");
+    amxd_trans_set_value(cstring_t, &trans, "DomainName", "home.arpa");
     assert_int_equal(amxd_trans_apply(&trans, amxut_bus_dm()), 0);
     amxd_trans_clean(&trans);
     amxut_bus_handle_events();
@@ -570,4 +647,5 @@ void test_domain_search_list(UNUSED void** state) {
     amxc_var_clean(&parameters);
     amxc_var_clean(&option_params);
     free(ra_pool);
-}
+   }
+ */

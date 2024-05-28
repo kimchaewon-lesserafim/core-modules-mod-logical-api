@@ -166,7 +166,7 @@ void test_hostname_wait_for_dns(UNUSED void** state) {
     include_dns();
     amxut_bus_handle_events();
 
-    amxp_sigmngr_emit_signal(NULL, "wait:done", NULL); // usually amxrt would do this
+    amxp_sigmngr_emit_signal(NULL, "wait:DNS.", NULL); // usually amxrt would do this
     expect_check_set_host("hostname-1", "Device.Logical.Interface.2.", "prplOS");
     amxut_bus_handle_events();
 }

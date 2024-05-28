@@ -69,6 +69,7 @@
 #include "logical_api.h"
 #include "logical_api_utils.h"
 #include "logical_api_dns.h"
+#include "logical_api_component.h"
 
 #define ME "logical"
 
@@ -86,6 +87,19 @@ static int for_all_configure_hostname(UNUSED amxd_object_t* templ, amxd_object_t
     return 1;
 }
 
+static int for_all_configure_domain_name(UNUSED amxd_object_t* templ, amxd_object_t* lan_obj, UNUSED void* priv) {
+    char* domain_name = NULL;
+
+    if(iface_has_tag(amxd_object_findf(lan_obj, "^"), "lan")) {
+        domain_name = amxd_object_get_value(cstring_t, lan_obj, "DomainName", NULL);
+        when_str_empty(domain_name, exit);
+        dns_set_domain_name(lan_obj, domain_name);
+    }
+exit:
+    free(domain_name);
+    return 1;
+}
+
 static void wait_done_cb(UNUSED const char* const signal,
                          UNUSED const amxc_var_t* const date,
                          UNUSED void* const priv) {
@@ -94,8 +108,8 @@ static void wait_done_cb(UNUSED const char* const signal,
 
     amxc_string_init(&search_path, 0);
 
-    SAH_TRACEZ_INFO(ME, "wait:done received");
-    amxp_slot_disconnect(NULL, "wait:done", wait_done_cb);
+    SAH_TRACEZ_INFO(ME, "wait:DNS. received");
+    amxp_slot_disconnect(NULL, "wait:DNS.", wait_done_cb);
     waiting_for_dns = false;
 
     amxc_string_setf(&search_path, "Interface.*.%sLAN.HostName.[Enable==true && Name!=''].", logical_get_prefix());
@@ -103,16 +117,24 @@ static void wait_done_cb(UNUSED const char* const signal,
     amxd_object_for_all(obj, amxc_string_get(&search_path, 0), for_all_configure_hostname, NULL);
 
     amxc_string_clean(&search_path);
+    amxc_string_init(&search_path, 0);
+
+    amxc_string_setf(&search_path, "Interface.[Enable==true].%sLAN.", logical_get_prefix());
+    amxd_object_for_all(obj, amxc_string_get(&search_path, 0), for_all_configure_domain_name, NULL);
+
+    amxc_string_clean(&search_path);
+
 }
 
 static amxd_status_t dns_get_context(amxb_bus_ctx_t** bus) {
     amxd_status_t rv = amxd_status_object_not_found;
+    SAH_TRACEZ_ERROR(ME, "waiting for DNS");
 
     *bus = amxb_be_who_has("DNS.");
     if(*bus == NULL) {
         if(!waiting_for_dns) {
             SAH_TRACEZ_INFO(ME, "wait for DNS object");
-            amxp_slot_connect(NULL, "wait:done", NULL, wait_done_cb, NULL);
+            amxp_slot_connect_filtered(NULL, "wait:DNS.", NULL, wait_done_cb, NULL);
             amxb_wait_for_object("DNS."); // works async
             waiting_for_dns = true;
         }
@@ -380,4 +402,28 @@ bool get_dns_servers(const char* search_path, amxc_var_t* ipv4_dns_list, amxc_va
 exit:
     amxc_var_clean(&data);
     return rv;
+}
+
+void dns_set_domain_name(amxd_object_t* lan_obj, const char* domain_name) {
+    char* logical_if = NULL;
+    amxb_bus_ctx_t* bus = NULL;
+    amxd_status_t rv = amxd_status_unknown_error;
+    amxc_string_t search_path;
+
+    amxc_string_init(&search_path, 0);
+
+    rv = dns_get_context(&bus);
+    when_failed(rv, exit);
+
+    logical_if = amxd_object_get_path(amxd_object_findf(lan_obj, "^"), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    when_str_empty_trace(logical_if, exit, ERROR, "Couldn't find logical interface");
+
+    // Limitation: Only works if DNS and Logical use the same prefix
+    amxc_string_setf(&search_path, "DNS.Relay.%sConfig.[Interface=='Device.%s'].", logical_get_prefix(), logical_if);
+    component_set_str_param(amxc_string_get(&search_path, 0), bus, "DomainName", domain_name);
+
+exit:
+    free(logical_if);
+    amxc_string_clean(&search_path);
+    return;
 }

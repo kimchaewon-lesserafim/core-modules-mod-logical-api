@@ -140,10 +140,10 @@ exit:
     return ret;
 }
 
-amxc_var_t* __wrap_netmodel_getFirstParameter(UNUSED const char* intf,
+amxc_var_t* __wrap_netmodel_getFirstParameter(const char* intf,
                                               const char* name,
                                               const char* flag,
-                                              UNUSED const char* traverse) {
+                                              const char* traverse) {
     amxc_var_t* ret = NULL;
 
     amxc_var_new(&ret);
@@ -159,10 +159,12 @@ amxc_var_t* __wrap_netmodel_getFirstParameter(UNUSED const char* intf,
         amxc_var_add(cstring_t, ret, "ERROR_NONE");
     } else if((strcmp(name, "IPRouters") == 0) && (strcmp(flag, "ipv4-up") == 0)) {
         amxc_var_add(cstring_t, ret, "7.7.7.7");
-    } else if((strcmp(name, "InterfacePath") == 0) && (strcmp(intf, "Logical.Interface.6.") == 0)) {
-        amxc_var_set_type(ret, AMXC_VAR_ID_CSTRING);
-        amxc_var_set(cstring_t, ret, "Device.IP.Interface.2.");
+    } else if((strcmp(name, "InterfacePath") == 0)) { //&& (strcmp(intf, "Logical.Interface.6.") == 0)) {
+        amxc_var_t* params = __wrap_netmodel_getParameters(intf, name, flag, traverse);
+        amxc_var_copy(ret, amxc_var_get_first(params));
+        amxc_var_delete(&params);
     }
+
 
     return ret;
 }

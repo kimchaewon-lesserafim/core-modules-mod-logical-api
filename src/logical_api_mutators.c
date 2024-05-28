@@ -271,3 +271,108 @@ exit:
     amxc_string_clean(&search_path);
     return rv;
 }
+
+void set_ipv6_dsl(amxd_object_t* object) {
+    char* logical_intf = NULL;
+    char* ip_intf = NULL;
+    char* dhcpv6_pool = NULL;
+    char* ra_pool = NULL;
+    char* dsl = NULL;
+    char* domain_name = NULL;
+    amxc_string_t* combined_domains = NULL;
+
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    when_str_empty_trace(logical_intf, exit, ERROR, "Couldn't find logical interface");
+
+    ip_intf = get_ip_intf(logical_intf);
+
+    dsl = amxd_object_get_value(cstring_t, object, "DomainSearchList", NULL);
+    domain_name = amxd_object_get_value(cstring_t, object, "DomainName", NULL);
+    combined_domains = join_strings_csv(dsl, domain_name);
+
+    ra_pool = get_ra_pool(ip_intf);
+    if(!str_empty(ra_pool)) {
+        if(component_set_str_param(ra_pool, ra_get_context(), "DNSSL", amxc_string_get(combined_domains, 0)) != 0) {
+            SAH_TRACEZ_ERROR(ME, "Failed to set the DomainSearchList option for RA");
+        }
+    } else {
+        SAH_TRACEZ_WARNING(ME, "Interface %s does not have an associated RA pool", logical_intf);
+    }
+
+    dhcpv6_pool = get_dhcpv6_pool(logical_intf);
+    if(!str_empty(dhcpv6_pool)) {
+        if(set_dhcp_option(dhcpv6_pool, 24, amxc_string_get(combined_domains, 0), 6) != 0) {
+            SAH_TRACEZ_ERROR(ME, "Failed to set option 24 in DHCPv6 pool %s for interface %s", dhcpv6_pool, logical_intf);
+        }
+    } else {
+        SAH_TRACEZ_WARNING(ME, "Interface %s does not have an associated DHCPv6 pool", logical_intf);
+    }
+
+exit:
+    free(logical_intf);
+    free(ip_intf);
+    free(ra_pool);
+    free(dhcpv6_pool);
+    free(domain_name);
+    free(dsl);
+    amxc_string_delete(&combined_domains);
+    return;
+}
+
+void set_ipv4_dsl(amxd_object_t* object) {
+    char* logical_intf = NULL;
+    char* ip_intf = NULL;
+    char* dhcpv4_pool = NULL;
+    char* dsl = NULL;
+
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    when_str_empty_trace(logical_intf, exit, ERROR, "Couldn't find logical interface");
+
+    ip_intf = get_ip_intf(logical_intf);
+    dhcpv4_pool = get_dhcpv4_pool(ip_intf);
+    dsl = amxd_object_get_value(cstring_t, object, "DomainSearchList", NULL);
+
+    if(!str_empty(dhcpv4_pool)) {
+        if(set_dhcp_option(dhcpv4_pool, 119, dsl, 4) != 0) {
+            SAH_TRACEZ_ERROR(ME, "Failed to set option 119 in DHCPv4 pool %s", dhcpv4_pool);
+        }
+    } else {
+        SAH_TRACEZ_WARNING(ME, "Interface %s does not have an associated DHCPv4 pool", logical_intf);
+    }
+
+exit:
+    free(ip_intf);
+    free(logical_intf);
+    free(dhcpv4_pool);
+    free(dsl);
+    return;
+}
+
+void set_domain_name(amxd_object_t* object) {
+    char* logical_intf = NULL;
+    char* ip_intf = NULL;
+    char* dhcpv4_pool = NULL;
+    char* domain_name = NULL;
+
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    when_str_empty_trace(logical_intf, exit, ERROR, "Couldn't find logical interface");
+
+    ip_intf = get_ip_intf(logical_intf);
+    SAH_TRACEZ_ERROR(ME, "IP interface of logical intf %s is %s", logical_intf, ip_intf);
+
+    dhcpv4_pool = get_dhcpv4_pool(ip_intf);
+    SAH_TRACEZ_ERROR(ME, "DHCPv4 pool is %s", dhcpv4_pool);
+
+    domain_name = amxd_object_get_value(cstring_t, object, "DomainName", NULL);
+
+    if(component_set_str_param(dhcpv4_pool, dhcpv4_get_context(), "DomainName", domain_name) != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to set domain name in DHCPv4 pool %s", dhcpv4_pool);
+    }
+
+exit:
+    free(ip_intf);
+    free(logical_intf);
+    free(dhcpv4_pool);
+    free(domain_name);
+    return;
+}

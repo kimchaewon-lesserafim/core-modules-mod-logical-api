@@ -76,6 +76,10 @@ extern "C"
 
 #define MOD_FORCE "mod-force-doracycle"
 
+int for_all_init_lan(amxd_object_t* templ, amxd_object_t* lan_obj, void* priv);
+
+char* lan_get_ip_intf(amxd_object_t* lan_obj);
+
 amxd_status_t _SetIPv4Config(amxd_object_t* object,
                              amxd_function_t* func,
                              amxc_var_t* args,
@@ -130,8 +134,18 @@ void _domain_search_list_changed(const char* const sig_name,
                                  const amxc_var_t* const data,
                                  void* const priv);
 
+void _domain_name_changed(const char* const sig_name,
+                          const amxc_var_t* const data,
+                          void* const priv);
+
 amxd_status_t _read_lan_status(amxd_object_t* object, amxd_param_t* param, amxd_action_t reason, const amxc_var_t* const args, amxc_var_t* const retval, void* priv);
 
+amxd_status_t _lan_destroy(amxd_object_t* object,
+                           amxd_param_t* param,
+                           amxd_action_t reason,
+                           const amxc_var_t* const args,
+                           amxc_var_t* const retval,
+                           void* priv);
 #ifdef __cplusplus
 }
 #endif

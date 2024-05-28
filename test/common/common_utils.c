@@ -309,6 +309,8 @@ static amxd_status_t _getResult(amxd_object_t* object,
 
     if(strcmp(class, "getAddrs") == 0) {
         rv = _getAddrs(netmodel_intf, NULL, openquery_args, ret);
+    } else if(strcmp(class, "getFirstParameter") == 0) {
+        rv = _getFirstParameter(netmodel_intf, NULL, openquery_args, ret);
     } else {
         bool* unknown_query_class = NULL; // supposed to trigger next assert
         assert_non_null(unknown_query_class);
@@ -365,6 +367,7 @@ void mod_logical_unittests_setup(void** state, unittests_setup_t* ctx) {
     dm = amxut_bus_dm();
     parser = amxut_bus_parser();
 
+    amxp_sigmngr_add_signal(NULL, "wait:DNS.");
     amxp_sigmngr_add_signal(NULL, "wait:done");
 
     // cannot use __wrap_xyz because mod-logical-api is compiled with other linker flags
@@ -386,6 +389,7 @@ void mod_logical_unittests_setup(void** state, unittests_setup_t* ctx) {
     if(ctx->include_dns) {
         expect_check_set_host("hostname-1", "Device.Logical.Interface.2.", "prplOS");
         include_dns();
+        //amxp_sigmngr_add_signal(NULL, "wait:done");
     }
 
     assert_int_equal(amxo_parser_invoke_entry_points(parser, amxut_bus_dm(), 0), 0);

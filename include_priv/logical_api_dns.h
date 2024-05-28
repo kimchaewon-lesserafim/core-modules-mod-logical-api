@@ -78,6 +78,7 @@ bool remove_hostname(amxd_object_t* hostname_obj);
 bool set_hostname(amxd_object_t* hostname_obj, const char* name);
 bool set_hostname_ipversion(amxd_object_t* hostname_obj);
 bool get_dns_servers(const char* search_path, amxc_var_t* ipv4_dns_list, amxc_var_t* ipv6_dns_list);
+void dns_set_domain_name(amxd_object_t* lan_obj, const char* domain_name);
 
 #ifdef __cplusplus
 }

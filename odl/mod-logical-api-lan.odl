@@ -5,6 +5,8 @@
          * @version 1.0
          */
         %persistent object '${prefix_}LAN' {
+            on action destroy call lan_destroy;
+            
             /**
              * Enum of: "Enabled" (Logical.Interface.Tags has "lan"), "Disabled"
              * @version 1.0
@@ -81,7 +83,7 @@
              * Domain name to provide to clients on this interface
              * @version 1.0
              */
-            %persistent string DomainName = "home";
+            %persistent string DomainName = "home.arpa";
 
             /**
              * This function provides an API to set a static IP address configuration, as well as a basic DHCP pool service.
@@ -254,6 +256,8 @@
 %populate {
     on event "dm:object-changed" call domain_search_list_changed
         filter 'path matches "Logical\.Interface\.[0-9]+\.${prefix_}LAN\.$" && contains("parameters.DomainSearchList")';
+    on event "dm:object-changed" call domain_name_changed
+        filter 'path matches "Logical\.Interface\.[0-9]+\.${prefix_}LAN\.$" && contains("parameters.DomainName")';
 
     on event "dm:instance-added" call hostname_added
         filter 'path matches "Logical\.Interface\.[0-9]+\.${prefix_}LAN\.HostName\.$"';

@@ -112,6 +112,8 @@ amxd_trans_t* trans_create(const amxd_object_t* const object);
 
 bool iface_has_tag(amxd_object_t* iface_obj, const char* tag);
 
+amxc_string_t* join_strings_csv(const char* str1, const char* str2);
+
 #ifdef __cplusplus
 }
 #endif

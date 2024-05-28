@@ -84,6 +84,10 @@ char* create_bridge_port(const char* bridge_intf, const char* lower_layer);
 
 int set_dhcp_option(const char* pool, uint32_t option, const char* val, uint8_t ip_version);
 
+void set_ipv4_dsl(amxd_object_t* object);
+void set_ipv6_dsl(amxd_object_t* object);
+void set_domain_name(amxd_object_t* object);
+
 #ifdef __cplusplus
 }
 #endif
