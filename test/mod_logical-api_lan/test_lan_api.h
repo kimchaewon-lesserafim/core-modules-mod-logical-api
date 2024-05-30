@@ -72,5 +72,6 @@ void test_ipv4_config_ext(void** state);
 void test_ipv6_config(void** state);
 void test_lower_layer_config(void** state);
 void test_domain_search_list(void** state);
+void test_domain_name(void** state);
 
 #endif // __TEST_LAN_API_H__

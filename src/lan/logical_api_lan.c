@@ -154,7 +154,7 @@ static int nm_open_intf_query(amxd_object_t* object) {
     CLOSE_QUERY(&lan_info->ip_intf_query);
 
     lan_info->ip_intf_query = netmodel_openQuery_getFirstParameter(logical_if,
-                                                                   "logical-api", "InterfacePath", "ip", "down", nm_ip_intf_cb, object);
+                                                                   "logical-api", "InterfacePath", "ip", netmodel_traverse_down, nm_ip_intf_cb, object);
 
     when_null_trace(lan_info->ip_intf_query, exit, ERROR, "Failed to open IP interface query on '%s'", logical_if);
     rv = 0;

@@ -11,6 +11,12 @@
                 string Tag;
                 string State;
             }
+            object Config[] {
+                bool Enable = false;
+                string Status;
+                string Interface;
+                string DomainName;
+            }
         }
         string SetHost(%in string Alias, %in string Name, %in string Origin, %in bool Enable, %in string Interface, %in csv_string IPAddresses, %in bool Exclusive, %in bool Persistent = true);
         void RemoveHost(%in %mandatory string Alias);

@@ -358,15 +358,15 @@ void set_domain_name(amxd_object_t* object) {
     when_str_empty_trace(logical_intf, exit, ERROR, "Couldn't find logical interface");
 
     ip_intf = get_ip_intf(logical_intf);
-    SAH_TRACEZ_ERROR(ME, "IP interface of logical intf %s is %s", logical_intf, ip_intf);
-
     dhcpv4_pool = get_dhcpv4_pool(ip_intf);
-    SAH_TRACEZ_ERROR(ME, "DHCPv4 pool is %s", dhcpv4_pool);
-
     domain_name = amxd_object_get_value(cstring_t, object, "DomainName", NULL);
 
-    if(component_set_str_param(dhcpv4_pool, dhcpv4_get_context(), "DomainName", domain_name) != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to set domain name in DHCPv4 pool %s", dhcpv4_pool);
+    if(!str_empty(dhcpv4_pool)) {
+        if(component_set_str_param(dhcpv4_pool, dhcpv4_get_context(), "DomainName", domain_name) != 0) {
+            SAH_TRACEZ_ERROR(ME, "Failed to set domain name in DHCPv4 pool %s", dhcpv4_pool);
+        }
+    } else {
+        SAH_TRACEZ_ERROR(ME, "Interface %s does not have an associated DHCPv4 pool", logical_intf);
     }
 
 exit:

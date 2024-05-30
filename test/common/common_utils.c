@@ -389,7 +389,6 @@ void mod_logical_unittests_setup(void** state, unittests_setup_t* ctx) {
     if(ctx->include_dns) {
         expect_check_set_host("hostname-1", "Device.Logical.Interface.2.", "prplOS");
         include_dns();
-        //amxp_sigmngr_add_signal(NULL, "wait:done");
     }
 
     assert_int_equal(amxo_parser_invoke_entry_points(parser, amxut_bus_dm(), 0), 0);

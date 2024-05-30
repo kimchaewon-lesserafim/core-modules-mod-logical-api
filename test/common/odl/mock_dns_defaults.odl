@@ -82,4 +82,11 @@
             parameter Status = "Disabled";
         }
     }
+    object DNS.Relay.Config {
+        instance add("lan") {
+            parameter Enable = true;
+            parameter Interface = "Device.Logical.Interface.2.";
+            parameter Status = "Enabled";
+        }
+    }
 }

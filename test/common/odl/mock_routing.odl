@@ -41,6 +41,36 @@
                     default "";
                 }
             }
+
+            %persistent object IPv6Forwarding[] {
+                
+                %persistent bool Enable = false;
+
+                %read-only string Status {
+                   on action validate call check_enum ["Disabled", "Enabled", "Error_Misconfigured", "Error"];
+                   default "Disabled";
+                }
+
+                %unique %key string Alias {
+                    on action validate call check_maximum_length 64;
+                }
+
+                %persistent string DestIPPrefix {
+                    on action validate call check_maximum_length 49;
+                    on action validate call is_valid_ipv6_prefix;
+                }
+
+                %persistent string NextHop {
+                    on action validate call check_maximum_length 45;
+                    on action validate call is_valid_ipv6;
+                    userflags %usersetting;
+                }
+
+                %persistent string Interface {
+                    on action validate call check_maximum_length 256;
+                    default "";
+                }    
+            }
         }
     }
     }

@@ -88,7 +88,7 @@ amxc_var_t* __wrap_netmodel_getParameters(const char* intf,
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
     ip_intf = amxd_object_get_value(cstring_t, logical_obj, "LowerLayers", NULL);
 
-    if(strcmp(flag, "ip") == 0) {
+    if(strncmp(flag, "ip", 2) == 0) {
         amxc_var_add_key(cstring_t, ret, "IPInterface", ip_intf);
     } else if(strcmp(flag, "eth_link") == 0) {
         amxc_var_t eth_link_intf;
@@ -159,7 +159,7 @@ amxc_var_t* __wrap_netmodel_getFirstParameter(const char* intf,
         amxc_var_add(cstring_t, ret, "ERROR_NONE");
     } else if((strcmp(name, "IPRouters") == 0) && (strcmp(flag, "ipv4-up") == 0)) {
         amxc_var_add(cstring_t, ret, "7.7.7.7");
-    } else if((strcmp(name, "InterfacePath") == 0)) { //&& (strcmp(intf, "Logical.Interface.6.") == 0)) {
+    } else if((strcmp(name, "InterfacePath") == 0)) {
         amxc_var_t* params = __wrap_netmodel_getParameters(intf, name, flag, traverse);
         amxc_var_copy(ret, amxc_var_get_first(params));
         amxc_var_delete(&params);

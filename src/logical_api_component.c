@@ -155,13 +155,12 @@ amxc_var_t* component_get_path_instances(amxb_bus_ctx_t* bus,
     int rv = -1;
 
     amxc_var_init(&ret);
-    SAH_TRACEZ_ERROR(ME, "bus is %p", bus);
 
     rv = amxb_get(bus, query, 0, &ret, 5);
     when_failed_trace(rv, exit, ERROR, "amxb_get(%s) failed: %d", query, rv);
 
     result = amxc_var_key(GETP_ARG(&ret, "0.0"));
-    when_str_empty_trace(result, exit, ERROR, "No results for '%s'", query);
+    when_str_empty_trace(result, exit, WARNING, "No results for '%s'", query);
 
     amxc_var_new(&list);
     amxc_var_set_type(list, AMXC_VAR_ID_LIST);
