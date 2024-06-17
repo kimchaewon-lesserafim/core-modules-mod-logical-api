@@ -1,3 +1,9 @@
+mod-logical-api (0.8.4) unstable; urgency=medium
+
+  * DomainName should be supported and should also be used for DNS suffix
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 17 Jun 2024 15:32:14 +0000
+
 mod-logical-api (0.8.3) unstable; urgency=medium
 
   * [WAN] GetWANStatus relies on IPv6 netmodel flag iprouter-up to...
