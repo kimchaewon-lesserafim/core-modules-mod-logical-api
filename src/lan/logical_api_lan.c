@@ -305,6 +305,14 @@ amxd_status_t _SetIPv4ConfigExt(amxd_object_t* object,
     amxc_var_for_each(ip_config, ip_params) {
         uint32_t index = strtoul(amxc_var_key(ip_config), NULL, 0);
 
+        // validate_ip_params and collecting wrong ones
+        if(is_valid_ip_network(ip_config, ip_intf) == 0) {
+
+            rv = amxd_status_invalid_function_argument;
+            SAH_TRACEZ_ERROR(ME, "IP parameters are invalid");
+            goto exit;
+        }
+
         when_failed_trace(set_ipv4_parameters(ip_intf, index, ip_config), exit, ERROR,
                           "Failed to update IP config for IP address %d", index);
     }

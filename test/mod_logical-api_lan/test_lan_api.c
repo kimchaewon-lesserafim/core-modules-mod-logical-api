@@ -311,7 +311,7 @@ void test_ipv4_config_ext(UNUSED void** state) {
     // Add secondary IP config, missing Index
     data = amxc_var_add(amxc_htable_t, list, NULL);
     amxc_var_add_key(bool, data, "Enable", true);
-    amxc_var_add_key(cstring_t, data, "IPAddress", "172.10.10.6");
+    amxc_var_add_key(cstring_t, data, "IPAddress", "172.16.10.6");
     amxc_var_add_key(cstring_t, data, "SubnetMask", "255.255.0.0");
 
     // Add DHCP pool configs
@@ -376,7 +376,7 @@ void test_ipv4_config_ext(UNUSED void** state) {
     data = GETI_ARG(list, 1);
     assert_non_null(data);
     assert_true(GET_BOOL(data, "Enable"));
-    assert_string_equal(GET_CHAR(data, "IPAddress"), "172.10.10.6");
+    assert_string_equal(GET_CHAR(data, "IPAddress"), "172.16.10.6");
     assert_string_equal(GET_CHAR(data, "SubnetMask"), "255.255.0.0");
     assert_int_equal(GET_UINT32(data, "Index"), 2);
 
