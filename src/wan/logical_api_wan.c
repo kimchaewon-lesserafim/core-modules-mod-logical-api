@@ -399,6 +399,8 @@ amxd_status_t _GetWANStatus(amxd_object_t* object,
     WANStatus_fill_ipv6prefix_info(ret, &intf_info, protocol_v6);
     WANStatus_fill_dnsserver_info(ret, &intf_info);
 
+    amxc_var_add_key(cstring_t, ret, "Status", netmodel_isUp(logical_intf, "", "down") ? "Up" : "Down");
+
     rv = amxd_status_ok;
 exit:
     amxc_var_clean(&intf_info);
