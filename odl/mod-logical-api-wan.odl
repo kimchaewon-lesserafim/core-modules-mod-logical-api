@@ -30,26 +30,25 @@
             /**
              * Retrieves the current status of this WAN interface hierarchy.
              *
-             * @param LinkType 'Ethernet', 'Gpon' or 'Unknown'
-             * @param LinkState 'Up' or 'Down'
-             * @param MACAddress MAC address of the data interface if LinkType is 'Ethernet' or 'Gpon'
-             * @param Protocol 'DSlite', 'PPP', 'DHCP', 'Static', 'None' or 'Unknown'
-             * @param IPv6Protocol 'PPP', 'DHCP', 'Static', 'None' or 'Unknown'
-             * @param ConnectionState reflects Connectionstatus in NetModel if Protocol is 'PPP', or DHCPStatus if protocol is 'DHCP'
-             * @param LastConnectionError reflects LastconnectionError in NetModel if Protocol is 'PPP' or 'DHCP'
-             * @param IPAddress IPv4 address of the data interface
-             * @param RemoteGateway IPv4 address of the default gateway
-             * @param DNSServers comma-separated list of DNS servers (for both IPv4 and IPv6)
-             * @param IPv6Address IPv6 address (GUA) of the data interface
-             * @param IPv6DelegatedPrefix IPv6 prefix delegated from the data interface
-             * @param IPv6RemoteGateway IPv6 address of the default gateway
+             * @return A htable containing following parameters:
+             *   - LinkType 'Ethernet', 'Gpon' or 'Unknown'
+             *   - LinkState 'Up' or 'Down'
+             *   - MACAddress MAC address of the data interface if LinkType is 'Ethernet' or 'Gpon'
+             *   - Protocol 'DSlite', 'PPP', 'DHCP', 'Static', 'None' or 'Unknown'
+             *   - IPv6Protocol 'PPP', 'DHCP', 'Static', 'None' or 'Unknown'
+             *   - ConnectionState reflects Connectionstatus in NetModel if Protocol is 'PPP', or DHCPStatus if protocol is 'DHCP'
+             *   - LastConnectionError reflects LastconnectionError in NetModel if Protocol is 'PPP' or 'DHCP'
+             *   - IPAddress IPv4 address of the data interface
+             *   - RemoteGateway IPv4 address of the default gateway
+             *   - DNSServers comma-separated list of DNS servers (for both IPv4 and IPv6)
+             *   - IPv6Address IPv6 address (GUA) of the data interface
+             *   - IPv6DelegatedPrefix IPv6 prefix delegated from the data interface
+             *   - IPv6RemoteGateway IPv6 address of the default gateway
+             *   - Status Availability of WAN connectivity
              *
              * @version 1.0
              */
-            void GetWANStatus(%out string LinkType, %out string LinkState, %out string MACAddress,
-                              %out string Protocol, %out string IPv6Protocol, %out string ConnectionState,
-                              %out string LastConnectionError, %out string IPAddress, %out string RemoteGateway,
-                              %out string DNSServers, %out string IPv6Address, %out string IPv6DelegatedPrefix, %out string IPv6RemoteGateway);
+            htable GetWANStatus();
         }
     }
 }
