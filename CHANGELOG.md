@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.5 - 2024-07-12(08:18:11 +0000)
+
+### Other
+
+- Device.IP.Interface.wan.Status and Device.Logical.Interface.wan.Status are not in Sync
+
 ## Release v0.8.4 - 2024-06-17(15:32:14 +0000)
 
 ### Other
