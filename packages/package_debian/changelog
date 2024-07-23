@@ -1,3 +1,8 @@
+mod-logical-api (0.8.6) unstable; urgency=medium
+
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 23 Jul 2024 06:56:18 +0000
+
 mod-logical-api (0.8.5) unstable; urgency=medium
 
   * Device.IP.Interface.wan.Status and Device.Logical.Interface.wan.Status are not in Sync
