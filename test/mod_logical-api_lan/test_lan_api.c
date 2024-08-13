@@ -500,7 +500,7 @@ void test_lower_layer_config(UNUSED void** state) {
     amxc_var_init(&parameters);
     amxc_var_init(&ret);
     amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &parameters, "LowerLayerInterface", "Device.Ethernet.Interface.nonexisting.");
+    amxc_var_add_key(cstring_t, &parameters, "LowerLayerInterface", "Device.Ethernet.Interface.nonexisting");
     // Fails because Device.Ethernet.Interface.nonexisting doesn't exist
     assert_int_equal(amxd_object_invoke_function(guest_obj, "AddLowerLayerInterface", &parameters, &ret), amxd_status_object_not_found);
     amxc_var_clean(&parameters);
@@ -509,7 +509,7 @@ void test_lower_layer_config(UNUSED void** state) {
     amxc_var_init(&parameters);
     amxc_var_init(&ret);
     amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &parameters, "LowerLayerInterface", "Device.Ethernet.Interface.nonexisting.");
+    amxc_var_add_key(cstring_t, &parameters, "LowerLayerInterface", "Device.Ethernet.Interface.nonexisting");
     // Fails because Device.Ethernet.Interface.nonexisting doesn't exist
     assert_int_equal(amxd_object_invoke_function(guest_obj, "RemoveLowerLayerInterface", &parameters, &ret), amxd_status_object_not_found);
     amxc_var_clean(&parameters);

@@ -84,6 +84,28 @@ typedef struct _lan_info {
     char* ip_intf;
 } lan_info_t;
 
+static int is_dot(int c) {
+    return (c == '.') ? 1 : 0;
+}
+
+/**
+ * @brief Function to trim the trailing dot from a char string if there is one
+ * @param path char string containing the path that should have the dot removed
+ * @return returns pointer to a string buffer containing the path string without a trailing dot
+ * @note This function allocates memory to store the trimmed path. The memory needs to be freed using "free" if not needed anymore
+ */
+static char* trim_final_dot(const char* path) {
+    amxc_string_t trimmed_path;
+    amxc_string_init(&trimmed_path, 0);
+
+    when_str_empty_trace(path, exit, ERROR, "No path given to trim");
+
+    amxc_string_set(&trimmed_path, path);
+    amxc_string_trimr(&trimmed_path, is_dot);
+exit:
+    return amxc_string_take_buffer(&trimmed_path);
+}
+
 static void lan_info_ctor(amxd_object_t* object) {
     lan_info_t* lan_info = NULL;
 
@@ -646,9 +668,11 @@ amxd_status_t _AddLowerLayerInterface(amxd_object_t* object,
     amxd_status_t rv = amxd_status_unknown_error;
     char* logical_intf = NULL;
     char* lower_layer = NULL;
+    char* lower_layer_path = NULL;
     char* bridge_port = NULL;
     char* bridge_intf = NULL;
     amxc_string_t bridge_port_search_path;
+    amxb_bus_ctx_t* device_contex = device_get_context();
 
     amxc_string_init(&bridge_port_search_path, 0);
 
@@ -659,34 +683,35 @@ amxd_status_t _AddLowerLayerInterface(amxd_object_t* object,
     when_str_empty_trace(bridge_intf, exit, ERROR, "Couldn't find bridge interface");
 
     lower_layer = component_get_path_instance(device_get_context(), GET_CHAR(args, "LowerLayerInterface"));
+    lower_layer_path = trim_final_dot(lower_layer);
     if(str_empty(lower_layer)) {
         SAH_TRACEZ_ERROR(ME, "Lower layer interface %s doesn't exist, can't add it to the bridge interface", GET_CHAR(args, "LowerLayerInterface"));
         rv = amxd_status_object_not_found;
         goto exit;
     }
 
-    amxc_string_setf(&bridge_port_search_path, "Device.Bridging.Bridge.*.Port.[LowerLayers=='%s'].", lower_layer);
-    bridge_port = component_get_path_instance(device_get_context(), amxc_string_get(&bridge_port_search_path, 0));
-
+    amxc_string_setf(&bridge_port_search_path, "Device.Bridging.Bridge.*.Port.[LowerLayers=='%s'].", lower_layer_path);
+    bridge_port = component_get_path_instance(device_contex, amxc_string_get(&bridge_port_search_path, 0));
     if(str_empty(bridge_port)) {
         //LowerLayerInterface doesn't belong to any bridge port, so we can add it
-        char* created_bridge_port = create_bridge_port(bridge_intf, lower_layer);
+        char* created_bridge_port = create_bridge_port(bridge_intf, lower_layer_path);
 
         if(str_empty(created_bridge_port)) {
-            SAH_TRACEZ_ERROR(ME, "Failed to created bridge port for LowerLayerInterface %s", lower_layer);
+            SAH_TRACEZ_ERROR(ME, "Failed to created bridge port for LowerLayerInterface %s", lower_layer_path);
         } else {
             SAH_TRACEZ_INFO(ME, "Successfully created new bridge port %s", created_bridge_port);
             rv = amxd_status_ok;
         }
         free(created_bridge_port);
     } else {
-        SAH_TRACEZ_ERROR(ME, "LowerLayerInterface %s already belongs to bridge port %s", lower_layer, bridge_port);
+        SAH_TRACEZ_ERROR(ME, "LowerLayerInterface %s already belongs to bridge port %s", lower_layer_path, bridge_port);
         rv = amxd_status_invalid_function_argument;
     }
 
 exit:
     free(logical_intf);
     free(lower_layer);
+    free(lower_layer_path);
     free(bridge_port);
     free(bridge_intf);
     amxc_string_clean(&bridge_port_search_path);
@@ -700,43 +725,50 @@ amxd_status_t _RemoveLowerLayerInterface(amxd_object_t* object,
     amxd_status_t rv = amxd_status_unknown_error;
     char* logical_intf = NULL;
     char* lower_layer = NULL;
+    char* lower_layer_path = NULL;
     char* bridge_port = NULL;
+    char* bridge_port_path = NULL;
     char* ll_bridge_intf = NULL;
     char* bridge_intf = NULL;
     amxc_string_t bridge_port_search_path;
+    amxb_bus_ctx_t* device_contex = device_get_context();
+
 
     amxc_string_init(&bridge_port_search_path, 0);
-
+    when_null_trace(device_contex, exit, ERROR, "Cannot found context for Device.");
     when_false_trace(is_lan_enabled(amxd_object_get_parent(object)), exit, INFO, "%s is not enabled", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+
 
     logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
     bridge_intf = get_bridge_intf(logical_intf);
     when_str_empty_trace(bridge_intf, exit, ERROR, "Couldn't find bridge interface");
 
     lower_layer = component_get_path_instance(device_get_context(), GET_CHAR(args, "LowerLayerInterface"));
+    lower_layer_path = trim_final_dot(lower_layer);
     if(str_empty(lower_layer)) {
-        SAH_TRACEZ_ERROR(ME, "Lower layer interface %s doesn't exist, can't remove it from the bridge interface", lower_layer);
+        SAH_TRACEZ_ERROR(ME, "Lower layer interface %s doesn't exist, can't remove it from the bridge interface", GET_CHAR(args, "LowerLayerInterface"));
         rv = amxd_status_object_not_found;
         goto exit;
     }
 
-    amxc_string_setf(&bridge_port_search_path, "Device.Bridging.Bridge.*.Port.[LowerLayers=='%s'].", lower_layer);
-    bridge_port = component_get_path_instance(device_get_context(), amxc_string_get(&bridge_port_search_path, 0));
-    if(str_empty(bridge_port)) {
-        SAH_TRACEZ_WARNING(ME, "LowerLayerInterface %s is not part of a bridge port", lower_layer);
+    amxc_string_setf(&bridge_port_search_path, "Device.Bridging.Bridge.*.Port.[LowerLayers=='%s'].", lower_layer_path);
+    bridge_port = component_get_path_instance(device_contex, amxc_string_get(&bridge_port_search_path, 0));
+    bridge_port_path = trim_final_dot(bridge_port);
+    if(str_empty(bridge_port_path)) {
+        SAH_TRACEZ_WARNING(ME, "LowerLayerInterface %s is not part of a bridge port", lower_layer_path);
         rv = amxd_status_invalid_function_argument;
         goto exit;
     }
 
-    amxc_string_setf(&bridge_port_search_path, "Device.Bridging.Bridge.*.Port.['%s' in LowerLayers].", bridge_port);
-    ll_bridge_intf = component_get_path_instance(device_get_context(), amxc_string_get(&bridge_port_search_path, 0));
+    amxc_string_setf(&bridge_port_search_path, "Device.Bridging.Bridge.*.Port.['%s' in LowerLayers].", bridge_port_path);
+    ll_bridge_intf = component_get_path_instance(device_contex, amxc_string_get(&bridge_port_search_path, 0));
 
     if(str_empty(ll_bridge_intf)) {
         // LowerLayerInterface is not part of a bridge interface, so we can't remove it
         rv = amxd_status_invalid_function_argument;
     } else if(strcmp(ll_bridge_intf, bridge_intf) == 0) {
         // LowerLayerInterface is part of the bridge interface, remove it
-        if(component_del_instance(bridge_port, device_get_context()) == 0) {
+        if(component_del_instance(bridge_port_path, device_contex) == 0) {
             rv = amxd_status_ok;
         }
     } else {
@@ -747,7 +779,9 @@ amxd_status_t _RemoveLowerLayerInterface(amxd_object_t* object,
 exit:
     free(logical_intf);
     free(lower_layer);
+    free(lower_layer_path);
     free(bridge_port);
+    free(bridge_port_path);
     free(ll_bridge_intf);
     free(bridge_intf);
     amxc_string_clean(&bridge_port_search_path);
