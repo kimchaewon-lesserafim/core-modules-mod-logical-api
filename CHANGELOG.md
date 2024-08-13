@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.7 - 2024-08-13(10:41:12 +0000)
+
+### Other
+
+- add support for multiple runlevels
+
 ## Release v0.8.6 - 2024-07-23(06:56:18 +0000)
 
 ## Release v0.8.5 - 2024-07-12(08:18:11 +0000)

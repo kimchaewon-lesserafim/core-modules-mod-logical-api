@@ -1,3 +1,9 @@
+mod-logical-api (0.8.7) unstable; urgency=medium
+
+  * add support for multiple runlevels
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 13 Aug 2024 10:41:12 +0000
+
 mod-logical-api (0.8.6) unstable; urgency=medium
 
 
