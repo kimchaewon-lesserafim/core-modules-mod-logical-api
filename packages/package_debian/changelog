@@ -1,3 +1,9 @@
+mod-logical-api (0.8.8) unstable; urgency=medium
+
+  * - [Terminating dot][TR181] Fix Bridging Component
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 03 Oct 2024 07:42:03 +0000
+
 mod-logical-api (0.8.7) unstable; urgency=medium
 
   * add support for multiple runlevels
