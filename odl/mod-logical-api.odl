@@ -8,6 +8,7 @@ import "mod-logical-api.so" as "mod_logical_api";
 include "mod-logical-api-lan.odl";
 include "mod-logical-api-wan.odl";
 include "mod-logical-api-subnet.odl";
+include "mod-logical-api-dependencies.odl";
 
 %define {
     entry-point mod_logical_api.logical_api_main;

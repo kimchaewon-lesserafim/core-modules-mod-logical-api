@@ -1,0 +1,5 @@
+%define {
+    select Logical {
+        %protected %persistent csv_string APIDependencies = "IP.";
+    }
+}

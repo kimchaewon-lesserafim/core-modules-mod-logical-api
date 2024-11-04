@@ -177,11 +177,21 @@ static void wait_depending_objects_cb(UNUSED const char* const signal,
 }
 
 static void wait_for_depending_objects(void) {
+    amxd_object_t* logical_obj = amxd_dm_findf(logical_get_dm(), "%s", "Logical.");
+    amxc_var_t deps;
+
+    amxc_var_init(&deps);
+    amxc_var_convert(&deps, amxd_object_get_param_value(logical_obj, "APIDependencies"), AMXC_VAR_ID_LIST);
+    when_true_trace(amxc_var_is_null(&deps), exit, ERROR, "No dependencies found for logical API");
+
     amxp_slot_connect(NULL, "wait:done", NULL, wait_depending_objects_cb, NULL);
-    amxb_wait_for_object("IP.");
-    amxb_wait_for_object("DHCPv4Server.");
-    amxb_wait_for_object("DHCPv6Server.");
-    amxb_wait_for_object("RouterAdvertisement.");
+    amxc_var_for_each(dep, &deps) {
+        SAH_TRACEZ_INFO(ME, "waiting for dependency %s", GET_CHAR(dep, NULL));
+        amxb_wait_for_object(GET_CHAR(dep, NULL));
+    }
+exit:
+    amxc_var_clean(&deps);
+    return;
 }
 
 void _mod_logical_api_start(UNUSED const char* const sig_name, UNUSED const amxc_var_t* const data, UNUSED void* const priv) {

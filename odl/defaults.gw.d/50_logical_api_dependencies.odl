@@ -1,0 +1,5 @@
+%populate {
+    object Logical {
+        parameter 'APIDependencies' = "IP.,DHCPv4Server.,DHCPv6Server.,RouterAdvertisement.";
+    }
+}
