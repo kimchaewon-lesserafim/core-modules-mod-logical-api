@@ -1,3 +1,9 @@
+mod-logical-api (0.8.9) unstable; urgency=medium
+
+  * [Logical] start logical plugin when dhcpvx server are not present
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 07 Nov 2024 17:50:29 +0000
+
 mod-logical-api (0.8.8) unstable; urgency=medium
 
   * - [Terminating dot][TR181] Fix Bridging Component

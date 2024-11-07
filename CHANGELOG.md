@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.9 - 2024-11-07(17:50:29 +0000)
+
+### Other
+
+- [Logical] start logical plugin when dhcpvx server are not present
+
 ## Release v0.8.8 - 2024-10-03(07:42:02 +0000)
 
 ### Other
