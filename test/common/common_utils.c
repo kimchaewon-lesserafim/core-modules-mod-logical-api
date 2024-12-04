@@ -429,3 +429,16 @@ exit:
     amxc_var_delete(&b);
     return rv;
 }
+
+const char* skip_prefix(const char* path) {
+    const char* prefix = "Device.";
+
+    when_str_empty(path, exit);
+
+    if(strstr(path, prefix) == &path[0]) {
+        path = &path[strlen(prefix)];
+    }
+
+exit:
+    return path;
+}

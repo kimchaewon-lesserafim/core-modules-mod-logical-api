@@ -1,19 +1,16 @@
 %define {
-    select Device {
+    %persistent object IP {
 
-        %persistent object IP {
-        
-            %persistent bool IPv4Enable;
+        %persistent bool IPv4Enable;
 
-            %persistent bool IPv6Enable;
-        }
+        %persistent bool IPv6Enable;
     }
 }
 
 %define {
-    select Device.IP {
+    select IP {
         %persistent object Interface[] {
-            
+
             %persistent bool Enable;
 
             %persistent bool IPv4Enable;
@@ -37,7 +34,7 @@
 }
 
 %define {
-    select Device.IP.Interface {
+    select IP.Interface {
 
         %persistent object IPv4Address[] {
 

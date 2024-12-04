@@ -142,7 +142,7 @@ void test_getwanstatus_dhcp(UNUSED void** state) {
     amxc_var_init(&ret);
     amxc_var_init(&parameters);
     amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
-    component_set_str_param("Device.IP.Interface.2.IPv4Address.1.", amxb_be_who_has("Device."), "AddressingType", "DHCP");
+    component_set_str_param("IP.Interface.2.IPv4Address.1.", amxb_be_who_has("IP."), "AddressingType", "DHCP");
     assert_int_equal(amxd_object_invoke_function(wan_obj, "GetWANStatus", &parameters, &ret), 0);
 
     assert_string_equal(GET_CHAR(&ret, "LinkState"), "Up");
@@ -188,7 +188,7 @@ void test_getwanstatus_static(UNUSED void** state) {
     amxc_var_init(&ret);
     amxc_var_init(&parameters);
     amxc_var_set_type(&parameters, AMXC_VAR_ID_HTABLE);
-    component_set_str_param("Device.IP.Interface.2.IPv4Address.1.", amxb_be_who_has("Device."), "AddressingType", "Static");
+    component_set_str_param("IP.Interface.2.IPv4Address.1.", amxb_be_who_has("IP."), "AddressingType", "Static");
     assert_int_equal(amxd_object_invoke_function(wan_obj, "GetWANStatus", &parameters, &ret), 0);
 
     assert_string_equal(GET_CHAR(&ret, "LinkState"), "Up");

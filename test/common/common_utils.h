@@ -86,6 +86,7 @@ void mod_logical_unittests_teardown(void** state);
 
 int check_expected_amxc_var_t(const LargestIntegralType value, const LargestIntegralType check_value_data);
 void include_dns(void);
+const char* skip_prefix(const char* path);
 
 #define expect_check_set_host(alias, iface, name) do { \
         amxc_var_t* _args = NULL; \

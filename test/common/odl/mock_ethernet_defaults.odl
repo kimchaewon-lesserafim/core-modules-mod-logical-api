@@ -1,5 +1,5 @@
 %populate {
-    object Device.Ethernet.Link {
+    object Ethernet.Link {
         instance add (2, "wan", Name = "wan") {
             parameter Enable = "true";
             parameter LowerLayers = "Device.Bridging.Bridge.1.Port.1.";
@@ -18,6 +18,21 @@
     }
 }
 %populate {
+    object Ethernet.Interface {
+        instance add ("ETH0", Name = "eth0") {
+            parameter Enable = "true";
+            parameter LowerLayers = "";
+        }
+        instance add ("ETH1", Name = "eth1") {
+            parameter Enable = "true";
+            parameter LowerLayers = "";
+        }
+        instance add ("ETH2", Name = "eth2") {
+            parameter Enable = "true";
+            parameter LowerLayers = "";
+        }
+    }
+
     object Device.Ethernet.Interface {
         instance add ("ETH0", Name = "eth0") {
             parameter Enable = "true";

@@ -1,11 +1,10 @@
 %populate {
-    object Device.Routing.Router {
+    object Routing.Router {
         instance add(0, 'main') {
-            
         }
     }
 
-    object Device.Routing.Router.main.IPv4Forwarding {
+    object Routing.Router.main.IPv4Forwarding {
         instance add(0, 'cpe-default',
                      Enable = true,
                      Status = "Enabled",
@@ -16,7 +15,7 @@
         {}
     }
 
-    object Device.Routing.Router.main.IPv6Forwarding {
+    object Routing.Router.main.IPv6Forwarding {
         instance add(0, 'cpe-default',
                      Enable = true,
                      Status = "Enabled",

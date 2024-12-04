@@ -546,7 +546,7 @@ void test_domain_search_list(UNUSED void** state) {
     assert_string_equal(GET_CHAR(&option_params, "Value"),
                         "04686F6D65046172706100");
 
-    ra_pool = component_get_path_instance(amxb_be_who_has("Device."), "Device.RouterAdvertisement.InterfaceSetting.[DNSSL == 'home.arpa']");
+    ra_pool = component_get_path_instance(amxb_be_who_has("RouterAdvertisement."), "RouterAdvertisement.InterfaceSetting.[DNSSL == 'home.arpa']");
     assert_non_null(ra_pool);
 
     amxd_trans_init(&trans);

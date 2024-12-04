@@ -1,5 +1,5 @@
 %populate {
-    object Device.Bridging.Bridge {
+    object Bridging.Bridge {
         instance add ("lan") {
             parameter Enable = true;
             object Port {
@@ -29,7 +29,7 @@
 }
 
 %populate {
-    object Device.Bridging.Bridge {
+    object Bridging.Bridge {
         instance add ("guest") {
             parameter Enable = true;
             object Port {

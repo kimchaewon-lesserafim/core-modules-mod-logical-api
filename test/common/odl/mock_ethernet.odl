@@ -1,12 +1,14 @@
 %define {
+    %persistent object Ethernet {
+    }
+
     select Device {
-        %persistent object Ethernet {
-        }
+        object Ethernet;
     }
 }
 
 %define {
-    select Device.Ethernet {
+    select Ethernet {
         %persistent object Link[] {
 
             %persistent bool Enable;
@@ -25,6 +27,21 @@
 }
 
 %define {
+    select Ethernet {
+        %read-only object Interface[] {
+            bool Enable;
+
+            %unique %key string Alias;
+
+            %unique %key string Name;
+
+            %persistent string LowerLayers {
+                on action validate call check_maximum_length 1024;
+            }
+
+            %persistent string MACAddress;
+        }
+    }
     select Device.Ethernet {
         %read-only object Interface[] {
             bool Enable;

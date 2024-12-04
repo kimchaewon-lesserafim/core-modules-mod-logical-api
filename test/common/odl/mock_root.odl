@@ -1,29 +1,5 @@
 %define{
     object Device;
-
-    object IP{
-        object Interface {}
-    }
-
-    object RouterAdvertisement {
-        object InterfaceSetting {}
-    }
-
-    object Ethernet {
-        object Link {}
-    }
-
-    object Bridging {
-        object Bridge {
-            object Port {}
-        }
-    }
-
-    object Routing {
-        object Router {
-            object IPv4Forwarding {}
-        }
-    }
 }
 
 include "mock_netmodel.odl";

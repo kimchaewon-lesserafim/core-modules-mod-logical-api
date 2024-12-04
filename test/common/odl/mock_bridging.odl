@@ -1,28 +1,26 @@
 
 
 %define {
-    select Device {
-        %persistent object Bridging {
-        
-            %persistent object Bridge[] {
+    %persistent object Bridging {
 
-                %persistent bool Enable;
+        %persistent object Bridge[] {
 
-                %persistent %unique %key string Alias {
-                    on action validate call check_maximum_length 64;
-                }
+            %persistent bool Enable;
+
+            %persistent %unique %key string Alias {
+                on action validate call check_maximum_length 64;
             }
         }
     }
 }
 
 %define {
-    select Device.Bridging {
+    select Bridging {
         select Bridge {
             %persistent object Port[] {
 
                 %persistent bool Enable;
-            
+
                 %persistent %unique %key string Alias {
                     on action validate call check_maximum_length 64;
                 }

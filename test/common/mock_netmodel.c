@@ -94,7 +94,7 @@ amxc_var_t* __wrap_netmodel_getParameters(const char* intf,
         amxc_var_t eth_link_intf;
         amxc_var_init(&eth_link_intf);
 
-        component_get_param(&eth_link_intf, ip_intf, amxb_be_who_has("Device."), "LowerLayers");
+        component_get_param(&eth_link_intf, skip_prefix(ip_intf), amxb_be_who_has("IP."), "LowerLayers");
         amxc_var_add_key(cstring_t, ret, "EthernetLinkInterface", GETP_CHAR(&eth_link_intf, "0.0.LowerLayers"));
         amxc_var_clean(&eth_link_intf);
     } else if(strcmp(flag, "bridge") == 0) {
@@ -103,8 +103,8 @@ amxc_var_t* __wrap_netmodel_getParameters(const char* intf,
         amxc_var_init(&eth_link_intf);
         amxc_var_init(&bridge_intf);
 
-        component_get_param(&eth_link_intf, ip_intf, amxb_be_who_has("Device."), "LowerLayers");
-        component_get_param(&bridge_intf, GETP_CHAR(&eth_link_intf, "0.0.LowerLayers"), amxb_be_who_has("Device."), "LowerLayers");
+        component_get_param(&eth_link_intf, skip_prefix(ip_intf), amxb_be_who_has("IP."), "LowerLayers");
+        component_get_param(&bridge_intf, skip_prefix(GETP_CHAR(&eth_link_intf, "0.0.LowerLayers")), amxb_be_who_has("Bridging."), "LowerLayers");
 
         amxc_var_add_key(cstring_t, ret, "BridgeInterface", GETP_CHAR(&bridge_intf, "0.0.LowerLayers"));
         amxc_var_clean(&eth_link_intf);
@@ -117,10 +117,10 @@ amxc_var_t* __wrap_netmodel_getParameters(const char* intf,
         amxc_var_t* addressing_type = NULL;
 
         amxc_string_init(&search_path, 0);
-        amxc_string_setf(&search_path, "%sIPv4Address.1.", ip_intf);
+        amxc_string_setf(&search_path, "%sIPv4Address.1.", skip_prefix(ip_intf));
         amxc_var_init(&ipv4_addr);
 
-        component_get_parameters(&ipv4_addr, amxc_string_get(&search_path, 0), amxb_be_who_has("Device."));
+        component_get_parameters(&ipv4_addr, amxc_string_get(&search_path, 0), amxb_be_who_has("IP."));
 
         addressing_type = amxc_var_get_key(&ipv4_addr, "AddressingType", AMXC_VAR_FLAG_DEFAULT);
         const char* intf_type = amxc_var_constcast(cstring_t, addressing_type);

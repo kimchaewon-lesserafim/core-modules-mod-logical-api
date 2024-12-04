@@ -1,5 +1,5 @@
 %populate {
-    object Device.IP.Interface {
+    object IP.Interface {
         instance add(2, "wan") {
             parameter Enable = true;
             parameter IPv4Enable = true;
@@ -8,7 +8,7 @@
         }
     }
 
-    object Device.IP.Interface.wan.IPv4Address {
+    object IP.Interface.wan.IPv4Address {
         instance add("wan") {
             parameter Enable = true;
             parameter IPAddress = "192.168.1.1";
@@ -20,7 +20,7 @@
 }
 
 %populate {
-    object Device.IP.Interface {
+    object IP.Interface {
         instance add(3, "lan") {
             parameter Enable = true;
             parameter IPv4Enable = true;
@@ -29,7 +29,7 @@
         }
     }
 
-    object Device.IP.Interface.lan.IPv4Address {
+    object IP.Interface.lan.IPv4Address {
         instance add("lan") {
             parameter Enable = true;
             parameter IPAddress = "192.168.1.1";
@@ -46,7 +46,7 @@
 }
 
 %populate {
-    object Device.IP.Interface {
+    object IP.Interface {
         instance add(4, "guest") {
             parameter Enable = true;
             parameter IPv4Enable = true;
@@ -55,7 +55,7 @@
         }
     }
 
-    object Device.IP.Interface.guest.IPv4Address {
+    object IP.Interface.guest.IPv4Address {
         instance add("guest") {
             parameter Enable = true;
             parameter IPAddress = "192.168.2.1";

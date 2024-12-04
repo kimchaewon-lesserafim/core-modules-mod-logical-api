@@ -1,16 +1,13 @@
 %define {
-    select Device {
+    %persistent object RouterAdvertisement {
+        %persistent bool Enable = True;
 
-        %persistent object RouterAdvertisement {
-            %persistent bool Enable = True;
-     
-            %protected string WANInterface = "Device.Logical.Interface.1.";
-        }
+        %protected string WANInterface = "Device.Logical.Interface.1.";
     }
 }
 
 %define {
-    select Device.RouterAdvertisement {
+    select RouterAdvertisement {
 
         %persistent object InterfaceSetting[] {
             %persistent bool Enable = false;
