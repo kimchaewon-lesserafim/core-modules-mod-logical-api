@@ -120,7 +120,7 @@ char* create_bridge_port(const char* bridge_intf, const char* lower_layer) {
     amxc_var_add_key(cstring_t, &values, "LowerLayers", lower_layer);
     amxc_var_add_key(bool, &values, "Enable", true);
 
-    created_bridge_port = component_add_instance(bridge_port_multi_inst, NULL, &values, device_get_context());
+    created_bridge_port = component_add_instance(bridge_port_multi_inst, NULL, &values, bridging_get_context());
     if(str_empty(created_bridge_port)) {
         SAH_TRACEZ_ERROR(ME, "Failed to created bridge port for LowerLayerInterface %s", lower_layer);
     }
@@ -190,7 +190,7 @@ char* set_dhcpv6_params(const char* curr_pool, const char* new_pool_alias, amxc_
 }
 
 char* set_ra_params(const char* curr_pool, const char* new_pool_alias, amxc_var_t* params) {
-    return update_pool_params(curr_pool, new_pool_alias, params, device_get_context(), "Device.RouterAdvertisement.InterfaceSetting.");
+    return update_pool_params(curr_pool, new_pool_alias, params, ra_get_context(), "RouterAdvertisement.InterfaceSetting.");
 }
 
 int set_dhcp_option(const char* pool, uint32_t option, const char* val, uint8_t ip_version) {

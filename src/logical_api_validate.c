@@ -161,17 +161,17 @@ static bool conflicting_subnet_exists(const char* addr, const char* ip_intf) {
     when_str_empty_trace(addr, exit, ERROR, "IP address in empty");
     when_str_empty_trace(ip_intf, exit, ERROR, "IP interface is empty");
 
-    component_get_param(&result, ip_intf, device_get_context(), "Alias");
+    component_get_param(&result, skip_prefix(ip_intf), ip_get_context(), "Alias");
     alias = GETP_CHAR(&result, "0.0.Alias");
 
     when_str_empty_trace(alias, exit, ERROR, "Couldn't find alias for IP interface %s", ip_intf);
 
     amxc_string_setf(&private_address_search_path,
-                     "Device.IP.Interface.*.IPv4Address.[TypeFlags == '@private' && AddressingType == 'Static' && Alias != '%s'].", alias);
+                     "IP.Interface.*.IPv4Address.[TypeFlags == '@private' && AddressingType == 'Static' && Alias != '%s'].", alias);
 
     amxc_var_clean(&result);
     amxc_var_init(&result);
-    when_failed_trace(multiple_components_get_parameters(&result, amxc_string_get(&private_address_search_path, 0), device_get_context()),
+    when_failed_trace(multiple_components_get_parameters(&result, amxc_string_get(&private_address_search_path, 0), ip_get_context()),
                       exit, ERROR, "Failed to get all private LAN IP addresses");
 
     amxc_var_for_each(var, GETI_ARG(&result, 0)) {

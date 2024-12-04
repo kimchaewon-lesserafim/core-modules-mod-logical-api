@@ -260,12 +260,12 @@ amxd_status_t _SetIPv4Config(amxd_object_t* object,
 
     if(ip_params != NULL) {
         // validate_ip_params
-        if(is_valid_ip_network(ip_params, ip_intf) == 0) {
+        if(is_valid_ip_network(ip_params, skip_prefix(ip_intf)) == 0) {
             rv = amxd_status_invalid_function_argument;
             SAH_TRACEZ_ERROR(ME, "IP parameters are invalid");
             goto exit;
         }
-        when_failed_trace(set_private_ipv4_params(ip_intf, ip_params),
+        when_failed_trace(set_private_ipv4_params(skip_prefix(ip_intf), ip_params),
                           exit, ERROR, "Failed to set private IPv4 parameters for interface %s", ip_intf);
     }
 
@@ -328,14 +328,14 @@ amxd_status_t _SetIPv4ConfigExt(amxd_object_t* object,
         uint32_t index = strtoul(amxc_var_key(ip_config), NULL, 0);
 
         // validate_ip_params and collecting wrong ones
-        if(is_valid_ip_network(ip_config, ip_intf) == 0) {
+        if(is_valid_ip_network(ip_config, skip_prefix(ip_intf)) == 0) {
 
             rv = amxd_status_invalid_function_argument;
             SAH_TRACEZ_ERROR(ME, "IP parameters are invalid");
             goto exit;
         }
 
-        when_failed_trace(set_ipv4_parameters(ip_intf, index, ip_config), exit, ERROR,
+        when_failed_trace(set_ipv4_parameters(skip_prefix(ip_intf), index, ip_config), exit, ERROR,
                           "Failed to update IP config for IP address %d", index);
     }
 
@@ -397,7 +397,7 @@ amxd_status_t _GetIPv4Config(amxd_object_t* object,
     }
 
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
-    when_failed_trace(get_private_ipv4_params(ip_intf, ret), exit, ERROR, "Failed to get private IP parameters");
+    when_failed_trace(get_private_ipv4_params(skip_prefix(ip_intf), ret), exit, ERROR, "Failed to get private IP parameters");
 
     dhcp_params = amxc_var_add_new_key(ret, "DHCPParameters");
     amxc_var_set_type(dhcp_params, AMXC_VAR_ID_HTABLE);
@@ -444,11 +444,11 @@ amxd_status_t _GetIPv4ConfigExt(amxd_object_t* object,
     ip_params = amxc_var_add_key(amxc_llist_t, ret, "IPConfigs", NULL);
     data = amxc_var_add(amxc_htable_t, ip_params, NULL);
 
-    when_failed_trace(get_private_ipv4_params(ip_intf, data), exit, ERROR, "Failed to get private IP parameters");
+    when_failed_trace(get_private_ipv4_params(skip_prefix(ip_intf), data), exit, ERROR, "Failed to get private IP parameters");
     amxc_var_add_key(uint32_t, data, "Index", 1);
 
     data = amxc_var_add(amxc_htable_t, ip_params, NULL);
-    if(get_public_ipv4_params(ip_intf, data) != 0) {
+    if(get_public_ipv4_params(skip_prefix(ip_intf), data) != 0) {
         SAH_TRACEZ_WARNING(ME, "Failed to get public IP parameters");
         amxc_var_delete(&data);
     } else {
@@ -501,7 +501,7 @@ amxd_status_t _SetAlternativeIPv4Config(amxd_object_t* object,
     when_str_empty_trace(ip_intf, exit, ERROR, "Failed to get IP interface");
 
     if(ip_params != NULL) {
-        when_failed_trace(set_public_ipv4_params(ip_intf, ip_params),
+        when_failed_trace(set_public_ipv4_params(skip_prefix(ip_intf), ip_params),
                           exit, ERROR, "Failed to set public IPv4 parameters for interface %s", ip_intf);
     }
 
@@ -530,7 +530,7 @@ amxd_status_t _GetAlternativeIPv4Config(amxd_object_t* object,
     when_str_empty_trace(ip_intf, exit, ERROR, "Could not find IP interface belonging to %s", logical_intf);
 
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
-    when_failed_trace(get_public_ipv4_params(ip_intf, ret), exit, ERROR, "Failed to get public IP parameters");
+    when_failed_trace(get_public_ipv4_params(skip_prefix(ip_intf), ret), exit, ERROR, "Failed to get public IP parameters");
 
     rv = amxd_status_ok;
 
@@ -559,7 +559,7 @@ amxd_status_t _SetIPv6Config(amxd_object_t* object,
     ra_params = collect_ra_params(args, ip_intf);
 
     if(amxc_var_get_key(args, "Enable", AMXC_VAR_FLAG_DEFAULT) != NULL) {
-        when_failed_trace(component_set_bool(ip_intf, device_get_context(), "IPv6Enable", GET_BOOL(args, "Enable")),
+        when_failed_trace(component_set_bool(skip_prefix(ip_intf), ip_get_context(), "IPv6Enable", GET_BOOL(args, "Enable")),
                           exit, ERROR, "Failed to toggle %sIPv6Enable", ip_intf);
     }
 
@@ -639,7 +639,7 @@ amxd_status_t _GetIPv6Config(amxd_object_t* object,
     }
 
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
-    when_failed_trace(get_ipv6_params(ip_intf, ret), exit, ERROR, "Failed to get IPv6 parameters");
+    when_failed_trace(get_ipv6_params(skip_prefix(ip_intf), ret), exit, ERROR, "Failed to get IPv6 parameters");
 
     dhcp_params = amxc_var_add_new_key(ret, "DHCPParameters");
     when_null_trace(dhcp_params, exit, ERROR, "Failed to created DHCP parameters variant");
@@ -672,7 +672,6 @@ amxd_status_t _AddLowerLayerInterface(amxd_object_t* object,
     char* bridge_port = NULL;
     char* bridge_intf = NULL;
     amxc_string_t bridge_port_search_path;
-    amxb_bus_ctx_t* device_contex = device_get_context();
 
     amxc_string_init(&bridge_port_search_path, 0);
 
@@ -690,11 +689,11 @@ amxd_status_t _AddLowerLayerInterface(amxd_object_t* object,
         goto exit;
     }
 
-    amxc_string_setf(&bridge_port_search_path, "Device.Bridging.Bridge.*.Port.[LowerLayers=='%s'].", lower_layer_path);
-    bridge_port = component_get_path_instance(device_contex, amxc_string_get(&bridge_port_search_path, 0));
+    amxc_string_setf(&bridge_port_search_path, "Bridging.Bridge.*.Port.[LowerLayers=='%s'].", lower_layer_path);
+    bridge_port = component_get_path_instance(bridging_get_context(), amxc_string_get(&bridge_port_search_path, 0));
     if(str_empty(bridge_port)) {
         //LowerLayerInterface doesn't belong to any bridge port, so we can add it
-        char* created_bridge_port = create_bridge_port(bridge_intf, lower_layer_path);
+        char* created_bridge_port = create_bridge_port(skip_prefix(bridge_intf), lower_layer_path);
 
         if(str_empty(created_bridge_port)) {
             SAH_TRACEZ_ERROR(ME, "Failed to created bridge port for LowerLayerInterface %s", lower_layer_path);
@@ -731,13 +730,9 @@ amxd_status_t _RemoveLowerLayerInterface(amxd_object_t* object,
     char* ll_bridge_intf = NULL;
     char* bridge_intf = NULL;
     amxc_string_t bridge_port_search_path;
-    amxb_bus_ctx_t* device_contex = device_get_context();
-
 
     amxc_string_init(&bridge_port_search_path, 0);
-    when_null_trace(device_contex, exit, ERROR, "Cannot found context for Device.");
     when_false_trace(is_lan_enabled(amxd_object_get_parent(object)), exit, INFO, "%s is not enabled", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
-
 
     logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
     bridge_intf = get_bridge_intf(logical_intf);
@@ -751,8 +746,8 @@ amxd_status_t _RemoveLowerLayerInterface(amxd_object_t* object,
         goto exit;
     }
 
-    amxc_string_setf(&bridge_port_search_path, "Device.Bridging.Bridge.*.Port.[LowerLayers=='%s'].", lower_layer_path);
-    bridge_port = component_get_path_instance(device_contex, amxc_string_get(&bridge_port_search_path, 0));
+    amxc_string_setf(&bridge_port_search_path, "Bridging.Bridge.*.Port.[LowerLayers=='%s'].", lower_layer_path);
+    bridge_port = component_get_path_instance(bridging_get_context(), amxc_string_get(&bridge_port_search_path, 0));
     bridge_port_path = trim_final_dot(bridge_port);
     if(str_empty(bridge_port_path)) {
         SAH_TRACEZ_WARNING(ME, "LowerLayerInterface %s is not part of a bridge port", lower_layer_path);
@@ -760,15 +755,15 @@ amxd_status_t _RemoveLowerLayerInterface(amxd_object_t* object,
         goto exit;
     }
 
-    amxc_string_setf(&bridge_port_search_path, "Device.Bridging.Bridge.*.Port.['%s' in LowerLayers].", bridge_port_path);
-    ll_bridge_intf = component_get_path_instance(device_contex, amxc_string_get(&bridge_port_search_path, 0));
+    amxc_string_setf(&bridge_port_search_path, "Bridging.Bridge.*.Port.['Device.%s' in LowerLayers].", bridge_port_path);
+    ll_bridge_intf = component_get_path_instance(bridging_get_context(), amxc_string_get(&bridge_port_search_path, 0));
 
     if(str_empty(ll_bridge_intf)) {
         // LowerLayerInterface is not part of a bridge interface, so we can't remove it
         rv = amxd_status_invalid_function_argument;
-    } else if(strcmp(ll_bridge_intf, bridge_intf) == 0) {
+    } else if(strcmp(ll_bridge_intf, skip_prefix(bridge_intf)) == 0) {
         // LowerLayerInterface is part of the bridge interface, remove it
-        if(component_del_instance(bridge_port_path, device_contex) == 0) {
+        if(component_del_instance(bridge_port_path, bridging_get_context()) == 0) {
             rv = amxd_status_ok;
         }
     } else {

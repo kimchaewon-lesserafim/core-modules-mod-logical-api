@@ -85,13 +85,13 @@ int get_ra_params(const char* intf, amxc_var_t* ret) {
     amxc_var_t ra_params;
 
     amxc_string_init(&search_path, 0);
-    amxc_string_setf(&search_path, "Device.RouterAdvertisement.InterfaceSetting.[Interface == '%s'].", intf);
+    amxc_string_setf(&search_path, "RouterAdvertisement.InterfaceSetting.[Interface == '%s'].", intf);
     amxc_var_init(&ra_params);
 
     when_str_empty_trace(intf, exit, ERROR, "Interface is empty, can't get RA parameters");
     when_null_trace(ret, exit, ERROR, "Return variant is NULL");
 
-    when_failed_trace(component_get_parameters(&ra_params, amxc_string_get(&search_path, 0), device_get_context()),
+    when_failed_trace(component_get_parameters(&ra_params, amxc_string_get(&search_path, 0), ra_get_context()),
                       exit, ERROR, "Failed to fetch RA parameters for interface %s", intf);
 
     amxc_var_add_key(bool, ret, "RAEnable", GET_BOOL(&ra_params, "Enable"));
@@ -217,7 +217,7 @@ int get_device_macaddr(const char* device, amxc_var_t* ret) {
     when_str_empty_trace(device, exit, ERROR, "Device is empty");
     when_null_trace(ret, exit, ERROR, "Return variant is NULL");
 
-    when_failed_trace(component_get_parameters(&device_params, device, device_get_context()),
+    when_failed_trace(component_get_parameters(&device_params, device, amxb_be_who_has(device)),
                       exit, ERROR, "Failed to fetch parameters for device %s", device);
 
     amxc_var_add_key(cstring_t, ret, "MACAddress", GET_CHAR(&device_params, "MACAddress"));
@@ -266,9 +266,9 @@ char* get_ra_pool(const char* ip_intf) {
 
     amxc_string_init(&query, 0);
     when_str_empty(ip_intf, exit);
-    amxc_string_setf(&query, "Device.RouterAdvertisement.InterfaceSetting.[Interface=='%s'].", ip_intf);
+    amxc_string_setf(&query, "RouterAdvertisement.InterfaceSetting.[Interface=='%s'].", ip_intf);
 
-    pool_ref = component_get_path_instance(device_get_context(), amxc_string_get(&query, 0));
+    pool_ref = component_get_path_instance(ra_get_context(), amxc_string_get(&query, 0));
 exit:
     amxc_string_clean(&query);
     return pool_ref;
@@ -437,8 +437,8 @@ int get_remote_v6_gateway(amxc_var_t* ret) {
 
     when_null_trace(ret, exit, ERROR, "Return variant is NULL");
 
-    rv = amxb_get(device_get_context(),
-                  "Device.Routing.Router.1.IPv6Forwarding.[DestIPPrefix=='::/0' && NextHop != '' && Status == 'Enabled'].",
+    rv = amxb_get(routing_get_context(),
+                  "Routing.Router.1.IPv6Forwarding.[DestIPPrefix=='::/0' && NextHop != '' && Status == 'Enabled'].",
                   0,
                   &gateway_data,
                   3);
@@ -462,9 +462,9 @@ int get_remote_gateway(const char* ip_intf, amxc_var_t* ret) {
     when_str_empty_trace(ip_intf, exit, ERROR, "IP interface cannot be empty");
 
     amxc_string_setf(&query,
-                     "Device.Routing.Router.1.IPv4Forwarding.[DestIPAddress=='0.0.0.0' && DestSubnetMask == '0.0.0.0' && Status == 'Enabled' && Interface == '%s'].", ip_intf);
+                     "Routing.Router.1.IPv4Forwarding.[DestIPAddress=='0.0.0.0' && DestSubnetMask == '0.0.0.0' && Status == 'Enabled' && Interface == '%s'].", ip_intf);
 
-    rv = amxb_get(device_get_context(),
+    rv = amxb_get(routing_get_context(),
                   amxc_string_get(&query, 0),
                   0,
                   &gateway_data,

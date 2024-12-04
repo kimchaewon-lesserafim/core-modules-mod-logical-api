@@ -203,11 +203,11 @@ static void WANStatus_fill_link_and_mac_info(amxc_var_t* wan_status, amxc_var_t*
     if((eth_intf == NULL) && (gpon_intf != NULL)) {
         amxc_var_add_key(cstring_t, wan_status, "LinkType", "Gpon");
         amxc_var_add_key(cstring_t, wan_status, "LinkState", get_status(gpon_intf, true) ? "Up" : "Down");
-        get_device_macaddr(gpon_intf, wan_status);
+        get_device_macaddr(skip_prefix(gpon_intf), wan_status);
     } else if((gpon_intf == NULL) && (eth_intf != NULL)) {
         amxc_var_add_key(cstring_t, wan_status, "LinkType", "Ethernet");
         amxc_var_add_key(cstring_t, wan_status, "LinkState", get_status(eth_intf, false) ? "Up" : "Down");
-        get_device_macaddr(eth_intf, wan_status);
+        get_device_macaddr(skip_prefix(eth_intf), wan_status);
     } else {
         amxc_var_add_key(cstring_t, wan_status, "LinkType", "Unknown");
         amxc_var_add_key(cstring_t, wan_status, "LinkState", "Down");

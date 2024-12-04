@@ -275,6 +275,18 @@ amxb_bus_ctx_t* device_get_context(void) {
     return amxb_be_who_has("Device.");
 }
 
+amxb_bus_ctx_t* bridging_get_context(void) {
+    return amxb_be_who_has("Bridging.");
+}
+
+amxb_bus_ctx_t* routing_get_context(void) {
+    return amxb_be_who_has("Routing.");
+}
+
+amxb_bus_ctx_t* ip_get_context(void) {
+    return amxb_be_who_has("IP.");
+}
+
 char* get_multi_instance_obj(const char* instance_obj_path) {
     amxd_path_t multi_instance_obj_path;
     char* return_path = NULL;
@@ -342,4 +354,18 @@ amxc_string_t* join_strings_csv(const char* str1, const char* str2) {
         }
     }
     return result;
+}
+
+const char* skip_prefix(const char* path) {
+    const char* prefix = "Device.";
+    size_t len = strlen(prefix);
+
+    when_str_empty(path, exit);
+
+    if(strncmp(path, prefix, len) == 0) {
+        path += len;
+    }
+
+exit:
+    return path;
 }

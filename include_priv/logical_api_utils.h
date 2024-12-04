@@ -88,6 +88,9 @@ amxb_bus_ctx_t* device_get_context(void);
 amxb_bus_ctx_t* ra_get_context(void);
 amxb_bus_ctx_t* dhcpv4_get_context(void);
 amxb_bus_ctx_t* dhcpv6_get_context(void);
+amxb_bus_ctx_t* bridging_get_context(void);
+amxb_bus_ctx_t* routing_get_context(void);
+amxb_bus_ctx_t* ip_get_context(void);
 
 amxc_var_t* find_ip_intfs(const char* intf);
 amxc_var_t* find_eth_link_intfs(const char* intf);
@@ -113,6 +116,7 @@ amxd_trans_t* trans_create(const amxd_object_t* const object);
 bool iface_has_tag(amxd_object_t* iface_obj, const char* tag);
 
 amxc_string_t* join_strings_csv(const char* str1, const char* str2);
+const char* skip_prefix(const char* path);
 
 #ifdef __cplusplus
 }
