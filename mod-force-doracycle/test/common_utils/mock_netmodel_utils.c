@@ -63,7 +63,10 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-#include <amxc/amxc_macros.h>
+#include <amxc/amxc.h>
+#include <amxp/amxp.h>
+#include <amxd/amxd_types.h>
+#include <amxb/amxb.h>
 
 #include "mock_netmodel_utils.h"
 
@@ -91,4 +94,8 @@ amxc_var_t* __wrap_netmodel_getIntfs(const char* const interface,
     }
 
     return ret;
+}
+
+amxb_bus_ctx_t* __wrap_netmodel_get_amxb_bus(void) {
+    return amxb_be_who_has("NetModel.");
 }

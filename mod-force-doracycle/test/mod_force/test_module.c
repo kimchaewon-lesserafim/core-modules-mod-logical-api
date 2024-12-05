@@ -100,8 +100,8 @@ void test_toggle(UNUSED void** state) {
     int retval = 1;
     amxc_var_t data;
     amxc_var_t ret;
-    amxd_object_t* eth_obj = amxd_dm_findf(amxut_bus_dm(), "Device.Ethernet.Link.dummy-ethernet.");
-    amxd_object_t* wifi_obj = amxd_dm_findf(amxut_bus_dm(), "Device.WiFi.SSID.dummy-wifi.");
+    amxd_object_t* eth_obj = amxd_dm_findf(amxut_bus_dm(), "Ethernet.Link.dummy-ethernet.");
+    amxd_object_t* wifi_obj = amxd_dm_findf(amxut_bus_dm(), "WiFi.SSID.dummy-wifi.");
 
     amxc_var_init(&data);
     amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);

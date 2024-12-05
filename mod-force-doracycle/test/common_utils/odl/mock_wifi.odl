@@ -1,18 +1,16 @@
 %define {
-    select Device {
-        object WiFi {
-            object SSID[] {
-                %unique %key string Alias;
-                %unique %key string Name;
-                bool Enable;
-                string Status = "Down";
-            }
+    object WiFi {
+        object SSID[] {
+            %unique %key string Alias;
+            %unique %key string Name;
+            bool Enable;
+            string Status = "Down";
         }
     }
 }
 
 %populate {
-    object Device.WiFi.SSID {
+    object WiFi.SSID {
         instance add (Alias = "dummy-wifi", Name = "wifi_dummy") {
             parameter Enable = "true";
             parameter Status = "Up";

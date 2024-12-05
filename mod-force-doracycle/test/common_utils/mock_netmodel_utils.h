@@ -79,6 +79,8 @@ amxc_var_t* __wrap_netmodel_getIntfs(const char* const interface,
                                      const char* const flag,
                                      const char* const traverse);
 
+amxb_bus_ctx_t* __wrap_netmodel_get_amxb_bus(void);
+
 #ifdef __cplusplus
 }
 #endif

@@ -9,7 +9,8 @@ WRAP_FUNC=-Wl,--wrap=
 MOCK_WRAP= netmodel_getIntfs \
 		   amxb_be_who_has \
 		   amxb_get \
-		   amxp_timer_start
+		   amxp_timer_start \
+		   netmodel_get_amxb_bus
 
 LDFLAGS += -g $(addprefix $(WRAP_FUNC),$(MOCK_WRAP))
 

@@ -78,7 +78,6 @@
 
 static amxd_dm_t* dm = NULL;
 static amxo_parser_t* parser = NULL;
-static const char* odl_mock_device = "../common_utils/odl/mock_device.odl";
 static const char* odl_mock_ethernet = "../common_utils/odl/mock_ethernet.odl";
 static const char* odl_mock_wifi = "../common_utils/odl/mock_wifi.odl";
 
@@ -94,7 +93,6 @@ int test_setup(void** state) {
     root = amxd_dm_get_root(dm);
     assert_non_null(root);
 
-    assert_int_equal(amxo_parser_parse_file(parser, odl_mock_device, root), 0);
     assert_int_equal(amxo_parser_parse_file(parser, odl_mock_ethernet, root), 0);
     assert_int_equal(amxo_parser_parse_file(parser, odl_mock_wifi, root), 0);
 
