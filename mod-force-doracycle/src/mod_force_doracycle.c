@@ -83,6 +83,27 @@
 
 /**
  * @brief
+ * Returns the given string without the "Device." prefix
+ *
+ * @param path The string from which the "Device." prefix should be removed
+ * @return Pointer to the beginning of the string without Device., or path if the given path is empty
+ */
+static const char* skip_prefix(const char* path) {
+    const char* prefix = "Device.";
+    size_t len = strlen(prefix);
+
+    when_str_empty(path, exit);
+
+    if(strncmp(path, prefix, len) == 0) {
+        path += len;
+    }
+
+exit:
+    return path;
+}
+
+/**
+ * @brief
  * Callback function of the timer to enable back the lowermost interface.
  *
  * @param local_timer Timer that called the function
@@ -212,7 +233,7 @@ static int toggle_intf(amxb_bus_ctx_t* netmodel_bus, amxb_bus_ctx_t* intf_bus, c
     when_failed_trace(r, exit, ERROR, "Problem setting alias path string for NetModel");
     r = amxb_get(netmodel_bus, amxc_string_get(&path, 0), 0, &ret, 10);
     when_failed_trace(r, exit, ERROR, "Problem getting NetModel data for the interface");
-    intf_path = GETP_CHAR(&ret, "0.0.InterfacePath");
+    intf_path = skip_prefix(GETP_CHAR(&ret, "0.0.InterfacePath"));
     when_str_empty_trace(intf_path, exit, ERROR, "Problem getting the interface path");
 
     r = create_down_subscription(intf_bus, intf_path);
@@ -240,7 +261,7 @@ exit:
  */
 static int toggle_intfs(amxc_var_t* list_intf, const char* dm_entry) {
     int r = 1;
-    amxb_bus_ctx_t* netmodel_ctx = amxb_be_who_has("NetModel.");
+    amxb_bus_ctx_t* netmodel_ctx = netmodel_get_amxb_bus();
     amxb_bus_ctx_t* ctx = NULL;
 
     when_str_empty_trace(dm_entry, exit, ERROR, "No data model entry given");
@@ -280,12 +301,12 @@ int force_lowermost_layer_toggle(UNUSED const char* function_name,
     when_str_empty_trace(intf_path, exit, ERROR, "No interface path given");
 
     list_intf = netmodel_getIntfs(intf_path, "up && eth_intf", netmodel_traverse_down);
-    r = toggle_intfs(list_intf, "Device.Ethernet.");
+    r = toggle_intfs(list_intf, "Ethernet.");
     amxc_var_delete(&list_intf);
     when_failed_trace(r, exit, ERROR, "Toggle of Ethernet lowermost layer failed");
 
     list_intf = netmodel_getIntfs(intf_path, "up && ssid", netmodel_traverse_down);
-    r = toggle_intfs(list_intf, "Device.WiFi.");
+    r = toggle_intfs(list_intf, "WiFi.");
     amxc_var_delete(&list_intf);
     when_failed_trace(r, exit, ERROR, "Toggle of WiFi lowermost layer failed");
 exit:
