@@ -1,3 +1,9 @@
+mod-logical-api (0.8.10) unstable; urgency=medium
+
+  * [TR181-Logical] Avoid using Device. prefix when not
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 06 Dec 2024 13:29:37 +0000
+
 mod-logical-api (0.8.9) unstable; urgency=medium
 
   * [Logical] start logical plugin when dhcpvx server are not present

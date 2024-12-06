@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.10 - 2024-12-06(13:29:36 +0000)
+
+### Other
+
+- [TR181-Logical] Avoid using Device. prefix when not
+
 ## Release v0.8.9 - 2024-11-07(17:50:29 +0000)
 
 ### Other
