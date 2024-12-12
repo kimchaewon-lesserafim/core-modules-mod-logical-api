@@ -418,8 +418,7 @@ void dns_set_domain_name(amxd_object_t* lan_obj, const char* domain_name) {
     logical_if = amxd_object_get_path(amxd_object_findf(lan_obj, "^"), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
     when_str_empty_trace(logical_if, exit, ERROR, "Couldn't find logical interface");
 
-    // Limitation: Only works if DNS and Logical use the same prefix
-    amxc_string_setf(&search_path, "DNS.Relay.%sConfig.[Interface=='Device.%s'].", logical_get_prefix(), logical_if);
+    amxc_string_setf(&search_path, "DNS.Relay.Config.[Interface=='Device.%s'].", logical_if);
     component_set_str_param(amxc_string_get(&search_path, 0), bus, "DomainName", domain_name);
 
 exit:
