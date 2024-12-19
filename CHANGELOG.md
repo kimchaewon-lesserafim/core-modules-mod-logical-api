@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.11 - 2024-12-19(13:23:18 +0000)
+
+### Other
+
+- DNS domain name can no longer be set after data model changes
+
 ## Release v0.8.10 - 2024-12-06(13:29:36 +0000)
 
 ### Other
