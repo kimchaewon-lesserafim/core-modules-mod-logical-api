@@ -128,7 +128,6 @@ static void wait_done_cb(UNUSED const char* const signal,
 
 static amxd_status_t dns_get_context(amxb_bus_ctx_t** bus) {
     amxd_status_t rv = amxd_status_object_not_found;
-    SAH_TRACEZ_ERROR(ME, "waiting for DNS");
 
     *bus = amxb_be_who_has("DNS.");
     if(*bus == NULL) {
