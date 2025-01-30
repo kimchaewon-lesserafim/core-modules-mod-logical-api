@@ -84,28 +84,6 @@ typedef struct _lan_info {
     char* ip_intf;
 } lan_info_t;
 
-static int is_dot(int c) {
-    return (c == '.') ? 1 : 0;
-}
-
-/**
- * @brief Function to trim the trailing dot from a char string if there is one
- * @param path char string containing the path that should have the dot removed
- * @return returns pointer to a string buffer containing the path string without a trailing dot
- * @note This function allocates memory to store the trimmed path. The memory needs to be freed using "free" if not needed anymore
- */
-static char* trim_final_dot(const char* path) {
-    amxc_string_t trimmed_path;
-    amxc_string_init(&trimmed_path, 0);
-
-    when_str_empty_trace(path, exit, ERROR, "No path given to trim");
-
-    amxc_string_set(&trimmed_path, path);
-    amxc_string_trimr(&trimmed_path, is_dot);
-exit:
-    return amxc_string_take_buffer(&trimmed_path);
-}
-
 static void lan_info_ctor(amxd_object_t* object) {
     lan_info_t* lan_info = NULL;
 

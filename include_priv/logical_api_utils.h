@@ -117,6 +117,7 @@ bool iface_has_tag(amxd_object_t* iface_obj, const char* tag);
 
 amxc_string_t* join_strings_csv(const char* str1, const char* str2);
 const char* skip_prefix(const char* path);
+char* trim_final_dot(const char* path);
 
 #ifdef __cplusplus
 }

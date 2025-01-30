@@ -415,7 +415,7 @@ void dns_set_domain_name(amxd_object_t* lan_obj, const char* domain_name) {
     rv = dns_get_context(&bus);
     when_failed(rv, exit);
 
-    logical_if = amxd_object_get_path(amxd_object_findf(lan_obj, "^"), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    logical_if = amxd_object_get_path(amxd_object_findf(lan_obj, "^"), AMXD_OBJECT_INDEXED);
     when_str_empty_trace(logical_if, exit, ERROR, "Couldn't find logical interface");
 
     amxc_string_setf(&search_path, "DNS.Relay.Config.[Interface=='Device.%s'].", logical_if);

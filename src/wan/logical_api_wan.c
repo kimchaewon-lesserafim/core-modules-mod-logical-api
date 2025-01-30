@@ -357,10 +357,11 @@ static void WANStatus_fill_dnsserver_info(amxc_var_t* wan_status, amxc_var_t* in
     amxc_var_t* ipv4_dns_list = NULL;
     amxc_var_t* ipv6_dns_list = NULL;
     amxc_string_t str;
+    char* logical_intf = trim_final_dot(GET_CHAR(intf_info, "LogicalIntf"));
 
     amxc_string_init(&str, 0);
 
-    amxc_string_setf(&str, "DNS.Relay.Forwarding.[Interface=='Device.%s' && Status == 'Enabled'].DNSServer", GET_CHAR(intf_info, "LogicalIntf"));
+    amxc_string_setf(&str, "DNS.Relay.Forwarding.[Interface=='Device.%s' && Status == 'Enabled'].DNSServer", logical_intf);
 
     dnsserver_lists = amxc_var_add_key(amxc_htable_t, wan_status, "DNSServers", NULL);
     ipv4_dns_list = amxc_var_add_key(amxc_llist_t, dnsserver_lists, "v4", NULL);
@@ -369,6 +370,7 @@ static void WANStatus_fill_dnsserver_info(amxc_var_t* wan_status, amxc_var_t* in
     get_dns_servers(amxc_string_get(&str, 0), ipv4_dns_list, ipv6_dns_list);
 
     amxc_string_clean(&str);
+    free(logical_intf);
 }
 
 amxd_status_t _GetWANStatus(amxd_object_t* object,
