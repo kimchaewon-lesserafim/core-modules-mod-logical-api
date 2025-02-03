@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.12 - 2025-02-03(11:17:08 +0000)
+
+### Fixes
+
+- - [Terminating dot][tr181][mod-logical-api] fix DNS
+
+### Other
+
+- adapt synt to prpl-foundation
+
 ## Release v0.8.11 - 2024-12-19(13:23:18 +0000)
 
 ### Other

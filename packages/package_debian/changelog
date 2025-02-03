@@ -1,3 +1,10 @@
+mod-logical-api (0.8.12) unstable; urgency=medium
+
+  * - [Terminating dot][tr181][mod-logical-api] fix DNS
+  * adapt synt to prpl-foundation
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 03 Feb 2025 11:17:09 +0000
+
 mod-logical-api (0.8.11) unstable; urgency=medium
 
   * DNS domain name can no longer be set after data model changes
