@@ -4,7 +4,7 @@
          * Contains WAN specific data and functions for this interface.
          * @version 1.0
          */
-        object '${prefix_}WAN' {
+        object '${global_vendor_prefix_}WAN' {
             on action destroy call wan_destroy;
 
             /**

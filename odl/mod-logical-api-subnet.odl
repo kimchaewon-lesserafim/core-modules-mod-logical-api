@@ -5,7 +5,7 @@
          * API for creating and deleting subnets.
          * @version 1.0
          */
-        %persistent object '${prefix_}Subnet' {
+        %persistent object '${global_vendor_prefix_}Subnet' {
             /**
              * This function should create the correct interface hierarchy for the new LAN interface.
              * It will search for the corresponding interface instances using the Alias and link them correctly or, if those instances don't exist,

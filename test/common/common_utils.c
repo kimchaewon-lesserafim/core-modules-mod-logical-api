@@ -345,7 +345,7 @@ static void include_odl(const char* odl_file) {
     parser = amxut_bus_parser();
 
     amxc_string_init(&odl, 0);
-    amxc_string_set(&odl, "%config{prefix_=\"\"; import-dirs=[\".\",\"../../output/x86_64-linux-gnu/coverage/\"]; include-dirs=[\".\",\"../../odl\",\"../common/odl\"];} include \"");
+    amxc_string_set(&odl, "%config{global_vendor_prefix_=\"\"; import-dirs=[\".\",\"../../output/x86_64-linux-gnu/coverage/\"]; include-dirs=[\".\",\"../../odl\",\"../common/odl\"];} include \"");
     amxc_string_appendf(&odl, "%s\";", odl_file);
     rv = amxo_parser_parse_string(parser, amxc_string_get(&odl, 0), amxd_dm_get_root(amxut_bus_dm()));
     if(0 != rv) {
