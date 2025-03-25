@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.13 - 2025-03-25(08:12:44 +0000)
+
+### Other
+
+- [Module][mod_logical-api] Prefix should be a global variable
+
 ## Release v0.8.12 - 2025-02-03(11:17:08 +0000)
 
 ### Fixes
