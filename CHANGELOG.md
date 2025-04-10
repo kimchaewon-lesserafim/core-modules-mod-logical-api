@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.14 - 2025-04-10(13:46:37 +0000)
+
+### Other
+
+- [tr181-logical] "Protocol" remains "DHCP" after changing WAN address to "Static"
+
 ## Release v0.8.13 - 2025-03-25(08:12:44 +0000)
 
 ### Other

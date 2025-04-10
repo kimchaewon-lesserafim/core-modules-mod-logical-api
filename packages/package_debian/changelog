@@ -1,3 +1,9 @@
+mod-logical-api (0.8.14) unstable; urgency=medium
+
+  * [tr181-logical] "Protocol" remains "DHCP" after changing WAN address to "Static"
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 10 Apr 2025 13:46:37 +0000
+
 mod-logical-api (0.8.13) unstable; urgency=medium
 
   * [Module][mod_logical-api] Prefix should be a global variable
