@@ -230,7 +230,7 @@ static protocol_t WANStatus_fill_protocol_info(amxc_var_t* wan_status, amxc_var_
     } else if(netmodel_hasFlag(ip_intf, "ppp", NULL, netmodel_traverse_down)) {
         protocol_v4 = PPP_PROTOCOL;
         amxc_var_add_key(cstring_t, wan_status, "Protocol", "PPP");
-    } else if(netmodel_hasFlag(ip_intf, "dhcpv4", NULL, netmodel_traverse_down)) {
+    } else if(netmodel_hasFlag(ip_intf, "dhcpv4-up", NULL, netmodel_traverse_down)) {
         protocol_v4 = DHCP_PROTOCOL;
         amxc_var_add_key(cstring_t, wan_status, "Protocol", "DHCP");
     } else if(netmodel_hasFlag(ip_intf, "ipv4-up", NULL, netmodel_traverse_down)) {

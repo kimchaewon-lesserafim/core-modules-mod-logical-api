@@ -252,7 +252,7 @@ bool __wrap_netmodel_hasFlag(UNUSED const char* intf, const char* flag, UNUSED c
 
     if((strcmp(intf, "ip-wan_ppp") == 0) && (strcmp(flag, "ppp") == 0)) {
         rv = true;
-    } else if((strcmp(intf, "ip-wan_dhcp") == 0) && ((strcmp(flag, "dhcpv4") == 0) || (strcmp(flag, "dhcpv6") == 0))) {
+    } else if((strcmp(intf, "ip-wan_dhcp") == 0) && ((strcmp(flag, "dhcpv4-up") == 0) || (strcmp(flag, "dhcpv6") == 0))) {
         rv = true;
     } else if((strcmp(intf, "ip-wan_static") == 0) && (strcmp(flag, "ipv4-up") == 0)) {
         rv = true;
