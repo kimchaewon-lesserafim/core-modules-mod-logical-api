@@ -8,7 +8,7 @@
         instance add(0, 'cpe-default',
                      Enable = true,
                      Status = "Enabled",
-                     Interface = "Device.IP.Interface.2.",
+                     Interface = "Device.IP.Interface.2",
                      DestIPAddress = "0.0.0.0",
                      DestSubnetMask = "0.0.0.0",
                      GatewayIPAddress = "192.168.17.89")
@@ -19,7 +19,7 @@
         instance add(0, 'cpe-default',
                      Enable = true,
                      Status = "Enabled",
-                     Interface = "Device.IP.Interface.2.",
+                     Interface = "Device.IP.Interface.2",
                      DestIPPrefix = "::/0",
                      NextHop = "fe80::10/128")
         {}

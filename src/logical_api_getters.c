@@ -454,6 +454,7 @@ int get_remote_gateway(const char* ip_intf, amxc_var_t* ret) {
     int rv = -1;
     amxc_var_t gateway_data;
     amxc_string_t query;
+    char* ip_intf_trim = NULL;
 
     amxc_var_init(&gateway_data);
     amxc_string_init(&query, 0);
@@ -461,8 +462,10 @@ int get_remote_gateway(const char* ip_intf, amxc_var_t* ret) {
     when_null_trace(ret, exit, ERROR, "Return variant is NULL");
     when_str_empty_trace(ip_intf, exit, ERROR, "IP interface cannot be empty");
 
+    ip_intf_trim = trim_final_dot(ip_intf);
+
     amxc_string_setf(&query,
-                     "Routing.Router.1.IPv4Forwarding.[DestIPAddress=='0.0.0.0' && DestSubnetMask == '0.0.0.0' && Status == 'Enabled' && Interface == '%s'].", ip_intf);
+                     "Routing.Router.1.IPv4Forwarding.[DestIPAddress=='0.0.0.0' && DestSubnetMask == '0.0.0.0' && Status == 'Enabled' && Interface == '%s'].", ip_intf_trim);
 
     rv = amxb_get(routing_get_context(),
                   amxc_string_get(&query, 0),
@@ -476,5 +479,6 @@ int get_remote_gateway(const char* ip_intf, amxc_var_t* ret) {
 exit:
     amxc_var_clean(&gateway_data);
     amxc_string_clean(&query);
+    free(ip_intf_trim);
     return rv;
 }
