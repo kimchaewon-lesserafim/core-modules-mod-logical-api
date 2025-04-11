@@ -1,3 +1,9 @@
+mod-logical-api (0.8.15) unstable; urgency=medium
+
+  * - [tr181-logical] "RemoteGateway" not presented after changing WAN address to "Static"
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 11 Apr 2025 12:09:56 +0000
+
 mod-logical-api (0.8.14) unstable; urgency=medium
 
   * [tr181-logical] "Protocol" remains "DHCP" after changing WAN address to "Static"

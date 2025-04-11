@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.15 - 2025-04-11(12:09:56 +0000)
+
+### Fixes
+
+- - [tr181-logical] "RemoteGateway" not presented after changing WAN address to "Static"
+
 ## Release v0.8.14 - 2025-04-10(13:46:37 +0000)
 
 ### Other
