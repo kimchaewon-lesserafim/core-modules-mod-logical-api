@@ -2,12 +2,12 @@
     object Logical.Interface {
         instance add (Alias = "wan") {
             parameter 'Enable' = true;
-            parameter 'LowerLayers' = "Device.IP.Interface.2.";
+            parameter 'LowerLayers' = "Device.IP.Interface.2";
             parameter 'Tags' = "wan";
         }
         instance add (Alias = "lan") {
             parameter 'Enable' = true;
-            parameter 'LowerLayers' = "Device.IP.Interface.3.";
+            parameter 'LowerLayers' = "Device.IP.Interface.3";
             parameter 'Tags' = "lan";
             object LAN.HostName {
                 instance add (Alias = "hostname-1") {
@@ -17,22 +17,22 @@
         }
         instance add (Alias = "guest") {
             parameter 'Enable' = true;
-            parameter 'LowerLayers' = "Device.IP.Interface.4.";
+            parameter 'LowerLayers' = "Device.IP.Interface.4";
             parameter 'Tags' = "lan";
         }
         instance add (Alias = "wan_ppp") {
             parameter 'Enable' = true;
-            parameter 'LowerLayers' = "Device.IP.Interface.2.";
+            parameter 'LowerLayers' = "Device.IP.Interface.2";
             parameter 'Tags' = "wan";
         }
         instance add (Alias = "wan_dhcp") {
             parameter 'Enable' = true;
-            parameter 'LowerLayers' = "Device.IP.Interface.2.";
+            parameter 'LowerLayers' = "Device.IP.Interface.2";
             parameter 'Tags' = "wan";
         }
         instance add (Alias = "wan_static") {
             parameter 'Enable' = true;
-            parameter 'LowerLayers' = "Device.IP.Interface.2.";
+            parameter 'LowerLayers' = "Device.IP.Interface.2";
             parameter 'Tags' = "wan";
         }
     }

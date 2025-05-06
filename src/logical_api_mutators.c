@@ -87,7 +87,7 @@ int set_ipv4_parameters(const char* intf, uint32_t addr_idx, amxc_var_t* params)
     amxc_string_t ip_addr_path;
 
     amxc_string_init(&ip_addr_path, 0);
-    amxc_string_setf(&ip_addr_path, "%sIPv4Address.%u.", intf, addr_idx);
+    amxc_string_setf(&ip_addr_path, "%s.IPv4Address.%u.", intf, addr_idx);
 
     when_str_empty_trace(intf, exit, ERROR, "IP interface is empty, can't set IPv4 parameters");
     when_null_trace(params, exit, ERROR, "No IP parameters provided to update IPv4 address instance %s", amxc_string_get(&ip_addr_path, 0));
@@ -281,7 +281,7 @@ void set_ipv6_dsl(amxd_object_t* object) {
     char* domain_name = NULL;
     amxc_string_t* combined_domains = NULL;
 
-    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED);
     when_str_empty_trace(logical_intf, exit, ERROR, "Couldn't find logical interface");
 
     ip_intf = get_ip_intf(logical_intf);
@@ -325,7 +325,7 @@ void set_ipv4_dsl(amxd_object_t* object) {
     char* dhcpv4_pool = NULL;
     char* dsl = NULL;
 
-    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED);
     when_str_empty_trace(logical_intf, exit, ERROR, "Couldn't find logical interface");
 
     ip_intf = get_ip_intf(logical_intf);
@@ -354,7 +354,7 @@ void set_domain_name(amxd_object_t* object) {
     char* dhcpv4_pool = NULL;
     char* domain_name = NULL;
 
-    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED);
     when_str_empty_trace(logical_intf, exit, ERROR, "Couldn't find logical interface");
 
     ip_intf = get_ip_intf(logical_intf);

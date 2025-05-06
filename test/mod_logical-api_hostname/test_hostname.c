@@ -107,7 +107,7 @@ void test_hostname(UNUSED void** state) {
 
     assert_non_null(hostname_multi_inst_obj);
 
-    expect_check_set_host("myhost", "Device.Logical.Interface.2.", "prplOS");
+    expect_check_set_host("myhost", "Device.Logical.Interface.2", "prplOS");
     amxd_trans_select_object(trans, hostname_multi_inst_obj);
     amxd_trans_add_inst(trans, 0, "myhost");
     assert_int_equal(amxd_trans_apply(trans, amxut_bus_dm()), 0);
@@ -131,7 +131,7 @@ void test_hostname(UNUSED void** state) {
     amxd_trans_clean(trans);
     amxut_bus_handle_events();
 
-    expect_check_set_host("myhost", "Device.Logical.Interface.2.", "newhostname");
+    expect_check_set_host("myhost", "Device.Logical.Interface.2", "newhostname");
     amxd_trans_select_object(trans, hostname_obj);
     amxd_trans_set_value(bool, trans, "Enable", true);
     assert_int_equal(amxd_trans_apply(trans, amxut_bus_dm()), 0);
@@ -145,7 +145,7 @@ void test_hostname(UNUSED void** state) {
     amxd_trans_clean(trans);
     amxut_bus_handle_events();
 
-    expect_check_set_host("myhost", "Device.Logical.Interface.2.", "newhostname2");
+    expect_check_set_host("myhost", "Device.Logical.Interface.2", "newhostname2");
     amxd_trans_select_object(trans, hostname_obj);
     amxd_trans_set_value(uint32_t, trans, "IPVersion", 0);
     assert_int_equal(amxd_trans_apply(trans, amxut_bus_dm()), 0);
@@ -167,6 +167,6 @@ void test_hostname_wait_for_dns(UNUSED void** state) {
     amxut_bus_handle_events();
 
     amxp_sigmngr_emit_signal(NULL, "wait:DNS.", NULL); // usually amxrt would do this
-    expect_check_set_host("hostname-1", "Device.Logical.Interface.2.", "prplOS");
+    expect_check_set_host("hostname-1", "Device.Logical.Interface.2", "prplOS");
     amxut_bus_handle_events();
 }

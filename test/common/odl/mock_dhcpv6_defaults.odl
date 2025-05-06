@@ -3,7 +3,7 @@
         object 'Pool' {
             instance add('lan') {
                 parameter 'Enable' = true;
-                parameter 'Interface' = "Device.Logical.Interface.2.";
+                parameter 'Interface' = "Device.Logical.Interface.2";
             }
         }
     }

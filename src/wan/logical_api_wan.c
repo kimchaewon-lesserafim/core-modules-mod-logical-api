@@ -162,7 +162,7 @@ static int nm_open_addr_queries(amxd_object_t* object) {
     wan_info = (wan_info_t*) object->priv;
     when_null_trace(wan_info, exit, ERROR, "Private WAN info is NULL");
 
-    logical_if = amxd_object_get_path(amxd_object_findf(object, "^"), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    logical_if = amxd_object_get_path(amxd_object_findf(object, "^"), AMXD_OBJECT_INDEXED);
     when_str_empty_trace(logical_if, exit, ERROR, "Couldn't find logical interface");
 
     CLOSE_QUERY(&wan_info->ipv4_addr_query);
@@ -389,7 +389,7 @@ amxd_status_t _GetWANStatus(amxd_object_t* object,
 
     when_false(is_wan_enabled(amxd_object_get_parent(object)), exit);
 
-    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED);
     amxc_var_add_key(cstring_t, &intf_info, "LogicalIntf", logical_intf);
     when_null_trace(GET_CHAR(&intf_info, "LogicalIntf"), exit, ERROR, "Could not find Logical interface");
 

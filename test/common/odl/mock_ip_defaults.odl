@@ -4,7 +4,7 @@
             parameter Enable = true;
             parameter IPv4Enable = true;
             parameter IPv6Enable = true;
-            parameter LowerLayers = "Device.Ethernet.Link.2.";
+            parameter LowerLayers = "Device.Ethernet.Link.2";
         }
     }
 
@@ -25,7 +25,7 @@
             parameter Enable = true;
             parameter IPv4Enable = true;
             parameter IPv6Enable = true;
-            parameter LowerLayers = "Device.Ethernet.Link.3.";
+            parameter LowerLayers = "Device.Ethernet.Link.3";
         }
     }
 
@@ -51,7 +51,7 @@
             parameter Enable = true;
             parameter IPv4Enable = true;
             parameter IPv6Enable = true;
-            parameter LowerLayers = "Device.Ethernet.Link.4.";
+            parameter LowerLayers = "Device.Ethernet.Link.4";
         }
     }
 

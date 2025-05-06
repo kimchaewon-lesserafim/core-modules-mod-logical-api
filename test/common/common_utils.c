@@ -81,7 +81,7 @@ int component_get_param(amxc_var_t* ret_var, const char* component, amxb_bus_ctx
 
     amxc_string_init(&param_path, 0);
 
-    amxc_string_setf(&param_path, "%s%s", component, parameter);
+    amxc_string_setf(&param_path, "%s.%s", component, parameter);
 
     rc = amxb_get(bus, amxc_string_get(&param_path, 0), 0, ret_var, 3);
     assert_int_equal(rc, 0);
@@ -387,7 +387,7 @@ void mod_logical_unittests_setup(void** state, unittests_setup_t* ctx) {
 
     include_odl("mock_root.odl");
     if(ctx->include_dns) {
-        expect_check_set_host("hostname-1", "Device.Logical.Interface.2.", "prplOS");
+        expect_check_set_host("hostname-1", "Device.Logical.Interface.2", "prplOS");
         include_dns();
     }
 

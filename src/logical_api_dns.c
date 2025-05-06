@@ -256,7 +256,7 @@ static void nm_addr_cb(UNUSED const char* sig_name, const amxc_var_t* result, vo
     }
     amxc_string_join_var(&addr_str, &addr_list, ",");
 
-    logical_if = amxd_object_get_path(amxd_object_findf(hostname_obj, "^.^.^"), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    logical_if = amxd_object_get_path(amxd_object_findf(hostname_obj, "^.^.^"), AMXD_OBJECT_INDEXED);
     when_str_empty_trace(logical_if, exit, ERROR, "Couldn't find logical interface");
 
     amxc_string_set(&logical_intf_str, logical_if);
@@ -296,7 +296,7 @@ static int nm_open_addr_query(amxd_object_t* hostname_obj) {
     hostname_priv = (hostname_priv_t*) hostname_obj->priv;
     when_null_trace(hostname_priv, exit, ERROR, "Private hostname data is NULL");
 
-    logical_if = amxd_object_get_path(amxd_object_findf(hostname_obj, "^.^.^"), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    logical_if = amxd_object_get_path(amxd_object_findf(hostname_obj, "^.^.^"), AMXD_OBJECT_INDEXED);
     when_str_empty_trace(logical_if, exit, ERROR, "Couldn't find logical interface");
 
     ip_version = amxd_object_get_value(uint32_t, hostname_obj, "IPVersion", NULL);

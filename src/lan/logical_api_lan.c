@@ -115,27 +115,35 @@ exit:
     return;
 }
 
+static int is_dot(int c) {
+    return (c == '.' ? 1 : 0);
+}
+
 static void nm_ip_intf_cb(UNUSED const char* sig_name, const amxc_var_t* result, void* userdata) {
-    const char* intf = NULL;
     amxd_object_t* lan_obj = NULL;
+    amxc_string_t intf;
+    lan_info_t* lan_info = NULL;
+
+    amxc_string_init(&intf, 0);
 
     when_null_trace(userdata, exit, ERROR, "Address callback userdata is NULL");
     lan_obj = (amxd_object_t*) userdata;
     when_null_trace(lan_obj, exit, ERROR, "LAN object is NULL");
+    lan_info = lan_obj->priv;
+    when_null_trace(lan_info, exit, ERROR, "LAN private data is NULL");
 
-    intf = GET_CHAR(result, NULL);
+    when_str_empty(GET_CHAR(result, NULL), exit);
 
-    if(!str_empty(intf)) {
-        lan_info_t* lan_info = lan_obj->priv;
-        when_null_trace(lan_info, exit, ERROR, "LAN private data is NULL");
+    amxc_string_set(&intf, GET_CHAR(result, NULL));
+    amxc_string_trimr(&intf, is_dot);
 
-        lan_info->ip_intf = strdup(intf);
-        set_ipv4_dsl(lan_obj);
-        set_ipv6_dsl(lan_obj);
-        set_domain_name(lan_obj);
-    }
+    lan_info->ip_intf = amxc_string_take_buffer(&intf);
+    set_ipv4_dsl(lan_obj);
+    set_ipv6_dsl(lan_obj);
+    set_domain_name(lan_obj);
 
 exit:
+    amxc_string_clean(&intf);
     return;
 }
 
@@ -148,7 +156,7 @@ static int nm_open_intf_query(amxd_object_t* object) {
     lan_info = (lan_info_t*) object->priv;
     when_null_trace(lan_info, exit, ERROR, "Private LAN data is NULL");
 
-    logical_if = amxd_object_get_path(amxd_object_findf(object, "^"), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    logical_if = amxd_object_get_path(amxd_object_findf(object, "^"), AMXD_OBJECT_INDEXED);
     when_str_empty_trace(logical_if, exit, ERROR, "Couldn't find logical interface");
 
     CLOSE_QUERY(&lan_info->ip_intf_query);
@@ -229,7 +237,7 @@ amxd_status_t _SetIPv4Config(amxd_object_t* object,
 
     when_false_trace(is_lan_enabled(amxd_object_get_parent(object)), exit, INFO, "%s is not enabled", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
 
-    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED);
     ip_intf = get_ip_intf(logical_intf);
 
     when_str_empty_trace(ip_intf, exit, ERROR, "Failed to get IP interface");
@@ -286,7 +294,7 @@ amxd_status_t _SetIPv4ConfigExt(amxd_object_t* object,
                                 amxc_var_t* args,
                                 UNUSED amxc_var_t* ret) {
     amxd_status_t rv = amxd_status_unknown_error;
-    char* logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    char* logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED);
     char* ip_intf = get_ip_intf(logical_intf);
     amxc_var_t* ip_params = NULL;
     amxc_var_t* dhcpv4_params = NULL;
@@ -362,7 +370,7 @@ amxd_status_t _GetIPv4Config(amxd_object_t* object,
 
     when_false_trace(is_lan_enabled(amxd_object_get_parent(object)), exit, INFO, "%s is not enabled", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
 
-    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED);
     ip_intf = get_ip_intf(logical_intf);
     when_str_empty_trace(ip_intf, exit, ERROR, "Could not find IP interface belonging to %s", logical_intf);
 
@@ -414,7 +422,7 @@ amxd_status_t _GetIPv4ConfigExt(amxd_object_t* object,
 
     amxc_string_init(&str, 0);
 
-    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED);
     ip_intf = get_ip_intf(logical_intf);
     when_str_empty_trace(ip_intf, exit, ERROR, "Could not find IP interface belonging to %s", logical_intf);
 
@@ -472,7 +480,7 @@ amxd_status_t _SetAlternativeIPv4Config(amxd_object_t* object,
 
     when_false_trace(is_lan_enabled(amxd_object_get_parent(object)), exit, INFO, "%s is not enabled", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
 
-    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED);
     ip_intf = get_ip_intf(logical_intf);
     ip_params = collect_ip_params(args);
 
@@ -502,7 +510,7 @@ amxd_status_t _GetAlternativeIPv4Config(amxd_object_t* object,
 
     when_false_trace(is_lan_enabled(amxd_object_get_parent(object)), exit, INFO, "%s is not enabled", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
 
-    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED);
     ip_intf = get_ip_intf(logical_intf);
 
     when_str_empty_trace(ip_intf, exit, ERROR, "Could not find IP interface belonging to %s", logical_intf);
@@ -530,7 +538,7 @@ amxd_status_t _SetIPv6Config(amxd_object_t* object,
 
     when_false_trace(is_lan_enabled(amxd_object_get_parent(object)), exit, INFO, "%s is not enabled", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
 
-    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED);
     ip_intf = get_ip_intf(logical_intf);
     when_str_empty_trace(ip_intf, exit, ERROR, "Failed to get IP interface");
     dhcpv6_params = collect_dhcpv6_params(args, logical_intf);
@@ -604,7 +612,7 @@ amxd_status_t _GetIPv6Config(amxd_object_t* object,
 
     when_false_trace(is_lan_enabled(amxd_object_get_parent(object)), exit, INFO, "%s is not enabled", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
 
-    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED);
     ip_intf = get_ip_intf(logical_intf);
     when_str_empty_trace(ip_intf, exit, ERROR, "Could not find IP interface belonging to %s", logical_intf);
 
@@ -655,7 +663,7 @@ amxd_status_t _AddLowerLayerInterface(amxd_object_t* object,
 
     when_false_trace(is_lan_enabled(amxd_object_get_parent(object)), exit, INFO, "%s is not enabled", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
 
-    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED);
     bridge_intf = get_bridge_intf(logical_intf);
     when_str_empty_trace(bridge_intf, exit, ERROR, "Couldn't find bridge interface");
 
@@ -706,13 +714,14 @@ amxd_status_t _RemoveLowerLayerInterface(amxd_object_t* object,
     char* bridge_port = NULL;
     char* bridge_port_path = NULL;
     char* ll_bridge_intf = NULL;
+    char* ll_bridge_intf_path = NULL;
     char* bridge_intf = NULL;
     amxc_string_t bridge_port_search_path;
 
     amxc_string_init(&bridge_port_search_path, 0);
     when_false_trace(is_lan_enabled(amxd_object_get_parent(object)), exit, INFO, "%s is not enabled", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
 
-    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    logical_intf = amxd_object_get_path(amxd_object_get_parent(object), AMXD_OBJECT_INDEXED);
     bridge_intf = get_bridge_intf(logical_intf);
     when_str_empty_trace(bridge_intf, exit, ERROR, "Couldn't find bridge interface");
 
@@ -735,11 +744,14 @@ amxd_status_t _RemoveLowerLayerInterface(amxd_object_t* object,
 
     amxc_string_setf(&bridge_port_search_path, "Bridging.Bridge.*.Port.['Device.%s' in LowerLayers].", bridge_port_path);
     ll_bridge_intf = component_get_path_instance(bridging_get_context(), amxc_string_get(&bridge_port_search_path, 0));
+    ll_bridge_intf_path = trim_final_dot(ll_bridge_intf);
 
+    when_str_empty_status(ll_bridge_intf_path, exit, rv = amxd_status_invalid_function_argument);
     if(str_empty(ll_bridge_intf)) {
         // LowerLayerInterface is not part of a bridge interface, so we can't remove it
         rv = amxd_status_invalid_function_argument;
-    } else if(strcmp(ll_bridge_intf, skip_prefix(bridge_intf)) == 0) {
+    } else if((strcmp(ll_bridge_intf_path, skip_prefix(bridge_intf)) == 0) ||
+              (strcmp(ll_bridge_intf, skip_prefix(bridge_intf)) == 0)) {
         // LowerLayerInterface is part of the bridge interface, remove it
         if(component_del_instance(bridge_port_path, bridging_get_context()) == 0) {
             rv = amxd_status_ok;
@@ -757,6 +769,7 @@ exit:
     free(bridge_port_path);
     free(ll_bridge_intf);
     free(bridge_intf);
+    free(ll_bridge_intf_path);
     amxc_string_clean(&bridge_port_search_path);
     return rv;
 }

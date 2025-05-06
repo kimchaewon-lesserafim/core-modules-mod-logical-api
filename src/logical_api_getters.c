@@ -127,7 +127,7 @@ int get_ip_params(const char* intf, uint32_t index, amxc_var_t* ret) {
     amxc_var_t ip_params;
 
     amxc_string_init(&search_path, 0);
-    amxc_string_setf(&search_path, "%sIPv4Address.%u.", intf, index);
+    amxc_string_setf(&search_path, "%s.IPv4Address.%u.", intf, index);
     amxc_var_init(&ip_params);
 
     when_str_empty(intf, exit);

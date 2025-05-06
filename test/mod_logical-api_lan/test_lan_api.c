@@ -611,7 +611,7 @@ void test_domain_name(UNUSED void** state) {
 
     //include_dns();
     amxp_sigmngr_emit_signal(NULL, "wait:DNS.", NULL);
-    expect_check_set_host("hostname-1", "Device.Logical.Interface.2.", "prplOS");
+    expect_check_set_host("hostname-1", "Device.Logical.Interface.2", "prplOS");
     amxut_bus_handle_events();
 
     component_get_param(&option_params, dhcpv4_pool, amxb_be_who_has("DHCPv4Server."), "DomainName");

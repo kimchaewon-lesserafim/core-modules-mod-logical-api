@@ -121,9 +121,16 @@ char* component_get_path_instance(amxb_bus_ctx_t* bus,
     amxc_var_t ret;
     const char* result = NULL;
     char* ret_str = NULL;
+    amxc_string_t obj_path;
     int rv = -1;
 
     amxc_var_init(&ret);
+    amxc_string_init(&obj_path, 0);
+
+    if(query[strlen(query) - 1] != '.') { // amxb_get requires dot terminated path, so add dot if missing
+        amxc_string_setf(&obj_path, "%s%s", query, ".");
+        query = amxc_string_get(&obj_path, 0);
+    }
     rv = amxb_get(bus, query, 0, &ret, 5);
     when_failed_trace(rv, exit, ERROR, "amxb_get(%s) failed: %d", query, rv);
     result = amxc_var_key(GETP_ARG(&ret, "0.0"));
@@ -133,6 +140,7 @@ char* component_get_path_instance(amxb_bus_ctx_t* bus,
 
 exit:
     amxc_var_clean(&ret);
+    amxc_string_clean(&obj_path);
     SAH_TRACEZ_OUT(ME);
     return ret_str;
 }
@@ -254,7 +262,7 @@ int component_get_param(amxc_var_t* ret_var, const char* component, amxb_bus_ctx
     when_str_empty_trace(component, exit, WARNING, "No component given from which to fetch parameter");
     when_str_empty_trace(parameter, exit, WARNING, "No parameter given to fetch");
 
-    amxc_string_setf(&param_path, "%s%s", component, parameter);
+    amxc_string_setf(&param_path, "%s.%s", component, parameter);
 
     rc = amxb_get(bus, amxc_string_get(&param_path, 0), 0, ret_var, 3);
     when_failed_trace(rc, exit, ERROR, "Failed to get %s, error %d", amxc_string_get(&param_path, 0), rc);
@@ -268,15 +276,23 @@ exit:
 int multiple_components_get_parameters(amxc_var_t* ret_var, const char* component, amxb_bus_ctx_t* bus) {
     SAH_TRACEZ_IN(ME);
     int rc = -1;
+    amxc_string_t obj_path;
+
+    amxc_string_init(&obj_path, 0);
 
     when_null_trace(bus, exit, ERROR, "No bus context provided");
     when_str_empty_trace(component, exit, WARNING, "No component given from which to fetch parameter");
     when_null_trace(ret_var, exit, ERROR, "No return variant given");
 
+    if(component[strlen(component) - 1] != '.') { // amxb_get requires dot terminated path, so add dot if missing
+        amxc_string_setf(&obj_path, "%s%s", component, ".");
+        component = amxc_string_get(&obj_path, 0);
+    }
     rc = amxb_get(bus, component, 0, ret_var, 3);
     when_failed_trace(rc, exit, ERROR, "Failed to get parameters for %s", component);
 
 exit:
+    amxc_string_clean(&obj_path);
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
@@ -307,17 +323,24 @@ int component_set_params(const char* component, amxb_bus_ctx_t* bus, amxc_var_t*
     SAH_TRACEZ_IN(ME);
     amxc_var_t ret;
     int rc = -1;
+    amxc_string_t obj_path;
+
+    amxc_var_init(&ret);
+    amxc_string_init(&obj_path, 0);
 
     when_null_trace(bus, exit, ERROR, "No bus context provided");
     when_null_trace(values, exit, WARNING, "No data provided to set");
     when_str_empty_trace(component, exit, WARNING, "No component provided to set parameters");
 
-    amxc_var_init(&ret);
-
+    if(component[strlen(component) - 1] != '.') { // amxb_set requires dot terminated path, so add dot if missing
+        amxc_string_setf(&obj_path, "%s%s", component, ".");
+        component = amxc_string_get(&obj_path, 0);
+    }
     rc = amxb_set(bus, component, values, &ret, 5);
     when_failed_trace(rc, exit, ERROR, "%s client set params failed with error code %d", component, rc);
 
 exit:
+    amxc_string_clean(&obj_path);
     amxc_var_clean(&ret);
     SAH_TRACEZ_OUT(ME);
     return rc;

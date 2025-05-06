@@ -2,7 +2,7 @@
     %persistent object RouterAdvertisement {
         %persistent bool Enable = True;
 
-        %protected string WANInterface = "Device.Logical.Interface.1.";
+        %protected string WANInterface = "Device.Logical.Interface.1";
     }
 }
 

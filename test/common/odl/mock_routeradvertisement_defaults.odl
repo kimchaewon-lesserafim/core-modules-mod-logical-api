@@ -2,7 +2,7 @@
     object RouterAdvertisement.InterfaceSetting {
         instance add(0, 'lan',
                      Enable = true,
-                     Interface = "Device.IP.Interface.3.")
+                     Interface = "Device.IP.Interface.3")
         {}
     }
 }
@@ -11,7 +11,7 @@
     object RouterAdvertisement.InterfaceSetting {
         instance add(0, 'guest',
                      Enable = true,
-                     Interface = "Device.IP.Interface.4.")
+                     Interface = "Device.IP.Interface.4")
         {}
     }
 }

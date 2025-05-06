@@ -292,8 +292,10 @@ char* get_multi_instance_obj(const char* instance_obj_path) {
     char* return_path = NULL;
     when_failed_trace(amxd_path_init(&multi_instance_obj_path, instance_obj_path),
                       exit, ERROR, "Failed to initialize path structure for object %s", instance_obj_path);
-    free(amxd_path_get_last(&multi_instance_obj_path, true));
-    return_path = strdup(amxd_path_get(&multi_instance_obj_path, AMXD_OBJECT_TERMINATE));
+    if(instance_obj_path[strlen(instance_obj_path) - 1] == '.') {
+        free(amxd_path_get_last(&multi_instance_obj_path, true));
+    }
+    return_path = strdup(amxd_path_get(&multi_instance_obj_path, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE));
 
 exit:
     amxd_path_clean(&multi_instance_obj_path);

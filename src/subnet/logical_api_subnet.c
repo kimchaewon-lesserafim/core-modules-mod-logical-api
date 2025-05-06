@@ -60,6 +60,7 @@
 **
 ****************************************************************************/
 #include <stdlib.h>
+#include <string.h>
 
 #include <amxc/amxc.h>
 #include <amxp/amxp.h>
@@ -99,8 +100,11 @@ amxd_status_t _GetSubnet(UNUSED amxd_object_t* object,
     const char* alias = GET_CHAR(args, "Alias");
     char* logical_intf = NULL;
     char* ip_intf = NULL;
+    amxc_string_t ip_intf_path;
     char* eth_link_intf = NULL;
     char* bridge_intf = NULL;
+
+    amxc_string_init(&ip_intf_path, 0);
 
     logical_if_obj = amxd_dm_findf(logical_get_dm(), "Logical.Interface.%s.", alias);
     when_null_trace(logical_if_obj, exit, ERROR, "No logical interface exists for alias %s", alias);
@@ -108,20 +112,31 @@ amxd_status_t _GetSubnet(UNUSED amxd_object_t* object,
     when_str_empty_trace(logical_intf, exit, ERROR, "Failed to find logical interface with alias %s", alias);
     ip_intf = get_ip_intf(logical_intf);
     when_str_empty_trace(ip_intf, exit, ERROR, "Failed to find IP interface of logical interface with alias %s", alias);
+
+    if(ip_intf[strlen(ip_intf) - 1] == '.') {
+        amxc_string_setf(&ip_intf_path, "%s", ip_intf);
+    } else {
+        amxc_string_setf(&ip_intf_path, "%s%s", ip_intf, ".");
+    }
+
     eth_link_intf = get_eth_link_intf(logical_intf);
     when_str_empty_trace(eth_link_intf, exit, ERROR, "Failed to find Ethernet link interface of logical interface with alias %s", alias);
     bridge_intf = get_bridge_intf(logical_intf);
     when_str_empty_trace(bridge_intf, exit, ERROR, "Failed to find bridge interface of logical interface with alias %s", alias);
 
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, ret, "LogicalInterface", logical_intf);
-    amxc_var_add_key(cstring_t, ret, "IPInterface", ip_intf);
-    amxc_var_add_key(cstring_t, ret, "EthernetLinkInterface", eth_link_intf);
-    amxc_var_add_key(cstring_t, ret, "BridgeInterface", bridge_intf);
+    amxc_var_push(cstring_t, amxc_var_add_new_key(ret, "LogicalInterface"), logical_intf);
+    logical_intf = NULL;
+    amxc_var_push(cstring_t, amxc_var_add_new_key(ret, "IPInterface"), amxc_string_take_buffer(&ip_intf_path));
+    amxc_var_push(cstring_t, amxc_var_add_new_key(ret, "EthernetLinkInterface"), eth_link_intf);
+    eth_link_intf = NULL;
+    amxc_var_push(cstring_t, amxc_var_add_new_key(ret, "BridgeInterface"), bridge_intf);
+    bridge_intf = NULL;
     rv = amxd_status_ok;
 exit:
     free(logical_intf);
     free(ip_intf);
+    amxc_string_clean(&ip_intf_path);
     free(eth_link_intf);
     free(bridge_intf);
     return rv;

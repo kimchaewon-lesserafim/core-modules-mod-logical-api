@@ -92,23 +92,32 @@ amxc_var_t* __wrap_netmodel_getParameters(const char* intf,
         amxc_var_add_key(cstring_t, ret, "IPInterface", ip_intf);
     } else if(strcmp(flag, "eth_link") == 0) {
         amxc_var_t eth_link_intf;
+        amxc_string_t obj_path;
+
         amxc_var_init(&eth_link_intf);
+        amxc_string_init(&obj_path, 0);
 
         component_get_param(&eth_link_intf, skip_prefix(ip_intf), amxb_be_who_has("IP."), "LowerLayers");
-        amxc_var_add_key(cstring_t, ret, "EthernetLinkInterface", GETP_CHAR(&eth_link_intf, "0.0.LowerLayers"));
+        amxc_string_setf(&obj_path, "%s%s", GETP_CHAR(&eth_link_intf, "0.0.LowerLayers"), ".");
+        amxc_var_add_key(cstring_t, ret, "EthernetLinkInterface", amxc_string_get(&obj_path, 0));
         amxc_var_clean(&eth_link_intf);
+        amxc_string_clean(&obj_path);
     } else if(strcmp(flag, "bridge") == 0) {
         amxc_var_t eth_link_intf;
         amxc_var_t bridge_intf;
+        amxc_string_t obj_path;
         amxc_var_init(&eth_link_intf);
         amxc_var_init(&bridge_intf);
+        amxc_string_init(&obj_path, 0);
 
         component_get_param(&eth_link_intf, skip_prefix(ip_intf), amxb_be_who_has("IP."), "LowerLayers");
         component_get_param(&bridge_intf, skip_prefix(GETP_CHAR(&eth_link_intf, "0.0.LowerLayers")), amxb_be_who_has("Bridging."), "LowerLayers");
 
-        amxc_var_add_key(cstring_t, ret, "BridgeInterface", GETP_CHAR(&bridge_intf, "0.0.LowerLayers"));
+        amxc_string_setf(&obj_path, "%s%s", GETP_CHAR(&bridge_intf, "0.0.LowerLayers"), ".");
+        amxc_var_add_key(cstring_t, ret, "BridgeInterface", amxc_string_get(&obj_path, 0));
         amxc_var_clean(&eth_link_intf);
         amxc_var_clean(&bridge_intf);
+        amxc_string_clean(&obj_path);
     } else if(strcmp(flag, "gpon") == 0) {
         // GPON is stubbed (has not been tested)
     } else if((strncmp(flag, "dhcpv", 5) == 0) || (strcmp(flag, "ppp-up") == 0)) {
