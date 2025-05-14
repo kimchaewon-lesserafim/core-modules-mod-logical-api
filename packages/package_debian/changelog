@@ -1,3 +1,9 @@
+mod-logical-api (0.8.16) unstable; urgency=medium
+
+  * The Get and Set IPv6 Config APIs are not working on the mainline.
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 14 May 2025 09:57:30 +0000
+
 mod-logical-api (0.8.15) unstable; urgency=medium
 
   * - [tr181-logical] "RemoteGateway" not presented after changing WAN address to "Static"

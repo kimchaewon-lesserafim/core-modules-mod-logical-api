@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.16 - 2025-05-14(09:57:30 +0000)
+
+### Other
+
+- The Get and Set IPv6 Config APIs are not working on the mainline.
+
 ## Release v0.8.15 - 2025-04-11(12:09:56 +0000)
 
 ### Fixes
