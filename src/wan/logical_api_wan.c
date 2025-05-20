@@ -171,7 +171,7 @@ static int nm_open_addr_queries(amxd_object_t* object) {
     wan_info->ipv4_addr_query = netmodel_openQuery_getAddrs(logical_if,
                                                             "logical-api", "ipv4 && global", "down", ipv4_addr_cb, object);
     wan_info->ipv6_addr_query = netmodel_openQuery_getAddrs(logical_if,
-                                                            "logical-api", "ipv6 && global", "down", ipv6_addr_cb, object);
+                                                            "logical-api", "ipv6 && global && !tentative", "down", ipv6_addr_cb, object);
     when_null_trace(wan_info->ipv4_addr_query, exit, ERROR, "Failed to open IPv4 address query on '%s'", logical_if);
     when_null_trace(wan_info->ipv6_addr_query, exit, ERROR, "Failed to open IPv6 address query on '%s'", logical_if);
     rv = 0;
