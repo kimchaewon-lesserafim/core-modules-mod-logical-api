@@ -1,3 +1,9 @@
+mod-logical-api (0.8.17) unstable; urgency=medium
+
+  * PRPL - IPv6 Configuration Screen not showing Designated Prefix
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 21 May 2025 15:34:12 +0000
+
 mod-logical-api (0.8.16) unstable; urgency=medium
 
   * The Get and Set IPv6 Config APIs are not working on the mainline.

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.17 - 2025-05-21(15:34:11 +0000)
+
+### Fixes
+
+- PRPL - IPv6 Configuration Screen not showing Designated Prefix
+
 ## Release v0.8.16 - 2025-05-14(09:57:30 +0000)
 
 ### Other
