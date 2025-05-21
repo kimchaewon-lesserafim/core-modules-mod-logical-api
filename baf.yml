@@ -1,0 +1,105 @@
+name: mod-logical-api
+short_description: "High Level API for configuring interface hierarchies"
+long_description: "This module provides an API for configuring both WAN and LAN interface hierarchies."
+
+type: module
+category: other
+
+urls:
+  opensource: "https://gitlab.com/prpl-foundation/components/core/modules/mod-logical-api"
+
+licenses:
+  - name: "BSD-2-Clause-Patent"
+    holder: "SoftAtHome"
+    
+configs:
+  CONFIG_SAH_MOD_LOGICAL_API:
+    super: True
+    default: y
+    type: bool
+    description: "Build mod Logical API"
+
+makefiles:
+  compile:
+    - directory: "src"
+    - directory: "mod-force-doracycle/src"
+  clean:
+    - directory: "src"
+    - directory: "mod-force-doracycle/src"
+    - directory: "test"
+  test:
+    - directory: "test"
+      target: "run"
+    - directory: "mod-force-doracycle/test"
+      target: "run"
+    - directory: "test"
+      target: "coverage"
+
+artifacts:
+  - source: "output/$(MACHINE)/$(COMPONENT).so"
+    destination: "/usr/lib/amx/modules/$(COMPONENT).so"
+    permissions: "0644"
+    version: False
+  - source: "output/$(MACHINE)/mod-force-doracycle.so"
+    destination: "/usr/lib/amx/modules/mod-force-doracycle.so"
+    permissions: "0644"
+    version: False
+  - source: "odl/mod-logical-api.odl"
+    destination: "/etc/amx/tr181-logical/extensions/mod-logical-api.odl"
+    permissions: "0644"
+  - source: "odl/mod-logical-api-lan.odl"
+    destination: "/etc/amx/tr181-logical/mod-logical-api-lan.odl"
+    permissions: "0644"
+  - source: "odl/mod-logical-api-wan.odl"
+    destination: "/etc/amx/tr181-logical/mod-logical-api-wan.odl"
+    permissions: "0644"
+  - source: "odl/mod-logical-api-subnet.odl"
+    destination: "/etc/amx/tr181-logical/mod-logical-api-subnet.odl"
+    permissions: "0644"
+  - source: "odl/mod-logical-api-dependencies.odl"
+    destination: "/etc/amx/tr181-logical/mod-logical-api-dependencies.odl"
+    permissions: "0644"
+  - source: "odl/defaults.gw.d/*.odl"
+    destination: "/etc/amx/tr181-logical/defaults.gw.d/"
+    permissions: "0644"
+    only: CONFIG_GATEWAY
+
+dependencies:
+  compile:
+    - name: "libamxc"
+      min: "*"
+    - name: "libamxj"
+      min: "*"
+    - name: "libamxm"
+      min: "*"
+    - name: "libamxo"
+      min: "*"
+    - name: "libamxp"
+      min: "*"
+    - name: "libamxb"
+      min: "*"
+    - name: "libamxd"
+      min: "*"
+    - name: "libsahtrace"
+      min: "*"
+    - name: "libnetmodel"
+      min: "*"
+    - name: "libipat"
+      min: "*"
+    - name: "libdhcpoptions"
+      min: "*"
+    - name: "libipat"
+      min: "*"
+  runtime:
+    - name: "libamxc"
+    - name: "libamxj"
+    - name: "libamxm"
+    - name: "libamxo"
+    - name: "libamxp"
+    - name: "libamxb"
+    - name: "libamxd"
+    - name: "libsahtrace"
+    - name: "libnetmodel"
+    - name: "libipat"
+    - name: "libdhcpoptions"
+    - name: "libipat"
