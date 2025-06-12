@@ -1,3 +1,9 @@
+mod-logical-api (0.8.18) unstable; urgency=medium
+
+  * Some WAN related commands are missing %out arguments
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 12 Jun 2025 11:57:37 +0000
+
 mod-logical-api (0.8.17) unstable; urgency=medium
 
   * PRPL - IPv6 Configuration Screen not showing Designated Prefix
