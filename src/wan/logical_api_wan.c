@@ -375,7 +375,7 @@ static void WANStatus_fill_dnsserver_info(amxc_var_t* wan_status, amxc_var_t* in
 
 amxd_status_t _GetWANStatus(amxd_object_t* object,
                             UNUSED amxd_function_t* func,
-                            UNUSED amxc_var_t* args,
+                            amxc_var_t* args,
                             amxc_var_t* ret) {
     amxd_status_t rv = amxd_status_unknown_error;
     char* logical_intf = NULL;
@@ -402,6 +402,7 @@ amxd_status_t _GetWANStatus(amxd_object_t* object,
     WANStatus_fill_dnsserver_info(ret, &intf_info);
 
     amxc_var_add_key(cstring_t, ret, "Status", netmodel_isUp(logical_intf, "", "down") ? "Up" : "Down");
+    amxc_var_add_key(amxc_htable_t, args, "WANParameters", amxc_var_constcast(amxc_htable_t, ret));
 
     rv = amxd_status_ok;
 exit:

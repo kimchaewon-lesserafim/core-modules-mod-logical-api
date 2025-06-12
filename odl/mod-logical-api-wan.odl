@@ -48,7 +48,7 @@
              *
              * @version 1.0
              */
-            htable GetWANStatus();
+            htable GetWANStatus(%out htable WANParameters);
         }
     }
 }
