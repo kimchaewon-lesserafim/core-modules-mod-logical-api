@@ -309,6 +309,12 @@ int force_lowermost_layer_toggle(UNUSED const char* function_name,
     r = toggle_intfs(list_intf, "WiFi.");
     amxc_var_delete(&list_intf);
     when_failed_trace(r, exit, ERROR, "Toggle of WiFi lowermost layer failed");
+
+    list_intf = netmodel_getIntfs(intf_path, "up && moca", netmodel_traverse_down);
+    r = toggle_intfs(list_intf, "MoCA.");
+    amxc_var_delete(&list_intf);
+    when_failed_trace(r, exit, ERROR, "Toggle of MoCA lowermost layer failed");
+
 exit:
     return r;
 }
