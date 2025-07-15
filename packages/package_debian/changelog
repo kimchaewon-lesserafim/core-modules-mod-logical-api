@@ -1,3 +1,9 @@
+mod-logical-api (0.8.19) unstable; urgency=medium
+
+  * [UpLinkMonitor] Subnet change is not handled when connected via MoCA
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 15 Jul 2025 11:31:25 +0000
+
 mod-logical-api (0.8.18) unstable; urgency=medium
 
   * Some WAN related commands are missing %out arguments

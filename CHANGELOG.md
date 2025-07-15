@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.19 - 2025-07-15(11:31:24 +0000)
+
+### Other
+
+- [UpLinkMonitor] Subnet change is not handled when connected via MoCA
+
 ## Release v0.8.18 - 2025-06-12(11:57:37 +0000)
 
 ### Other
